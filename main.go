@@ -1,14 +1,21 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/go-chi/cors"
 	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
 	"log"
 	"net/http"
 	"os"
 )
+
+type apiConfig struct {
+	DB *database.Queries
+}
 
 func main() {
 	fmt.Printf("Hello, Hello")
@@ -18,7 +25,14 @@ func main() {
 		log.Fatal("PORT is not found in the enviroment")
 	}
 	fmt.Printf("Port: %v\n ", portString)
-
+	dbURL := os.Getenv("DB_URL")
+	conn, err := sql.Open("postgres", dbURL)
+	apiCfg := apiConfig{
+		DB: database.New(conn),
+	}
+	if err != nil {
+		log.Fatal("Can't connect to database: ", err)
+	}
 	router := chi.NewRouter()
 	router.Use(cors.Handler(cors.Options{
 		AllowedOrigins:   []string{"https://*", "http://*"},
@@ -30,6 +44,9 @@ func main() {
 	}))
 	v1Router := chi.NewRouter()
 	v1Router.Get("/healthz", handlerReadiness)
+	v1Router.Get("/crops", apiCfg.handlerGetAllCropData)
+	v1Router.Get("/crops/{label}", apiCfg.handlerGetCropDataWithLabel)
+
 	router.Mount("/", v1Router)
 
 	srv := &http.Server{
@@ -37,6 +54,7 @@ func main() {
 		Addr:    ":" + portString,
 	}
 	log.Printf("Server starting on port %v\n", portString)
+	log.Printf("Server connection %v\n", conn)
 
 	log.Fatal(srv.ListenAndServe())
 }
