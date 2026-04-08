@@ -44,9 +44,12 @@ func main() {
 	}))
 	v1Router := chi.NewRouter()
 	v1Router.Get("/healthz", handlerReadiness)
+
 	v1Router.Get("/crops", apiCfg.handlerGetAllCropData)
 	v1Router.Get("/crops/{label}", apiCfg.handlerGetCropDataWithLabel)
 
+	v1Router.Post("/users", apiCfg.handlerCreateUser)
+	v1Router.Get("/users", apiCfg.handlerGetAllUsers)
 	router.Mount("/", v1Router)
 
 	srv := &http.Server{

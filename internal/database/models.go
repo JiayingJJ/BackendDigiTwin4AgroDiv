@@ -5,8 +5,6 @@
 package database
 
 import (
-	"time"
-
 	"github.com/google/uuid"
 )
 
@@ -22,8 +20,6 @@ type CropDatum struct {
 }
 
 type User struct {
-	ID        uuid.UUID
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	Name      string
+	ID   uuid.UUID
+	Name string
 }
