@@ -15,6 +15,7 @@ import (
 
 type apiConfig struct {
 	DB *database.Queries
+	RawDB *sql.DB
 }
 
 func main() {
@@ -29,6 +30,7 @@ func main() {
 	conn, err := sql.Open("postgres", dbURL)
 	apiCfg := apiConfig{
 		DB: database.New(conn),
+		RawDB: conn,
 	}
 	if err != nil {
 		log.Fatal("Can't connect to database: ", err)

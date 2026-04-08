@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/google/uuid"
 	"log"
@@ -21,9 +20,10 @@ func (cfg *apiConfig) handlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 }
 func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Name string `json:"name"`
+		Name  string `json:"name"`
+		Email string `json:"email"`
 	}
-	
+
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
 	err := decoder.Decode(&params)
@@ -31,14 +31,19 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
+	checkDuplicateEmail, errDuplicate := cfg.DB.CheckEmail(r.Context(), params.Email)
+	if(checkDuplicateEmail[0] != 0){
+	log.Println("checkDuplicateEmail: ",checkDuplicateEmail)
+	log.Println("errDuplicate: ",errDuplicate)
+	respondWithError(w, http.StatusInternalServerError, "User Email already exists")
+	return
+	}
 	user, err := cfg.DB.CreateUser(r.Context(), database.CreateUserParams{
-		ID:   uuid.New(),
-		Name: params.Name,
+		ID:    uuid.New(),
+		Name:  params.Name,
+		Email: params.Email,
 	})
 	log.Println(params)
 	log.Println(user)
-	// Einfach loggen statt Debugger-Watch
-	fmt.Printf("User: %+v\n", user)
-	fmt.Printf("Name: %q\n", user.Name)
 	respondWithJson(w, http.StatusOK, user)
 }
