@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 	"log"
 	"net/http"
+	"github.com/go-chi/chi"
 )
 
 func (cfg *apiConfig) handlerGetAllUsers(w http.ResponseWriter, r *http.Request) {
@@ -46,4 +47,19 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	log.Println(params)
 	log.Println(user)
 	respondWithJson(w, http.StatusOK, user)
+}
+func (cfg *apiConfig) handlerGetUserWithEmail(w http.ResponseWriter, r *http.Request) {
+	email := chi.URLParam(r, "email")
+
+	if email == "" {
+        respondWithError(w, http.StatusBadRequest, "Email is required")
+        return
+    }
+	user_data, err := cfg.DB.GetUserWithEmail(r.Context(), email)
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_data")
+		return
+	}
+	respondWithJson(w, http.StatusOK, user_data)
 }

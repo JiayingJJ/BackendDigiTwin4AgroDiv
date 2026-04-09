@@ -50,8 +50,10 @@ func main() {
 	v1Router.Get("/crops", apiCfg.handlerGetAllCropData)
 	v1Router.Get("/crops/{label}", apiCfg.handlerGetCropDataWithLabel)
 
-	v1Router.Post("/users", apiCfg.handlerCreateUser)
 	v1Router.Get("/users", apiCfg.handlerGetAllUsers)
+	v1Router.Post("/user", apiCfg.handlerCreateUser)
+	v1Router.Get("/user/{email}", apiCfg.handlerGetUserWithEmail)
+
 	router.Mount("/", v1Router)
 
 	srv := &http.Server{
