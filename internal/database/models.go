@@ -5,8 +5,14 @@
 package database
 
 import (
+	"encoding/json"
 	"github.com/google/uuid"
 )
+
+type TableColumn struct {
+	TableID uuid.UUID
+	Columns json.RawMessage
+}
 
 type User struct {
 	ID    uuid.UUID
