@@ -8,19 +8,14 @@ import (
 	"github.com/google/uuid"
 )
 
-type CropDatum struct {
-	N           int64
-	P           int64
-	K           int64
-	Temperature float32
-	Humidity    float32
-	Ph          float32
-	Rainfall    float32
-	Label       string
-}
-
 type User struct {
 	ID    uuid.UUID
 	Name  string
 	Email string
+}
+
+type UserTable struct {
+	ID     uuid.UUID
+	UserID uuid.UUID
+	Name   string
 }

@@ -47,12 +47,12 @@ func main() {
 	v1Router := chi.NewRouter()
 	v1Router.Get("/healthz", handlerReadiness)
 
-	v1Router.Get("/crops", apiCfg.handlerGetAllCropData)
-	v1Router.Get("/crops/{label}", apiCfg.handlerGetCropDataWithLabel)
-
 	v1Router.Get("/users", apiCfg.handlerGetAllUsers)
 	v1Router.Post("/user", apiCfg.handlerCreateUser)
 	v1Router.Get("/user/{email}", apiCfg.handlerGetUserWithEmail)
+
+	v1Router.Get("/usertables", apiCfg.handlerGetUserTables)
+	v1Router.Post("/usertables", apiCfg.handlerCreateUserTable)
 
 	router.Mount("/", v1Router)
 
