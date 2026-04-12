@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 	"log"
 	"net/http"
+	"github.com/go-chi/chi"
 )
 
 func (cfg *apiConfig) handlerGetUserTables(w http.ResponseWriter, r *http.Request) {
@@ -39,4 +40,20 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 	})
 	log.Println(params)
 	respondWithJson(w, http.StatusOK, user_table)
+}
+func (cfg *apiConfig) handlerGetUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
+	user_id := chi.URLParam(r, "user_id")
+
+	if user_id == "" {
+        respondWithError(w, http.StatusBadRequest, "user_id is required")
+        return
+    }
+	userIdUUID, err := uuid.Parse(user_id)
+	user_tables_data, err := cfg.DB.GetUserTablesWithUserId(r.Context(), userIdUUID)
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_tables_data")
+		return
+	}
+	respondWithJson(w, http.StatusOK, user_tables_data)
 }

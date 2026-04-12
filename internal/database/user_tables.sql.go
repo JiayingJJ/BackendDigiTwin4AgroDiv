@@ -56,3 +56,30 @@ func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
 	}
 	return items, nil
 }
+
+const getUserTablesWithUserId = `-- name: GetUserTablesWithUserId :many
+SELECT id, user_id, name FROM user_tables WHERE user_id = $1
+`
+
+func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID) ([]UserTable, error) {
+	rows, err := q.db.QueryContext(ctx, getUserTablesWithUserId, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []UserTable
+	for rows.Next() {
+		var i UserTable
+		if err := rows.Scan(&i.ID, &i.UserID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
