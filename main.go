@@ -55,6 +55,7 @@ func main() {
 	v1Router.Post("/usertable", apiCfg.handlerCreateUserTable)
 
 	v1Router.Get("/usertable/{table_id}/columns", apiCfg.handlerGetTableColumnsWithTableId)
+	v1Router.Post("/usertable/columns", apiCfg.handlerCreateTableColumns)
 
 	router.Mount("/", v1Router)
 
