@@ -4,26 +4,14 @@ import (
 	// "github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 )
 
-type Crop struct {
-	N           int64   `json:"n"`
-	P           int64   `json:"p"`
-	K           int64   `json:"k"`
-	Temperature float64 `json:"temperature"`
-	Humidity    float64 `json:"humidity"`
-	Ph          float64 `json:"ph"`
-	Rainfall    float64 `json:"rainfall"`
-	Label       string  `json:"label"`
+type ColumnDef struct {
+    Name     string `json:"name"`
+    Type     string `json:"type"`
+    Position string    `json:"position"`
+    // AdditionalInfo 
 }
 
-// func databaseUserToUser(crop database.Crop) Crop {
-// 	return Crop{
-// 		N:           crop.N,
-// 		P:           crop.P,
-// 		K:           crop.K,
-// 		Temperature: crop.Temperature,
-// 		Humidity:    crop.Humidity,
-// 		Ph:          crop.Ph,
-// 		Rainfall:    crop.Rainfall,
-// 		Label:       crop.Label,
-// 	}
-// }
+type CreateTableRequest struct {
+    ID      int          `json:"id"`
+    Columns []ColumnDef  `json:"columns"`
+}
