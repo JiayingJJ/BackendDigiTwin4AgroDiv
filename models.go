@@ -12,6 +12,10 @@ type ColumnDef struct {
     Position int    `json:"position"`
     // AdditionalInfo 
 }
+type ColumnValue struct {
+    Name     string `json:"name"`
+    Value     string `json:"value"`
+}
 
 type CreateTableRequest struct {
     ID      int          `json:"id"`

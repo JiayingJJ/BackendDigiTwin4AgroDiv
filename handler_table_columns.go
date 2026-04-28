@@ -48,6 +48,8 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 			log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", err)
 		}
 	}
+		log.Println("columns after ummarshal: ", columns)
+
 	columnDefs := []string{
 		fmt.Sprintf("id UUID PRIMARY KEY DEFAULT '%s'", tableId),
 	}
