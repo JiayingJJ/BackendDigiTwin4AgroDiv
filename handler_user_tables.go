@@ -23,6 +23,8 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 	type parameters struct {
 		UserID uuid.UUID `json:"user_id"`
 		Name  string `json:"name"`
+		CreatedAt string `json:"created_at"`
+		UpdatedAt string `json:"updated_at"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -37,6 +39,8 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 		ID:    uuid.New(),
 		UserID: params.UserID,
 		Name:  params.Name,
+		CreatedAt: params.CreatedAt,
+		UpdatedAt: params.UpdatedAt,
 	})
 	log.Println(params)
 	respondWithJson(w, http.StatusOK, user_table)

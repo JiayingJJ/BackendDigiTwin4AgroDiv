@@ -101,6 +101,8 @@ func (cfg *apiConfig) handlerCreateTableColumns(w http.ResponseWriter, r *http.R
 	type parameters struct {
 		TableID uuid.UUID       `json:"table_id"`
 		Columns json.RawMessage `json:"columns"`
+		CreatedAt string `json:"created_at"`
+		UpdatedAt string `json:"updated_at"`
 	}
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
@@ -112,6 +114,8 @@ func (cfg *apiConfig) handlerCreateTableColumns(w http.ResponseWriter, r *http.R
 	table_columns, err := cfg.DB.CreateColumns(r.Context(), database.CreateColumnsParams{
 		TableID: params.TableID,
 		Columns: params.Columns,
+		CreatedAt: params.CreatedAt,
+		UpdatedAt: params.UpdatedAt,
 	})
 
 	uuidClean := strings.ReplaceAll(params.TableID.String(), "-", "")

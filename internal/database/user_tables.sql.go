@@ -7,31 +7,49 @@ package database
 
 import (
 	"context"
+	"database/sql"
 
 	"github.com/google/uuid"
 )
 
 const createUserTable = `-- name: CreateUserTable :one
-INSERT INTO user_tables (id, user_id, name)
-VALUES($1, $2, $3)
-RETURNING id, user_id, name
+INSERT INTO user_tables (id, user_id, name, created_at, updated_at, deleted_at)
+VALUES($1, $2, $3, $4, $5, $6)
+RETURNING id, user_id, name, created_at, updated_at, deleted_at
 `
 
 type CreateUserTableParams struct {
-	ID     uuid.UUID
-	UserID uuid.UUID
-	Name   string
+	ID        uuid.UUID
+	UserID    uuid.UUID
+	Name      string
+	CreatedAt string
+	UpdatedAt string
+	DeletedAt sql.NullString
 }
 
 func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams) (UserTable, error) {
-	row := q.db.QueryRowContext(ctx, createUserTable, arg.ID, arg.UserID, arg.Name)
+	row := q.db.QueryRowContext(ctx, createUserTable,
+		arg.ID,
+		arg.UserID,
+		arg.Name,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+		arg.DeletedAt,
+	)
 	var i UserTable
-	err := row.Scan(&i.ID, &i.UserID, &i.Name)
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Name,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
 	return i, err
 }
 
 const getAllUserTables = `-- name: GetAllUserTables :many
-SELECT id, user_id, name FROM user_tables
+SELECT id, user_id, name, created_at, updated_at, deleted_at FROM user_tables
 `
 
 func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
@@ -43,7 +61,14 @@ func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
 	var items []UserTable
 	for rows.Next() {
 		var i UserTable
-		if err := rows.Scan(&i.ID, &i.UserID, &i.Name); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Name,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -58,7 +83,7 @@ func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
 }
 
 const getUserTablesWithUserId = `-- name: GetUserTablesWithUserId :many
-SELECT id, user_id, name FROM user_tables WHERE user_id = $1
+SELECT id, user_id, name, created_at, updated_at, deleted_at FROM user_tables WHERE user_id = $1
 `
 
 func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID) ([]UserTable, error) {
@@ -70,7 +95,14 @@ func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID)
 	var items []UserTable
 	for rows.Next() {
 		var i UserTable
-		if err := rows.Scan(&i.ID, &i.UserID, &i.Name); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Name,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

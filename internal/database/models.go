@@ -5,14 +5,18 @@
 package database
 
 import (
+	"database/sql"
 	"encoding/json"
 
 	"github.com/google/uuid"
 )
 
 type TableColumn struct {
-	TableID uuid.UUID
-	Columns json.RawMessage
+	TableID   uuid.UUID
+	Columns   json.RawMessage
+	CreatedAt string
+	UpdatedAt string
+	DeletedAt sql.NullString
 }
 
 type User struct {
@@ -22,7 +26,10 @@ type User struct {
 }
 
 type UserTable struct {
-	ID     uuid.UUID
-	UserID uuid.UUID
-	Name   string
+	ID        uuid.UUID
+	UserID    uuid.UUID
+	Name      string
+	CreatedAt string
+	UpdatedAt string
+	DeletedAt sql.NullString
 }

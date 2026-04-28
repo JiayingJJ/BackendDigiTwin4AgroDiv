@@ -7,31 +7,47 @@ package database
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 
 	"github.com/google/uuid"
 )
 
 const createColumns = `-- name: CreateColumns :one
-INSERT INTO table_columns (table_id, columns)
-VALUES($1, $2)
-RETURNING table_id, columns
+INSERT INTO table_columns (table_id, columns, created_at, updated_at, deleted_at)
+VALUES($1, $2, $3, $4, $5)
+RETURNING table_id, columns, created_at, updated_at, deleted_at
 `
 
 type CreateColumnsParams struct {
-	TableID uuid.UUID
-	Columns json.RawMessage
+	TableID   uuid.UUID
+	Columns   json.RawMessage
+	CreatedAt string
+	UpdatedAt string
+	DeletedAt sql.NullString
 }
 
 func (q *Queries) CreateColumns(ctx context.Context, arg CreateColumnsParams) (TableColumn, error) {
-	row := q.db.QueryRowContext(ctx, createColumns, arg.TableID, arg.Columns)
+	row := q.db.QueryRowContext(ctx, createColumns,
+		arg.TableID,
+		arg.Columns,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+		arg.DeletedAt,
+	)
 	var i TableColumn
-	err := row.Scan(&i.TableID, &i.Columns)
+	err := row.Scan(
+		&i.TableID,
+		&i.Columns,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
 	return i, err
 }
 
 const getAllTABLECOLUMNS = `-- name: GetAllTABLECOLUMNS :many
-SELECT table_id, columns FROM table_columns
+SELECT table_id, columns, created_at, updated_at, deleted_at FROM table_columns
 `
 
 func (q *Queries) GetAllTABLECOLUMNS(ctx context.Context) ([]TableColumn, error) {
@@ -43,7 +59,13 @@ func (q *Queries) GetAllTABLECOLUMNS(ctx context.Context) ([]TableColumn, error)
 	var items []TableColumn
 	for rows.Next() {
 		var i TableColumn
-		if err := rows.Scan(&i.TableID, &i.Columns); err != nil {
+		if err := rows.Scan(
+			&i.TableID,
+			&i.Columns,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -58,12 +80,18 @@ func (q *Queries) GetAllTABLECOLUMNS(ctx context.Context) ([]TableColumn, error)
 }
 
 const getColumnsWithTableId = `-- name: GetColumnsWithTableId :one
-SELECT table_id, columns FROM table_columns WHERE table_id = $1
+SELECT table_id, columns, created_at, updated_at, deleted_at FROM table_columns WHERE table_id = $1
 `
 
 func (q *Queries) GetColumnsWithTableId(ctx context.Context, tableID uuid.UUID) (TableColumn, error) {
 	row := q.db.QueryRowContext(ctx, getColumnsWithTableId, tableID)
 	var i TableColumn
-	err := row.Scan(&i.TableID, &i.Columns)
+	err := row.Scan(
+		&i.TableID,
+		&i.Columns,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
 	return i, err
 }
