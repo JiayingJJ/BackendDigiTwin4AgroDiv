@@ -10,28 +10,31 @@ import (
 	"database/sql"
 
 	"github.com/google/uuid"
+	"github.com/sqlc-dev/pqtype"
 )
 
 const createUserTable = `-- name: CreateUserTable :one
-INSERT INTO user_tables (id, user_id, name, created_at, updated_at, deleted_at)
-VALUES($1, $2, $3, $4, $5, $6)
-RETURNING id, user_id, name, created_at, updated_at, deleted_at
+INSERT INTO user_tables (id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at)
+VALUES($1, $2, $3, $4, $5, $6, $7)
+RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at
 `
 
 type CreateUserTableParams struct {
-	ID        uuid.UUID
-	UserID    uuid.UUID
-	Name      string
-	CreatedAt string
-	UpdatedAt string
-	DeletedAt sql.NullString
+	ID             uuid.UUID
+	UserID         uuid.UUID
+	TableName      string
+	ColumnsInTable pqtype.NullRawMessage
+	CreatedAt      string
+	UpdatedAt      string
+	DeletedAt      sql.NullString
 }
 
 func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams) (UserTable, error) {
 	row := q.db.QueryRowContext(ctx, createUserTable,
 		arg.ID,
 		arg.UserID,
-		arg.Name,
+		arg.TableName,
+		arg.ColumnsInTable,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 		arg.DeletedAt,
@@ -40,7 +43,8 @@ func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
-		&i.Name,
+		&i.TableName,
+		&i.ColumnsInTable,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,
@@ -49,7 +53,7 @@ func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams
 }
 
 const getAllUserTables = `-- name: GetAllUserTables :many
-SELECT id, user_id, name, created_at, updated_at, deleted_at FROM user_tables
+SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at FROM user_tables
 `
 
 func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
@@ -64,7 +68,43 @@ func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
 		if err := rows.Scan(
 			&i.ID,
 			&i.UserID,
-			&i.Name,
+			&i.TableName,
+			&i.ColumnsInTable,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getColumnsInfoWithTableId = `-- name: GetColumnsInfoWithTableId :many
+SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at FROM user_tables WHERE id = $1
+`
+
+func (q *Queries) GetColumnsInfoWithTableId(ctx context.Context, id uuid.UUID) ([]UserTable, error) {
+	rows, err := q.db.QueryContext(ctx, getColumnsInfoWithTableId, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []UserTable
+	for rows.Next() {
+		var i UserTable
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.TableName,
+			&i.ColumnsInTable,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.DeletedAt,
@@ -83,7 +123,7 @@ func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
 }
 
 const getUserTablesWithUserId = `-- name: GetUserTablesWithUserId :many
-SELECT id, user_id, name, created_at, updated_at, deleted_at FROM user_tables WHERE user_id = $1
+SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at FROM user_tables WHERE user_id = $1
 `
 
 func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID) ([]UserTable, error) {
@@ -98,7 +138,8 @@ func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID)
 		if err := rows.Scan(
 			&i.ID,
 			&i.UserID,
-			&i.Name,
+			&i.TableName,
+			&i.ColumnsInTable,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.DeletedAt,
@@ -114,4 +155,30 @@ func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID)
 		return nil, err
 	}
 	return items, nil
+}
+
+const putColumnsInfoWithTableId = `-- name: PutColumnsInfoWithTableId :one
+UPDATE user_tables SET columns_in_table = $1, updated_at= $2 WHERE id = $3
+RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at
+`
+
+type PutColumnsInfoWithTableIdParams struct {
+	ColumnsInTable pqtype.NullRawMessage
+	UpdatedAt      string
+	ID             uuid.UUID
+}
+
+func (q *Queries) PutColumnsInfoWithTableId(ctx context.Context, arg PutColumnsInfoWithTableIdParams) (UserTable, error) {
+	row := q.db.QueryRowContext(ctx, putColumnsInfoWithTableId, arg.ColumnsInTable, arg.UpdatedAt, arg.ID)
+	var i UserTable
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TableName,
+		&i.ColumnsInTable,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
+	return i, err
 }

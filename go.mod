@@ -10,3 +10,5 @@ require (
 )
 
 require github.com/lib/pq v1.12.0
+
+require github.com/sqlc-dev/pqtype v0.3.0 // indirect

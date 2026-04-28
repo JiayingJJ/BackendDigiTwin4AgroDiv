@@ -6,18 +6,10 @@ package database
 
 import (
 	"database/sql"
-	"encoding/json"
 
 	"github.com/google/uuid"
+	"github.com/sqlc-dev/pqtype"
 )
-
-type TableColumn struct {
-	TableID   uuid.UUID
-	Columns   json.RawMessage
-	CreatedAt string
-	UpdatedAt string
-	DeletedAt sql.NullString
-}
 
 type User struct {
 	ID    uuid.UUID
@@ -26,10 +18,11 @@ type User struct {
 }
 
 type UserTable struct {
-	ID        uuid.UUID
-	UserID    uuid.UUID
-	Name      string
-	CreatedAt string
-	UpdatedAt string
-	DeletedAt sql.NullString
+	ID             uuid.UUID
+	UserID         uuid.UUID
+	TableName      string
+	ColumnsInTable pqtype.NullRawMessage
+	CreatedAt      string
+	UpdatedAt      string
+	DeletedAt      sql.NullString
 }

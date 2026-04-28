@@ -22,3 +22,6 @@ github.com/lib/pq/internal/proto
 github.com/lib/pq/oid
 github.com/lib/pq/pqerror
 github.com/lib/pq/scram
+# github.com/sqlc-dev/pqtype v0.3.0
+## explicit; go 1.13
+github.com/sqlc-dev/pqtype

@@ -7,8 +7,65 @@ import (
 	"log"
 	"net/http"
 	"github.com/go-chi/chi"
-)
+	"github.com/sqlc-dev/pqtype"
+	"fmt"
+	"strings"
+	"regexp"
 
+)
+func mapToSQLType(jsonType string) string {
+	switch jsonType {
+	case "text":
+		return "TEXT"
+	case "select":
+		return "TEXT"
+	case "radio":
+		return "TEXT"
+	case "number":
+		return "INTEGER"
+	case "date":
+		return "DATE"
+	case "boolean":
+		return "BOOLEAN"
+	default:
+		return "TEXT"
+	}
+}
+func sanitizeColumnName(name string) string {
+	result := strings.ToLower(name)
+	result = strings.ReplaceAll(result, " ", "_")
+	reg := regexp.MustCompile(`[^a-z0-9_]`)
+	result = reg.ReplaceAllString(result, "")
+	return result
+}
+
+func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUID) string {
+	var columns []ColumnDef
+	if len(userColumns) > 0 && string(userColumns) != "null" {
+		err := json.Unmarshal(userColumns, &columns)
+		if err != nil {
+			log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", err)
+		}
+	}
+		log.Println("columns after ummarshal: ", columns)
+
+	columnDefs := []string{
+		fmt.Sprintf("id UUID PRIMARY KEY DEFAULT '%s'", tableId),
+	}
+	for _, col := range columns {
+		safeColName := sanitizeColumnName(col.Name)
+		sqlType := "TEXT"
+		columnDefs = append(columnDefs, fmt.Sprintf("%s %s", safeColName, sqlType))
+	}
+	query := fmt.Sprintf(
+		"CREATE TABLE IF NOT EXISTS %s (\n\t%s\n)",
+		tableName,
+		strings.Join(columnDefs, ",\n\t"),
+	)
+
+	fmt.Printf("Executing: %s\n", query)
+	return query
+}
 func (cfg *apiConfig) handlerGetUserTables(w http.ResponseWriter, r *http.Request) {
 
 	user_tables_data, err := cfg.DB.GetAllUserTables(r.Context())
@@ -22,7 +79,7 @@ func (cfg *apiConfig) handlerGetUserTables(w http.ResponseWriter, r *http.Reques
 func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		UserID uuid.UUID `json:"user_id"`
-		Name  string `json:"name"`
+		TableName  string `json:"table_name"`
 		CreatedAt string `json:"created_at"`
 		UpdatedAt string `json:"updated_at"`
 	}
@@ -38,7 +95,7 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 	user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
 		ID:    uuid.New(),
 		UserID: params.UserID,
-		Name:  params.Name,
+		TableName:  params.TableName,
 		CreatedAt: params.CreatedAt,
 		UpdatedAt: params.UpdatedAt,
 	})
@@ -60,4 +117,63 @@ func (cfg *apiConfig) handlerGetUserTablesWithUserId(w http.ResponseWriter, r *h
 		return
 	}
 	respondWithJson(w, http.StatusOK, user_tables_data)
+}
+func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "tableId")
+	tableID, errTableID := uuid.Parse(id)
+	log.Println("errTableID: ", errTableID)
+
+	type parameters struct {
+		ColumnsInTable json.RawMessage `json:"columns_in_table"`
+		UpdatedAt string `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	nullRawMsg := pqtype.NullRawMessage{
+        RawMessage: params.ColumnsInTable,
+        Valid:       params.ColumnsInTable != nil,
+    }
+	user_table, err := cfg.DB.PutColumnsInfoWithTableId(r.Context(), database.PutColumnsInfoWithTableIdParams{
+		ColumnsInTable: nullRawMsg,
+		UpdatedAt: params.UpdatedAt,
+		ID:    tableID,
+	})
+
+	uuidClean := strings.ReplaceAll(tableID.String(), "-", "")
+	tableName := "user_table_" + uuidClean
+	createTable := createTable(tableName, params.ColumnsInTable, tableID)
+	transaktion, tErr := cfg.RawDB.Begin()
+	 if tErr != nil {
+        log.Fatal(tErr)
+    }
+	_, errCreate := transaktion.Exec(createTable)
+	
+	errCommit := transaktion.Commit()
+	log.Println("errCreate: ", errCreate)
+	log.Println("errCommit: ", errCommit)
+	respondWithJson(w, http.StatusOK, user_table)
+}
+func (cfg *apiConfig) handlerGetColumnsWithTableId(w http.ResponseWriter, r *http.Request) {
+	table_id := chi.URLParam(r, "table_id")
+
+	tableUUID, err := uuid.Parse(table_id)
+
+	if table_id == "" {
+		http.Error(w, "invalid table_id: not a valid UUID", http.StatusBadRequest)
+		respondWithError(w, http.StatusBadRequest, "invalid table_id: not a valid UUID")
+		return
+	}
+
+	table_columns_data, err := cfg.DB.GetColumnsInfoWithTableId(r.Context(), tableUUID)
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get table_columns_data")
+		return
+	}
+	respondWithJson(w, http.StatusOK, table_columns_data)
 }
