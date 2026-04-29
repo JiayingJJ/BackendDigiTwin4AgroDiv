@@ -6,18 +6,14 @@ import (
 )
 
 type ColumnDef struct {
-    Id       uuid.UUID `json:"id"`
-    Name     string `json:"name"`
-    Type     string `json:"type"`
-    Position int    `json:"position"`
-    // AdditionalInfo 
+	Id             uuid.UUID                `json:"id"`
+	Name           string                   `json:"name"`
+	Type           string                   `json:"type"`
+	Position       int                      `json:"position"`
+	Hint           string                   `json:"hint"`
+	AdditionalInfo []map[string]interface{} `json:"additional_info"`
 }
 type ColumnValue struct {
-    Name     string `json:"name"`
-    Value     string `json:"value"`
-}
-
-type CreateTableRequest struct {
-    ID      int          `json:"id"`
-    Columns []ColumnDef  `json:"columns"`
+	Name  string `json:"name"`
+	Value string `json:"value"`
 }
