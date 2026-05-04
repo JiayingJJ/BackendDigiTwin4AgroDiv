@@ -15,3 +15,7 @@ SELECT * FROM user_tables WHERE id = $1;
 -- name: PutColumnsInfoWithTableId :one
 UPDATE user_tables SET columns_in_table = $1, updated_at= $2 WHERE id = $3
 RETURNING *;
+
+-- name: DeleteATableWithId :one
+UPDATE user_tables SET deleted_at = $1 WHERE id = $2
+RETURNING *;

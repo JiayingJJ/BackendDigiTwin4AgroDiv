@@ -52,6 +52,31 @@ func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams
 	return i, err
 }
 
+const deleteATableWithId = `-- name: DeleteATableWithId :one
+UPDATE user_tables SET deleted_at = $1 WHERE id = $2
+RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at
+`
+
+type DeleteATableWithIdParams struct {
+	DeletedAt sql.NullString
+	ID        uuid.UUID
+}
+
+func (q *Queries) DeleteATableWithId(ctx context.Context, arg DeleteATableWithIdParams) (UserTable, error) {
+	row := q.db.QueryRowContext(ctx, deleteATableWithId, arg.DeletedAt, arg.ID)
+	var i UserTable
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TableName,
+		&i.ColumnsInTable,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
+	return i, err
+}
+
 const getAllUserTables = `-- name: GetAllUserTables :many
 SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at FROM user_tables
 `

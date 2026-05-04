@@ -59,6 +59,7 @@ func main() {
 
 	v1Router.Get("/usertable/{table_id}/columns", apiCfg.handlerGetColumnsWithTableId)
 	v1Router.Post("/usertable/columns/addValue", apiCfg.handlerInsertValueInUserTableWithId)
+	v1Router.Post("/usertable/delete/{table_id}", apiCfg.handlerDeleteTableWithId)
 
 	router.Mount("/", v1Router)
 

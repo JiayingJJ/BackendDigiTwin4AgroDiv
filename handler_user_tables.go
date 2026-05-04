@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 	"regexp"
-
+	"database/sql"
 )
 func mapToSQLType(jsonType string) string {
 	switch jsonType {
@@ -176,4 +176,30 @@ func (cfg *apiConfig) handlerGetColumnsWithTableId(w http.ResponseWriter, r *htt
 		return
 	}
 	respondWithJson(w, http.StatusOK, table_columns_data)
+}
+func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Request) {
+	table_id := chi.URLParam(r, "table_id")
+	tableUUID, errUUID := uuid.Parse(table_id)
+	if errUUID != nil {
+		log.Println(errUUID)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get table_columns_data")
+		return
+	}
+
+	type parameters struct {
+		DeletedAt string `json:"deleted_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	ns := sql.NullString{String: params.DeletedAt, Valid: true}
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	user_table, err := cfg.DB.DeleteATableWithId(r.Context(), database.DeleteATableWithIdParams{
+		DeletedAt: ns,
+		ID:    tableUUID,
+	})
+	respondWithJson(w, http.StatusOK, user_table)
 }
