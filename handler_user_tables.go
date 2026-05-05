@@ -1,18 +1,19 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
+	"fmt"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
+	"github.com/go-chi/chi"
 	"github.com/google/uuid"
+	"github.com/sqlc-dev/pqtype"
 	"log"
 	"net/http"
-	"github.com/go-chi/chi"
-	"github.com/sqlc-dev/pqtype"
-	"fmt"
-	"strings"
 	"regexp"
-	"database/sql"
+	"strings"
 )
+
 func mapToSQLType(jsonType string) string {
 	switch jsonType {
 	case "text":
@@ -47,7 +48,7 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 			log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", err)
 		}
 	}
-		log.Println("columns after ummarshal: ", columns)
+	log.Println("columns after ummarshal: ", columns)
 
 	columnDefs := []string{
 		fmt.Sprintf("id UUID PRIMARY KEY DEFAULT '%s'", tableId),
@@ -57,6 +58,9 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 		sqlType := "TEXT"
 		columnDefs = append(columnDefs, fmt.Sprintf("%s %s", safeColName, sqlType))
 	}
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "created_at", "TEXT NOT NULL"))
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "updated_at", "TEXT NOT NULL"))
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "deleted_at", "TEXT"))
 	query := fmt.Sprintf(
 		"CREATE TABLE IF NOT EXISTS %s (\n\t%s\n)",
 		tableName,
@@ -78,10 +82,10 @@ func (cfg *apiConfig) handlerGetUserTables(w http.ResponseWriter, r *http.Reques
 }
 func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		UserID uuid.UUID `json:"user_id"`
-		TableName  string `json:"table_name"`
-		CreatedAt string `json:"created_at"`
-		UpdatedAt string `json:"updated_at"`
+		UserID    uuid.UUID `json:"user_id"`
+		TableName string    `json:"table_name"`
+		CreatedAt string    `json:"created_at"`
+		UpdatedAt string    `json:"updated_at"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -93,9 +97,9 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 	}
 
 	user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
-		ID:    uuid.New(),
-		UserID: params.UserID,
-		TableName:  params.TableName,
+		ID:        uuid.New(),
+		UserID:    params.UserID,
+		TableName: params.TableName,
 		CreatedAt: params.CreatedAt,
 		UpdatedAt: params.UpdatedAt,
 	})
@@ -106,9 +110,9 @@ func (cfg *apiConfig) handlerGetUserTablesWithUserId(w http.ResponseWriter, r *h
 	user_id := chi.URLParam(r, "user_id")
 
 	if user_id == "" {
-        respondWithError(w, http.StatusBadRequest, "user_id is required")
-        return
-    }
+		respondWithError(w, http.StatusBadRequest, "user_id is required")
+		return
+	}
 	userIdUUID, err := uuid.Parse(user_id)
 	user_tables_data, err := cfg.DB.GetUserTablesWithUserId(r.Context(), userIdUUID)
 	if err != nil {
@@ -125,7 +129,7 @@ func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 
 	type parameters struct {
 		ColumnsInTable json.RawMessage `json:"columns_in_table"`
-		UpdatedAt string `json:"updated_at"`
+		UpdatedAt      string          `json:"updated_at"`
 	}
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
@@ -135,24 +139,24 @@ func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	nullRawMsg := pqtype.NullRawMessage{
-        RawMessage: params.ColumnsInTable,
-        Valid:       params.ColumnsInTable != nil,
-    }
+		RawMessage: params.ColumnsInTable,
+		Valid:      params.ColumnsInTable != nil,
+	}
 	user_table, err := cfg.DB.PutColumnsInfoWithTableId(r.Context(), database.PutColumnsInfoWithTableIdParams{
 		ColumnsInTable: nullRawMsg,
-		UpdatedAt: params.UpdatedAt,
-		ID:    tableID,
+		UpdatedAt:      params.UpdatedAt,
+		ID:             tableID,
 	})
 
 	uuidClean := strings.ReplaceAll(tableID.String(), "-", "")
 	tableName := "user_table_" + uuidClean
 	createTable := createTable(tableName, params.ColumnsInTable, tableID)
 	transaktion, tErr := cfg.RawDB.Begin()
-	 if tErr != nil {
-        log.Fatal(tErr)
-    }
+	if tErr != nil {
+		log.Fatal(tErr)
+	}
 	_, errCreate := transaktion.Exec(createTable)
-	
+
 	errCommit := transaktion.Commit()
 	log.Println("errCreate: ", errCreate)
 	log.Println("errCommit: ", errCommit)
@@ -199,7 +203,7 @@ func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Re
 	}
 	user_table, err := cfg.DB.DeleteATableWithId(r.Context(), database.DeleteATableWithIdParams{
 		DeletedAt: ns,
-		ID:    tableUUID,
+		ID:        tableUUID,
 	})
 	respondWithJson(w, http.StatusOK, user_table)
 }
