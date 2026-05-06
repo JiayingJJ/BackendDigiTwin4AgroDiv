@@ -1,21 +1,39 @@
 -- name: GetAllUserTables :many
-SELECT * FROM user_tables;
-
+SELECT *
+FROM user_tables;
 -- name: CreateUserTable :one
-INSERT INTO user_tables (id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at)
-VALUES($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO user_tables (
+        id,
+        user_id,
+        table_name,
+        columns_in_table,
+        created_at,
+        updated_at,
+        deleted_at,
+        data_status
+    )
+VALUES($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING *;
-
 -- name: GetUserTablesWithUserId :many
-SELECT * FROM user_tables WHERE user_id = $1;
-
+SELECT *
+FROM user_tables
+WHERE user_id = $1;
 -- name: GetColumnsInfoWithTableId :many
-SELECT * FROM user_tables WHERE id = $1;
-
+SELECT *
+FROM user_tables
+WHERE id = $1;
 -- name: PutColumnsInfoWithTableId :one
-UPDATE user_tables SET columns_in_table = $1, updated_at= $2 WHERE id = $3
+UPDATE user_tables
+SET columns_in_table = $1,
+    updated_at = $2
+WHERE id = $3
 RETURNING *;
-
 -- name: DeleteATableWithId :one
-UPDATE user_tables SET deleted_at = $1 WHERE id = $2
+UPDATE user_tables
+SET deleted_at = $1
+WHERE id = $2
 RETURNING *;
+-- name: GetAllDataWithStatusInfo :many
+SELECT *
+FROM user_tables
+WHERE data_status = $1;

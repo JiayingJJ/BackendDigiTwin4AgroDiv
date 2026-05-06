@@ -58,6 +58,7 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 		sqlType := "TEXT"
 		columnDefs = append(columnDefs, fmt.Sprintf("%s %s", safeColName, sqlType))
 	}
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "data_status", "TEXT"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "created_at", "TEXT NOT NULL"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "updated_at", "TEXT NOT NULL"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "deleted_at", "TEXT"))
@@ -82,10 +83,11 @@ func (cfg *apiConfig) handlerGetUserTables(w http.ResponseWriter, r *http.Reques
 }
 func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		UserID    uuid.UUID `json:"user_id"`
-		TableName string    `json:"table_name"`
-		CreatedAt string    `json:"created_at"`
-		UpdatedAt string    `json:"updated_at"`
+		UserID     uuid.UUID `json:"user_id"`
+		TableName  string    `json:"table_name"`
+		CreatedAt  string    `json:"created_at"`
+		UpdatedAt  string    `json:"updated_at"`
+		DataStatus string    `json:"data_status"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -95,13 +97,15 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
+	ns := sql.NullString{String: params.DataStatus, Valid: true}
 
 	user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
-		ID:        uuid.New(),
-		UserID:    params.UserID,
-		TableName: params.TableName,
-		CreatedAt: params.CreatedAt,
-		UpdatedAt: params.UpdatedAt,
+		ID:         uuid.New(),
+		UserID:     params.UserID,
+		TableName:  params.TableName,
+		CreatedAt:  params.CreatedAt,
+		UpdatedAt:  params.UpdatedAt,
+		DataStatus: ns,
 	})
 	log.Println(params)
 	respondWithJson(w, http.StatusOK, user_table)

@@ -6,7 +6,8 @@ CREATE TABLE user_tables (
     columns_in_table JSONB,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    deleted_at TEXT
+    deleted_at TEXT,
+    data_status TEXT
 );
 -- +goose Down
 DROP TABLE user_tables;

@@ -25,4 +25,5 @@ type UserTable struct {
 	CreatedAt      string
 	UpdatedAt      string
 	DeletedAt      sql.NullString
+	DataStatus     sql.NullString
 }
