@@ -22,7 +22,7 @@ func insertValueInUserTable(tableName string, userColumns json.RawMessage) (stri
 
 	var names []string
 	var values []interface{}
-	names = append(names,"id")
+	names = append(names, "id")
 	values = append(values, uuid.New())
 	for _, col := range columns {
 		names = append(names, col.Name)
@@ -59,16 +59,50 @@ func (cfg *apiConfig) handlerInsertValueInUserTableWithId(w http.ResponseWriter,
 	tableName := "user_table_" + uuidClean
 	insertQuery, insertValue := insertValueInUserTable(tableName, params.Columns)
 	transaktion, tErr := cfg.RawDB.Begin()
-	 if tErr != nil {
-        log.Fatal(tErr)
-    }
+	if tErr != nil {
+		log.Fatal(tErr)
+	}
 	log.Println("insertQuery: ", insertQuery)
 	log.Println("insertValue: ", insertValue)
 
 	_, errCreate := transaktion.Exec(insertQuery, insertValue...)
-	
+
 	errCommit := transaktion.Commit()
 	log.Println("errCreate: ", errCreate)
 	log.Println("errCommit: ", errCommit)
 	respondWithJson(w, http.StatusOK, insertValue)
+}
+
+func (cfg *apiConfig) handlerUserTableColumnSetDataStatus(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID         uuid.UUID `json:"id"`
+		TableID    uuid.UUID `json:"table_id"`
+		DataStatus string    `json:"data_status"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	uuidClean := strings.ReplaceAll(params.TableID.String(), "-", "")
+	tableName := "user_table_" + uuidClean
+
+	query := fmt.Sprintf(
+		"UPDATE %s SET data_status = $1 WHERE id = $2",
+		tableName,
+	)
+	log.Println("query for update status: ", query)
+
+	transaktion, tErr := cfg.RawDB.Begin()
+	if tErr != nil {
+		log.Fatal(tErr)
+	}
+	_, errCreate := transaktion.Exec(query, params.DataStatus, params.ID)
+
+	errCommit := transaktion.Commit()
+	log.Println("errCreate: ", errCreate)
+	log.Println("errCommit: ", errCommit)
+	respondWithJson(w, http.StatusOK, query)
 }

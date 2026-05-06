@@ -14,7 +14,7 @@ import (
 )
 
 type apiConfig struct {
-	DB *database.Queries
+	DB    *database.Queries
 	RawDB *sql.DB
 }
 
@@ -29,7 +29,7 @@ func main() {
 	dbURL := os.Getenv("DB_URL")
 	conn, err := sql.Open("postgres", dbURL)
 	apiCfg := apiConfig{
-		DB: database.New(conn),
+		DB:    database.New(conn),
 		RawDB: conn,
 	}
 	if err != nil {
@@ -56,9 +56,11 @@ func main() {
 	v1Router.Post("/usertable", apiCfg.handlerCreateUserTable)
 	v1Router.Put("/usertable/addColumn/{tableId}", apiCfg.handlerPostUserColumns)
 
-
 	v1Router.Get("/usertable/{table_id}/columns", apiCfg.handlerGetColumnsWithTableId)
+
 	v1Router.Post("/usertable/columns/addValue", apiCfg.handlerInsertValueInUserTableWithId)
+	v1Router.Put("/usertable/setDataStatus", apiCfg.handlerUserTableColumnSetDataStatus)
+
 	v1Router.Post("/usertable/delete/{table_id}", apiCfg.handlerDeleteTableWithId)
 
 	router.Mount("/", v1Router)
