@@ -70,5 +70,5 @@ func (cfg *apiConfig) handlerInsertValueInUserTableWithId(w http.ResponseWriter,
 	errCommit := transaktion.Commit()
 	log.Println("errCreate: ", errCreate)
 	log.Println("errCommit: ", errCommit)
-	respondWithJson(w, http.StatusOK, transaktion)
+	respondWithJson(w, http.StatusOK, insertValue)
 }
