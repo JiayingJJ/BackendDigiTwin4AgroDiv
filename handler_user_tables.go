@@ -58,6 +58,7 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 		sqlType := "TEXT"
 		columnDefs = append(columnDefs, fmt.Sprintf("%s %s", safeColName, sqlType))
 	}
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "user_id", "UUID"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "data_status", "TEXT"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "created_at", "TEXT NOT NULL"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "updated_at", "TEXT NOT NULL"))
