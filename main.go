@@ -65,6 +65,12 @@ func main() {
 
 	v1Router.Get("/usertable/{table_id}/column/{id}", apiCfg.handlerGetTableDataWithId)
 
+	v1Router.Get("/geodata", apiCfg.handlerGetAllGeoData)
+	v1Router.Post("/geodata", apiCfg.handlerInsertGeoData)
+	v1Router.Get("/geodata/column", apiCfg.handlerGetGeoDataWithUserColumnId)
+
+
+
 	router.Mount("/", v1Router)
 
 	srv := &http.Server{
