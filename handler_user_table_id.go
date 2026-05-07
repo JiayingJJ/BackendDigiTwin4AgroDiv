@@ -70,7 +70,11 @@ func (cfg *apiConfig) handlerInsertValueInUserTableWithId(w http.ResponseWriter,
 	errCommit := transaktion.Commit()
 	log.Println("errCreate: ", errCreate)
 	log.Println("errCommit: ", errCommit)
-	respondWithJson(w, http.StatusOK, insertValue)
+	response := &InsertResponse{
+		ID:     insertValue[0].(uuid.UUID),
+		UserID: insertValue[3].(string),
+	}
+	respondWithJson(w, http.StatusOK, response)
 }
 
 func (cfg *apiConfig) handlerUserTableColumnSetDataStatus(w http.ResponseWriter, r *http.Request) {

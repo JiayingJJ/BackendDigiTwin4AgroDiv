@@ -18,3 +18,7 @@ type ColumnValue struct {
 	Name  string `json:"name"`
 	Value string `json:"value"`
 }
+type InsertResponse struct {
+	ID     uuid.UUID `json:"id"`
+	UserID string    `json:"userid"`
+}
