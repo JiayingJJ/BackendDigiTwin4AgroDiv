@@ -14,7 +14,16 @@ import (
 )
 
 const createUserTable = `-- name: CreateUserTable :one
-INSERT INTO user_tables (id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status)
+INSERT INTO user_tables (
+        id,
+        user_id,
+        table_name,
+        columns_in_table,
+        created_at,
+        updated_at,
+        deleted_at,
+        data_status
+    )
 VALUES($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
 `
@@ -56,7 +65,9 @@ func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams
 }
 
 const deleteATableWithId = `-- name: DeleteATableWithId :one
-UPDATE user_tables SET deleted_at = $1 WHERE id = $2
+UPDATE user_tables
+SET deleted_at = $1
+WHERE id = $2
 RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
 `
 
@@ -82,7 +93,9 @@ func (q *Queries) DeleteATableWithId(ctx context.Context, arg DeleteATableWithId
 }
 
 const getAllDataWithStatusInfo = `-- name: GetAllDataWithStatusInfo :many
-SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status FROM user_tables WHERE data_status = $1
+SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+FROM user_tables
+WHERE data_status = $1
 `
 
 func (q *Queries) GetAllDataWithStatusInfo(ctx context.Context, dataStatus sql.NullString) ([]UserTable, error) {
@@ -118,7 +131,8 @@ func (q *Queries) GetAllDataWithStatusInfo(ctx context.Context, dataStatus sql.N
 }
 
 const getAllUserTables = `-- name: GetAllUserTables :many
-SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status FROM user_tables
+SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+FROM user_tables
 `
 
 func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
@@ -154,7 +168,9 @@ func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
 }
 
 const getColumnsInfoWithTableId = `-- name: GetColumnsInfoWithTableId :many
-SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status FROM user_tables WHERE id = $1
+SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+FROM user_tables
+WHERE id = $1
 `
 
 func (q *Queries) GetColumnsInfoWithTableId(ctx context.Context, id uuid.UUID) ([]UserTable, error) {
@@ -190,7 +206,9 @@ func (q *Queries) GetColumnsInfoWithTableId(ctx context.Context, id uuid.UUID) (
 }
 
 const getUserTablesWithUserId = `-- name: GetUserTablesWithUserId :many
-SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status FROM user_tables WHERE user_id = $1
+SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+FROM user_tables
+WHERE user_id = $1
 `
 
 func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID) ([]UserTable, error) {
@@ -226,7 +244,10 @@ func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID)
 }
 
 const putColumnsInfoWithTableId = `-- name: PutColumnsInfoWithTableId :one
-UPDATE user_tables SET columns_in_table = $1, updated_at= $2 WHERE id = $3
+UPDATE user_tables
+SET columns_in_table = $1,
+    updated_at = $2
+WHERE id = $3
 RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
 `
 
