@@ -63,6 +63,8 @@ func main() {
 
 	v1Router.Post("/usertable/delete/{table_id}", apiCfg.handlerDeleteTableWithId)
 
+	v1Router.Get("/usertable/{table_id}/column/{id}", apiCfg.handlerGetTableDataWithId)
+
 	router.Mount("/", v1Router)
 
 	srv := &http.Server{

@@ -3,13 +3,36 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/go-chi/chi"
+	"github.com/google/uuid"
 	"log"
 	"net/http"
 	"strings"
-
-	"github.com/google/uuid"
+	"time"
 )
 
+func convertValue(val interface{}) interface{} {
+	switch v := val.(type) {
+	case []byte:
+		str := string(v)
+		if id, err := uuid.Parse(str); err == nil {
+			return id
+		}
+		return str
+	case int64:
+		return v
+	case float64:
+		return v
+	case bool:
+		return v
+	case time.Time:
+		return v
+	case nil:
+		return nil
+	default:
+		return v
+	}
+}
 func insertValueInUserTable(tableName string, userColumns json.RawMessage) (string, []interface{}) {
 	var columns []ColumnValue
 	if len(userColumns) > 0 && string(userColumns) != "null" {
@@ -109,4 +132,66 @@ func (cfg *apiConfig) handlerUserTableColumnSetDataStatus(w http.ResponseWriter,
 	log.Println("errCreate: ", errCreate)
 	log.Println("errCommit: ", errCommit)
 	respondWithJson(w, http.StatusOK, query)
+}
+
+func (cfg *apiConfig) handlerGetTableDataWithId(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	table_id := chi.URLParam(r, "table_id")
+	uuidClean := strings.ReplaceAll(table_id, "-", "")
+	tableName := "user_table_" + uuidClean
+	query := fmt.Sprintf(
+		"SELECT * FROM %s WHERE id = $1",
+		tableName,
+	)
+
+	rows, err := cfg.RawDB.Query(query, id)
+	if err != nil {
+		respondWithJson(w, http.StatusInternalServerError, map[string]string{
+			"error": err.Error(),
+		})
+		return
+	}
+	defer rows.Close()
+
+	columns, err := rows.Columns()
+	if err != nil {
+		respondWithJson(w, http.StatusInternalServerError, map[string]string{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	var result []map[string]interface{}
+
+	for rows.Next() {
+		values := make([]interface{}, len(columns))
+		valuePtrs := make([]interface{}, len(columns))
+		for i := range values {
+			valuePtrs[i] = &values[i]
+		}
+
+		if err := rows.Scan(valuePtrs...); err != nil {
+			respondWithJson(w, http.StatusInternalServerError, map[string]string{
+				"error": err.Error(),
+			})
+			return
+		}
+
+		row := make(map[string]interface{})
+
+		for i, col := range columns {
+			row[col] = convertValue(values[i])
+		}
+
+		result = append(result, row)
+	}
+
+	if len(result) == 0 {
+		respondWithJson(w, http.StatusNotFound, map[string]string{
+			"error": "Kein Eintrag gefunden",
+		})
+		return
+	}
+
+	respondWithJson(w, http.StatusOK, result[0])
 }
