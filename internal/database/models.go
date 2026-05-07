@@ -11,6 +11,16 @@ import (
 	"github.com/sqlc-dev/pqtype"
 )
 
+type GeoDatum struct {
+	ID           uuid.UUID
+	Properties   uuid.NullUUID
+	GeometryData pqtype.NullRawMessage
+	CreatedAt    string
+	UpdatedAt    string
+	DeletedAt    sql.NullString
+	DataStatus   sql.NullString
+}
+
 type User struct {
 	ID    uuid.UUID
 	Name  string
