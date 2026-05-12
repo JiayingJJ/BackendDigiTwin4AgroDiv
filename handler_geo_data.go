@@ -24,7 +24,8 @@ func (cfg *apiConfig) handlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 func (cfg *apiConfig) handlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		TableID      uuid.NullUUID   `json:"table_id"`
-		Properties   uuid.NullUUID   `json:"properties"`
+		ColumnID uuid.NullUUID   `json:"column_id"`
+		Properties   json.RawMessage   `json:"properties"`
 		GeometryData json.RawMessage `json:"geometry_data"`
 		CreatedAt    string          `json:"created_at"`
 		UpdatedAt    string          `json:"updated_at"`
@@ -39,15 +40,20 @@ func (cfg *apiConfig) handlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	ns := sql.NullString{String: params.DataStatus, Valid: true}
-	nullRawMsg := pqtype.NullRawMessage{
+	nullRawMsgGeometryData := pqtype.NullRawMessage{
 		RawMessage: params.GeometryData,
 		Valid:      params.GeometryData != nil,
+	}
+	nullRawMsgProperties := pqtype.NullRawMessage{
+		RawMessage: params.Properties,
+		Valid:      params.Properties != nil,
 	}
 	geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
 		ID:           uuid.New(),
 		TableID:      params.TableID,
-		Properties:   params.Properties,
-		GeometryData: nullRawMsg,
+		ColumnID: params.ColumnID,
+		Properties:   nullRawMsgProperties,
+		GeometryData: nullRawMsgGeometryData,
 		CreatedAt:    params.CreatedAt,
 		UpdatedAt:    params.UpdatedAt,
 		DataStatus:   ns,

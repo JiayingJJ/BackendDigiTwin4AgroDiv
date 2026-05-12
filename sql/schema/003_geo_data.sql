@@ -2,7 +2,8 @@
 CREATE TABLE geo_data (
     id UUID PRIMARY KEY,
     table_id UUID,
-    properties UUID,
+    column_id UUID,
+    properties JSONB,
     geometry_data JSONB,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,

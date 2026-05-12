@@ -5,6 +5,7 @@ FROM geo_data;
 INSERT INTO geo_data (
         id,
         table_id,
+        column_id,
         properties,
         geometry_data,
         created_at,
@@ -12,12 +13,12 @@ INSERT INTO geo_data (
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+VALUES($1, $2, $3, $4, $5, $6, $7, $8,$9)
 RETURNING *;
 -- name: GetGeoDataWithUserColumnId :one
 SELECT *
 FROM geo_data
-WHERE properties = $1;
+WHERE column_id = $1;
 -- name: GetAllGeoDataWithTableId :many
 SELECT *
 FROM geo_data
