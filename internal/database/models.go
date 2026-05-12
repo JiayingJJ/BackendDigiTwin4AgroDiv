@@ -13,6 +13,7 @@ import (
 
 type GeoDatum struct {
 	ID           uuid.UUID
+	TableID      uuid.NullUUID
 	Properties   uuid.NullUUID
 	GeometryData pqtype.NullRawMessage
 	CreatedAt    string

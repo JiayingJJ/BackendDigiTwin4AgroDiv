@@ -16,6 +16,7 @@ import (
 const createGeoData = `-- name: CreateGeoData :one
 INSERT INTO geo_data (
         id,
+        table_id,
         properties,
         geometry_data,
         created_at,
@@ -23,12 +24,13 @@ INSERT INTO geo_data (
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7)
-RETURNING id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+VALUES($1, $2, $3, $4, $5, $6, $7,$8)
+RETURNING id, table_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type CreateGeoDataParams struct {
 	ID           uuid.UUID
+	TableID      uuid.NullUUID
 	Properties   uuid.NullUUID
 	GeometryData pqtype.NullRawMessage
 	CreatedAt    string
@@ -40,6 +42,7 @@ type CreateGeoDataParams struct {
 func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (GeoDatum, error) {
 	row := q.db.QueryRowContext(ctx, createGeoData,
 		arg.ID,
+		arg.TableID,
 		arg.Properties,
 		arg.GeometryData,
 		arg.CreatedAt,
@@ -50,6 +53,7 @@ func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (G
 	var i GeoDatum
 	err := row.Scan(
 		&i.ID,
+		&i.TableID,
 		&i.Properties,
 		&i.GeometryData,
 		&i.CreatedAt,
@@ -61,7 +65,7 @@ func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (G
 }
 
 const getAllGeoData = `-- name: GetAllGeoData :many
-SELECT id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+SELECT id, table_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 `
 
@@ -76,6 +80,45 @@ func (q *Queries) GetAllGeoData(ctx context.Context) ([]GeoDatum, error) {
 		var i GeoDatum
 		if err := rows.Scan(
 			&i.ID,
+			&i.TableID,
+			&i.Properties,
+			&i.GeometryData,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+			&i.DataStatus,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getAllGeoDataWithTableId = `-- name: GetAllGeoDataWithTableId :many
+SELECT id, table_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+FROM geo_data
+WHERE table_id = $1
+`
+
+func (q *Queries) GetAllGeoDataWithTableId(ctx context.Context, tableID uuid.NullUUID) ([]GeoDatum, error) {
+	rows, err := q.db.QueryContext(ctx, getAllGeoDataWithTableId, tableID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GeoDatum
+	for rows.Next() {
+		var i GeoDatum
+		if err := rows.Scan(
+			&i.ID,
+			&i.TableID,
 			&i.Properties,
 			&i.GeometryData,
 			&i.CreatedAt,
@@ -97,7 +140,7 @@ func (q *Queries) GetAllGeoData(ctx context.Context) ([]GeoDatum, error) {
 }
 
 const getGeoDataWithUserColumnId = `-- name: GetGeoDataWithUserColumnId :one
-SELECT id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+SELECT id, table_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 WHERE properties = $1
 `
@@ -107,6 +150,7 @@ func (q *Queries) GetGeoDataWithUserColumnId(ctx context.Context, properties uui
 	var i GeoDatum
 	err := row.Scan(
 		&i.ID,
+		&i.TableID,
 		&i.Properties,
 		&i.GeometryData,
 		&i.CreatedAt,

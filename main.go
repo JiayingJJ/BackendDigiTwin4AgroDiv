@@ -67,9 +67,8 @@ func main() {
 
 	v1Router.Get("/geodata", apiCfg.handlerGetAllGeoData)
 	v1Router.Post("/geodata", apiCfg.handlerInsertGeoData)
-	v1Router.Get("/geodata/column", apiCfg.handlerGetGeoDataWithUserColumnId)
-
-
+	v1Router.Get("/geodata/column/{id}", apiCfg.handlerGetGeoDataWithUserColumnId)
+	v1Router.Get("/geodata/tables/{table_id}", apiCfg.handlerGetAllGeoDataWithTableId)
 
 	router.Mount("/", v1Router)
 
