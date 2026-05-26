@@ -195,3 +195,66 @@ func (cfg *apiConfig) handlerGetTableDataWithId(w http.ResponseWriter, r *http.R
 
 	respondWithJson(w, http.StatusOK, result[0])
 }
+
+func (cfg *apiConfig) handlerGetAllTableData(w http.ResponseWriter, r *http.Request) {
+	table_id := chi.URLParam(r, "table_id")
+	uuidClean := strings.ReplaceAll(table_id, "-", "")
+	tableName := "user_table_" + uuidClean
+	query := fmt.Sprintf(
+		"SELECT * FROM %s",
+		tableName,
+	)
+
+	rows, err := cfg.RawDB.Query(query)
+	if err != nil {
+		respondWithJson(w, http.StatusInternalServerError, map[string]string{
+			"error": err.Error(),
+		})
+		return
+	}
+	defer rows.Close()
+
+	columns, err := rows.Columns()
+	if err != nil {
+		respondWithJson(w, http.StatusInternalServerError, map[string]string{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	var result []map[string]interface{}
+
+	for rows.Next() {
+		values := make([]interface{}, len(columns))
+		valuePtrs := make([]interface{}, len(columns))
+		for i := range values {
+			valuePtrs[i] = &values[i]
+		}
+
+		if err := rows.Scan(valuePtrs...); err != nil {
+			respondWithJson(w, http.StatusInternalServerError, map[string]string{
+				"error": err.Error(),
+			})
+			return
+		}
+
+		row := make(map[string]interface{})
+
+		for i, col := range columns {
+			row[col] = convertValue(values[i])
+		}
+		fmt.Printf("result fmt: %s\n", row)
+
+		result = append(result, row)
+	}
+
+	if len(result) == 0 {
+		respondWithJson(w, http.StatusNotFound, map[string]string{
+			"error": "Kein Eintrag gefunden",
+		})
+		return
+	}
+	log.Println("result log: ", result)
+
+	respondWithJson(w, http.StatusOK, result)
+}

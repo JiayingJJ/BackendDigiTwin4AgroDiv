@@ -64,6 +64,8 @@ func main() {
 	v1Router.Post("/usertable/delete/{table_id}", apiCfg.handlerDeleteTableWithId)
 
 	v1Router.Get("/usertable/{table_id}/column/{id}", apiCfg.handlerGetTableDataWithId)
+	v1Router.Get("/usertable/{table_id}/column", apiCfg.handlerGetAllTableData)
+	
 
 	v1Router.Get("/geodata", apiCfg.handlerGetAllGeoData)
 	v1Router.Post("/geodata", apiCfg.handlerInsertGeoData)
