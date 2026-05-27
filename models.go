@@ -14,6 +14,11 @@ type ColumnDef struct {
 	Hint           string          `json:"hint"`
 	AdditionalInfo json.RawMessage `json:"additional_info"`
 }
+type ColumnPatch struct {
+	Id      uuid.UUID `json:"id"`
+	NewName string    `json:"new_name"`
+	OldName string    `json:"old_name"`
+}
 type ColumnValue struct {
 	Name  string `json:"name"`
 	Value string `json:"value"`

@@ -58,6 +58,8 @@ func main() {
 	// ein neue column hinzufügen
 	v1Router.Put("/usertable/addColumn/{tableId}", apiCfg.handlerPutNewUserColumns)
 	// ein existierende column ändern
+	v1Router.Put("/usertable/updateColumn/{tableId}", apiCfg.handlerUpdateUserColumns)
+
 	// ein existierende column löschen
 
 	v1Router.Get("/usertable/{table_id}/columns", apiCfg.handlerGetColumnsWithTableId)
