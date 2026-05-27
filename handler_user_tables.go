@@ -74,36 +74,39 @@ func (cfg *apiConfig) getExistingColumns(tableName string) (map[string]bool, err
 		}
 		columns[colName] = true
 	}
+	log.Println("columns: ", columns)
 	return columns, nil
 }
 func (cfg *apiConfig) updateTable(tableName string, userColumns json.RawMessage) string {
 	var columns []ColumnDef
+	log.Println("userColumns: ", userColumns)
 	if len(userColumns) > 0 && string(userColumns) != "null" {
 		err := json.Unmarshal(userColumns, &columns)
 		if err != nil {
 			log.Fatalf("Error parsing the columns: %w", err)
 		}
 	}
-
-	existingColumns, err := cfg.getExistingColumns(tableName)
-	if err != nil {
-		log.Fatalf("Error for get existed columns: %w", err)
-	}
+	log.Println("columns after ummarshal: ", columns)
+	// existingColumns, err := cfg.getExistingColumns(tableName)
+	// if err != nil {
+	// 	log.Fatalf("Error for get existed columns: %w", err)
+	// }
 	var alterQuery string
 	for _, col := range columns {
 		safeColName := sanitizeColumnName(col.Name)
-
-		if _, exists := existingColumns[safeColName]; !exists {
-			alterQuery = fmt.Sprintf(
-				"ALTER TABLE %s ADD COLUMN IF NOT EXISTS %s TEXT",
-				tableName,
-				safeColName,
-			)
-			_, err := cfg.RawDB.Exec(alterQuery)
-			if err != nil {
-				log.Fatalf("Error for add new column '%s': %w", safeColName, err)
-			}
+		log.Println("safeColName: ", safeColName)
+		// if _, exists := existingColumns[safeColName]; !exists {
+		alterQuery = fmt.Sprintf(
+			"ALTER TABLE %s ADD COLUMN IF NOT EXISTS %s TEXT",
+			tableName,
+			safeColName,
+		)
+		_, err := cfg.RawDB.Exec(alterQuery)
+		if err != nil {
+			log.Fatalf("Error for add new column '%s': %w", safeColName, err)
 		}
+		// }
+		log.Println("alterQuery: ", alterQuery)
 	}
 	return alterQuery
 }
@@ -235,11 +238,36 @@ func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 		log.Println("Create Table: ", createTable)
 		log.Println("errCreate: ", errCreate)
 		log.Println("errCommit: ", errCommit)
-	} else {
-		updateTabel := cfg.updateTable(tableName, params.ColumnsInTable)
-		log.Println("Update Table: ", updateTabel)
 	}
 	respondWithJson(w, http.StatusOK, user_table)
+}
+
+func (cfg *apiConfig) handlerPutNewUserColumns(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "tableId")
+	tableID, errTableID := uuid.Parse(id)
+	log.Println("errTableID: ", errTableID)
+
+	type parameters struct {
+		ColumnsInTable json.RawMessage `json:"columns_in_table"`
+		UpdatedAt      string          `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	uuidClean := strings.ReplaceAll(tableID.String(), "-", "")
+	tableName := "user_table_" + uuidClean
+	exists, err := cfg.existsDatabase(tableName)
+	log.Println("exists: ", exists)
+
+	if exists {
+		updateTabel := cfg.updateTable(tableName, params.ColumnsInTable)
+		log.Println("Update Table ", updateTabel)
+	}
+	respondWithJson(w, http.StatusOK, tableName)
 }
 func (cfg *apiConfig) handlerGetColumnsWithTableId(w http.ResponseWriter, r *http.Request) {
 	table_id := chi.URLParam(r, "table_id")

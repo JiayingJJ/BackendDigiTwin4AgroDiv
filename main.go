@@ -54,7 +54,11 @@ func main() {
 	v1Router.Get("/usertables", apiCfg.handlerGetUserTables)
 	v1Router.Get("/usertables/{user_id}", apiCfg.handlerGetUserTablesWithUserId)
 	v1Router.Post("/usertable", apiCfg.handlerCreateUserTable)
-	v1Router.Put("/usertable/addColumn/{tableId}", apiCfg.handlerPostUserColumns)
+	v1Router.Post("/usertable/addColumn/{tableId}", apiCfg.handlerPostUserColumns)
+	// ein neue column hinzufügen
+	v1Router.Put("/usertable/addColumn/{tableId}", apiCfg.handlerPutNewUserColumns)
+	// ein existierende column ändern
+	// ein existierende column löschen
 
 	v1Router.Get("/usertable/{table_id}/columns", apiCfg.handlerGetColumnsWithTableId)
 
@@ -65,7 +69,6 @@ func main() {
 
 	v1Router.Get("/usertable/{table_id}/column/{id}", apiCfg.handlerGetTableDataWithId)
 	v1Router.Get("/usertable/{table_id}/column", apiCfg.handlerGetAllTableData)
-	
 
 	v1Router.Get("/geodata", apiCfg.handlerGetAllGeoData)
 	v1Router.Post("/geodata", apiCfg.handlerInsertGeoData)
