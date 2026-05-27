@@ -40,6 +40,73 @@ func sanitizeColumnName(name string) string {
 	return result
 }
 
+func (cfg *apiConfig) existsDatabase(dbName string) (bool, error) {
+	query := `SELECT EXISTS (
+        SELECT 1 FROM information_schema.tables
+        WHERE table_schema = 'public' AND table_name = $1
+    )`
+	log.Println("query: ", query)
+	var exists bool
+	err := cfg.RawDB.QueryRow(query, dbName).Scan(&exists)
+	if err != nil {
+		return false, fmt.Errorf("Error for check exist: %w", err)
+	}
+	return exists, nil
+}
+
+func (cfg *apiConfig) getExistingColumns(tableName string) (map[string]bool, error) {
+	query := `
+        SELECT column_name 
+        FROM information_schema.columns 
+        WHERE table_name = $1
+    `
+	rows, err := cfg.RawDB.Query(query, tableName)
+	if err != nil {
+		return nil, fmt.Errorf("Error for get all the columns: %w", err)
+	}
+	defer rows.Close()
+
+	columns := make(map[string]bool)
+	for rows.Next() {
+		var colName string
+		if err := rows.Scan(&colName); err != nil {
+			return nil, err
+		}
+		columns[colName] = true
+	}
+	return columns, nil
+}
+func (cfg *apiConfig) updateTable(tableName string, userColumns json.RawMessage) string {
+	var columns []ColumnDef
+	if len(userColumns) > 0 && string(userColumns) != "null" {
+		err := json.Unmarshal(userColumns, &columns)
+		if err != nil {
+			log.Fatalf("Error parsing the columns: %w", err)
+		}
+	}
+
+	existingColumns, err := cfg.getExistingColumns(tableName)
+	if err != nil {
+		log.Fatalf("Error for get existed columns: %w", err)
+	}
+	var alterQuery string
+	for _, col := range columns {
+		safeColName := sanitizeColumnName(col.Name)
+
+		if _, exists := existingColumns[safeColName]; !exists {
+			alterQuery = fmt.Sprintf(
+				"ALTER TABLE %s ADD COLUMN IF NOT EXISTS %s TEXT",
+				tableName,
+				safeColName,
+			)
+			_, err := cfg.RawDB.Exec(alterQuery)
+			if err != nil {
+				log.Fatalf("Error for add new column '%s': %w", safeColName, err)
+			}
+		}
+	}
+	return alterQuery
+}
 func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUID) string {
 	var columns []ColumnDef
 	if len(userColumns) > 0 && string(userColumns) != "null" {
@@ -155,16 +222,23 @@ func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 
 	uuidClean := strings.ReplaceAll(tableID.String(), "-", "")
 	tableName := "user_table_" + uuidClean
-	createTable := createTable(tableName, params.ColumnsInTable, tableID)
-	transaktion, tErr := cfg.RawDB.Begin()
-	if tErr != nil {
-		log.Fatal(tErr)
-	}
-	_, errCreate := transaktion.Exec(createTable)
+	exists, err := cfg.existsDatabase(tableName)
+	if !exists {
+		createTable := createTable(tableName, params.ColumnsInTable, tableID)
+		transaktion, tErr := cfg.RawDB.Begin()
+		if tErr != nil {
+			log.Fatal(tErr)
+		}
+		_, errCreate := transaktion.Exec(createTable)
 
-	errCommit := transaktion.Commit()
-	log.Println("errCreate: ", errCreate)
-	log.Println("errCommit: ", errCommit)
+		errCommit := transaktion.Commit()
+		log.Println("Create Table: ", createTable)
+		log.Println("errCreate: ", errCreate)
+		log.Println("errCommit: ", errCommit)
+	} else {
+		updateTabel := cfg.updateTable(tableName, params.ColumnsInTable)
+		log.Println("Update Table: ", updateTabel)
+	}
 	respondWithJson(w, http.StatusOK, user_table)
 }
 func (cfg *apiConfig) handlerGetColumnsWithTableId(w http.ResponseWriter, r *http.Request) {
