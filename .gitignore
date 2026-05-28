@@ -1,3 +1,6 @@
 *.env
 .vscode/
 *.exe
+docs.go
+swagger.json
+swagger.yaml

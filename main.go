@@ -1,4 +1,9 @@
 package main
+// @title           BEDigiTwin4AgroDiv API
+// @version         1.0
+// @description     API Beschreibung
+// @host            localhost:9090
+// @BasePath        /
 
 import (
 	"database/sql"
@@ -11,6 +16,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	httpSwagger "github.com/swaggo/http-swagger"
+	_ "github.com/JiayingJJ/BackendDigiTwin4AgroDiv/docs" 
 )
 
 type apiConfig struct {
@@ -19,6 +26,9 @@ type apiConfig struct {
 }
 
 func main() {
+	// http.HandleFunc("/swagger/", httpSwagger.WrapHandler)
+    // http.ListenAndServe(":9090", nil)
+
 	fmt.Printf("Hello, Hello")
 	godotenv.Load(".env")
 	portString := os.Getenv("PORT")
@@ -45,6 +55,8 @@ func main() {
 		MaxAge:           300,
 	}))
 	v1Router := chi.NewRouter()
+	router.Get("/swagger/*", httpSwagger.WrapHandler)
+
 	v1Router.Get("/healthz", handlerReadiness)
 
 	v1Router.Get("/users", apiCfg.handlerGetAllUsers)

@@ -99,7 +99,16 @@ func (cfg *apiConfig) handlerInsertValueInUserTableWithId(w http.ResponseWriter,
 	}
 	respondWithJson(w, http.StatusOK, response)
 }
-
+// handlerUserTableColumnSetDataStatus godoc
+// @Summary      Data Status aktualisieren
+// @Description  Aktualisiert den Data Status einer Zeile in einer User-Tabelle
+// @Tags         user-tables
+// @Accept       json
+// @Produce      json
+// @Param        body  body      object  true  "Status Daten"  SchemaExample({"id": "123e4567-e89b-12d3-a456-426614174000", "table_id": "123e4567-e89b-12d3-a456-426614174000", "data_status": "active"})
+// @Success      200   {object}  map[string]string
+// @Failure      500   {object}  map[string]string
+// @Router       /usertable/setDataStatus [put]
 func (cfg *apiConfig) handlerUserTableColumnSetDataStatus(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		ID         uuid.UUID `json:"id"`

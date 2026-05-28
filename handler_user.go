@@ -1,5 +1,4 @@
 package main
-
 import (
 	"encoding/json"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
@@ -8,7 +7,14 @@ import (
 	"net/http"
 	"github.com/go-chi/chi"
 )
-
+// handlerGetAllUsers godoc
+// @Summary      Alle User abrufen
+// @Description  Gibt alle User zurück
+// @Tags         users
+// @Produce      json
+// @Success      200  {array}   database.User
+// @Failure      500  {object}  map[string]string
+// @Router       /users [get]
 func (cfg *apiConfig) handlerGetAllUsers(w http.ResponseWriter, r *http.Request) {
 
 	users_data, err := cfg.DB.GetAllUsers(r.Context())
@@ -19,6 +25,16 @@ func (cfg *apiConfig) handlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 	}
 	respondWithJson(w, http.StatusOK, users_data)
 }
+// handlerCreateUser godoc
+// @Summary      User erstellen
+// @Description  Erstellt einen neuen User
+// @Tags         users
+// @Accept       json
+// @Produce      json
+// @Param        user  body      object  true  "User Daten"  SchemaExample({"name": "Max Mustermann", "email": "max@example.com"})
+// @Success      200   {object}  database.User
+// @Failure      500   {object}  map[string]string
+// @Router       /user [post]
 func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Name  string `json:"name"`
