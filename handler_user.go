@@ -8,8 +8,8 @@ import (
 	"github.com/go-chi/chi"
 )
 // handlerGetAllUsers godoc
-// @Summary      Alle User abrufen
-// @Description  Gibt alle User zurück
+// @Summary      Retrieve all users
+// @Description  Returns all users
 // @Tags         users
 // @Produce      json
 // @Success      200  {array}   database.User
@@ -26,12 +26,12 @@ func (cfg *apiConfig) handlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 	respondWithJson(w, http.StatusOK, users_data)
 }
 // handlerCreateUser godoc
-// @Summary      User erstellen
-// @Description  Erstellt einen neuen User
+// @Summary      Create User
+// @Description  Creates a new user.
 // @Tags         users
 // @Accept       json
 // @Produce      json
-// @Param        user  body      object  true  "User Daten"  SchemaExample({"name": "Max Mustermann", "email": "max@example.com"})
+// @Param        user  body      object  true  "User Daten"  SchemaExample({"name": "Mustermann", "email": "max@example.com"})
 // @Success      200   {object}  database.User
 // @Failure      500   {object}  map[string]string
 // @Router       /user [post]
@@ -64,6 +64,14 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	log.Println(user)
 	respondWithJson(w, http.StatusOK, user)
 }
+// handlerGetUserWithEmail godoc
+// @Summary      Get user with Email
+// @Description  Returns the user information.
+// @Tags         users
+// @Produce      json
+// @Success      200  {array}   database.User
+// @Failure      500  {object}  map[string]string
+// @Router       /user/{email} [get]
 func (cfg *apiConfig) handlerGetUserWithEmail(w http.ResponseWriter, r *http.Request) {
 	email := chi.URLParam(r, "email")
 
