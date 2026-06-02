@@ -1,4 +1,5 @@
 package main
+
 // @title           BEDigiTwin4AgroDiv API
 // @version         1.0
 // @description     API Beschreibung
@@ -8,16 +9,16 @@ package main
 import (
 	"database/sql"
 	"fmt"
+	_ "github.com/JiayingJJ/BackendDigiTwin4AgroDiv/docs"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/go-chi/cors"
 	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
+	httpSwagger "github.com/swaggo/http-swagger"
 	"log"
 	"net/http"
 	"os"
-	httpSwagger "github.com/swaggo/http-swagger"
-	_ "github.com/JiayingJJ/BackendDigiTwin4AgroDiv/docs" 
 )
 
 type apiConfig struct {
@@ -27,7 +28,7 @@ type apiConfig struct {
 
 func main() {
 	// http.HandleFunc("/swagger/", httpSwagger.WrapHandler)
-    // http.ListenAndServe(":9090", nil)
+	// http.ListenAndServe(":9090", nil)
 
 	fmt.Printf("Hello, Hello")
 	godotenv.Load(".env")
@@ -71,8 +72,8 @@ func main() {
 	v1Router.Put("/usertable/addColumn/{tableId}", apiCfg.handlerPutNewUserColumns)
 	// ein existierende column ändern
 	v1Router.Put("/usertable/updateColumn/{tableId}", apiCfg.handlerUpdateUserColumns)
-
 	// ein existierende column löschen
+	v1Router.Put("/usertable/removeColumn/{tableId}", apiCfg.handlerRemoveUserColumns)
 
 	v1Router.Get("/usertable/{table_id}/columns", apiCfg.handlerGetColumnsWithTableId)
 
