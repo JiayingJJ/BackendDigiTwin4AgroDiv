@@ -97,12 +97,14 @@ func (cfg *apiConfig) addNewColumn(tableName string, userColumns json.RawMessage
 	var alterQuery string
 	for _, col := range columns {
 		safeColName := sanitizeColumnName(col.Name)
+		sqlType := mapToSQLType(col.Type)
 		log.Println("safeColName: ", safeColName)
 		// if _, exists := existingColumns[safeColName]; !exists {
 		alterQuery = fmt.Sprintf(
-			"ALTER TABLE %s ADD COLUMN IF NOT EXISTS %s TEXT",
+			"ALTER TABLE %s ADD COLUMN IF NOT EXISTS %s %s",
 			tableName,
 			safeColName,
+			sqlType,
 		)
 		_, err := cfg.RawDB.Exec(alterQuery)
 		if err != nil {
