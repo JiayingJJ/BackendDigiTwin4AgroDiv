@@ -9,6 +9,7 @@ import (
 	"github.com/sqlc-dev/pqtype"
 	"log"
 	"net/http"
+	"time"
 )
 
 func (cfg *apiConfig) handlerGetAllGeoData(w http.ResponseWriter, r *http.Request) {
@@ -24,11 +25,11 @@ func (cfg *apiConfig) handlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 func (cfg *apiConfig) handlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		TableID      uuid.NullUUID   `json:"table_id"`
-		ColumnID uuid.NullUUID   `json:"column_id"`
-		Properties   json.RawMessage   `json:"properties"`
+		ColumnID     uuid.NullUUID   `json:"column_id"`
+		Properties   json.RawMessage `json:"properties"`
 		GeometryData json.RawMessage `json:"geometry_data"`
-		CreatedAt    string          `json:"created_at"`
-		UpdatedAt    string          `json:"updated_at"`
+		CreatedAt    time.Time       `json:"created_at"`
+		UpdatedAt    time.Time       `json:"updated_at"`
 		DataStatus   string          `json:"data_status"`
 	}
 
@@ -51,7 +52,7 @@ func (cfg *apiConfig) handlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
 		ID:           uuid.New(),
 		TableID:      params.TableID,
-		ColumnID: params.ColumnID,
+		ColumnID:     params.ColumnID,
 		Properties:   nullRawMsgProperties,
 		GeometryData: nullRawMsgGeometryData,
 		CreatedAt:    params.CreatedAt,

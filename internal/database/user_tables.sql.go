@@ -8,7 +8,7 @@ package database
 import (
 	"context"
 	"database/sql"
-
+	"time"
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
 )
@@ -33,9 +33,9 @@ type CreateUserTableParams struct {
 	UserID         uuid.UUID
 	TableName      string
 	ColumnsInTable pqtype.NullRawMessage
-	CreatedAt      string
-	UpdatedAt      string
-	DeletedAt      sql.NullString
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+	DeletedAt      sql.NullTime
 	DataStatus     sql.NullString
 }
 
@@ -72,7 +72,7 @@ RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, del
 `
 
 type DeleteATableWithIdParams struct {
-	DeletedAt sql.NullString
+	DeletedAt sql.NullTime
 	ID        uuid.UUID
 }
 
@@ -253,7 +253,7 @@ RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, del
 
 type PutColumnsInfoWithTableIdParams struct {
 	ColumnsInTable pqtype.NullRawMessage
-	UpdatedAt      string
+	UpdatedAt      time.Time
 	ID             uuid.UUID
 }
 

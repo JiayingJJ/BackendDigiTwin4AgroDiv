@@ -4,9 +4,9 @@ CREATE TABLE user_tables (
     user_id UUID NOT NULL,
     table_name TEXT NOT NULL,
     columns_in_table JSONB,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
-    deleted_at TEXT,
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP NOT NULL,
+    deleted_at TIMESTAMP,
     data_status TEXT
 );
 -- +goose Down

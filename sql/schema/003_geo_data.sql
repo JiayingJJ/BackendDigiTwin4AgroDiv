@@ -5,9 +5,9 @@ CREATE TABLE geo_data (
     column_id UUID,
     properties JSONB,
     geometry_data JSONB,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL,
-    deleted_at TEXT,
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP NOT NULL,
+    deleted_at TIMESTAMP,
     data_status TEXT
 );
 -- +goose Down

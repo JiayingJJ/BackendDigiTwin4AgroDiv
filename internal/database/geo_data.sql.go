@@ -8,6 +8,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
@@ -35,9 +36,9 @@ type CreateGeoDataParams struct {
 	ColumnID     uuid.NullUUID
 	Properties   pqtype.NullRawMessage
 	GeometryData pqtype.NullRawMessage
-	CreatedAt    string
-	UpdatedAt    string
-	DeletedAt    sql.NullString
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	DeletedAt    sql.NullTime
 	DataStatus   sql.NullString
 }
 

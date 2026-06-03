@@ -6,6 +6,7 @@ package database
 
 import (
 	"database/sql"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
@@ -17,9 +18,9 @@ type GeoDatum struct {
 	ColumnID     uuid.NullUUID
 	Properties   pqtype.NullRawMessage
 	GeometryData pqtype.NullRawMessage
-	CreatedAt    string
-	UpdatedAt    string
-	DeletedAt    sql.NullString
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	DeletedAt    sql.NullTime
 	DataStatus   sql.NullString
 }
 
@@ -34,8 +35,8 @@ type UserTable struct {
 	UserID         uuid.UUID
 	TableName      string
 	ColumnsInTable pqtype.NullRawMessage
-	CreatedAt      string
-	UpdatedAt      string
-	DeletedAt      sql.NullString
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+	DeletedAt      sql.NullTime
 	DataStatus     sql.NullString
 }

@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 )
 
 func mapToSQLType(jsonType string) string {
@@ -22,10 +23,12 @@ func mapToSQLType(jsonType string) string {
 		return "TEXT"
 	case "radio":
 		return "TEXT"
-	case "number":
+	case "integer":
 		return "INTEGER"
-	case "date":
-		return "DATE"
+	case "real":
+		return "REAL"
+	case "timestamp":
+		return "TIMESTAMP"
 	case "boolean":
 		return "BOOLEAN"
 	default:
@@ -192,14 +195,14 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 	}
 	for _, col := range columns {
 		safeColName := sanitizeColumnName(col.Name)
-		sqlType := "TEXT"
+		sqlType := mapToSQLType(col.Type)
 		columnDefs = append(columnDefs, fmt.Sprintf("%s %s", safeColName, sqlType))
 	}
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "user_id", "UUID"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "data_status", "TEXT"))
-	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "created_at", "TEXT NOT NULL"))
-	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "updated_at", "TEXT NOT NULL"))
-	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "deleted_at", "TEXT"))
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "created_at", "TIMESTAMP NOT NULL"))
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "updated_at", "TIMESTAMP NOT NULL"))
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "deleted_at", "TIMESTAMP"))
 	query := fmt.Sprintf(
 		"CREATE TABLE IF NOT EXISTS %s (\n\t%s\n)",
 		tableName,
@@ -223,8 +226,8 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 	type parameters struct {
 		UserID     uuid.UUID `json:"user_id"`
 		TableName  string    `json:"table_name"`
-		CreatedAt  string    `json:"created_at"`
-		UpdatedAt  string    `json:"updated_at"`
+		CreatedAt  time.Time `json:"created_at"`
+		UpdatedAt  time.Time `json:"updated_at"`
 		DataStatus string    `json:"data_status"`
 	}
 
@@ -271,7 +274,7 @@ func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 
 	type parameters struct {
 		ColumnsInTable json.RawMessage `json:"columns_in_table"`
-		UpdatedAt      string          `json:"updated_at"`
+		UpdatedAt      time.Time       `json:"updated_at"`
 	}
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
@@ -424,12 +427,12 @@ func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Re
 	}
 
 	type parameters struct {
-		DeletedAt string `json:"deleted_at"`
+		DeletedAt time.Time `json:"deleted_at"`
 	}
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
 	err := decoder.Decode(&params)
-	ns := sql.NullString{String: params.DeletedAt, Valid: true}
+	ns := sql.NullTime{Time: params.DeletedAt, Valid: true}
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
