@@ -1,12 +1,14 @@
 package main
+
 import (
 	"encoding/json"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
+	"github.com/go-chi/chi"
 	"github.com/google/uuid"
 	"log"
 	"net/http"
-	"github.com/go-chi/chi"
 )
+
 // handlerGetAllUsers godoc
 // @Summary      Retrieve all users
 // @Description  Returns all users
@@ -25,6 +27,7 @@ func (cfg *apiConfig) handlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 	}
 	respondWithJson(w, http.StatusOK, users_data)
 }
+
 // handlerCreateUser godoc
 // @Summary      Create User
 // @Description  Creates a new user.
@@ -49,11 +52,11 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	checkDuplicateEmail, errDuplicate := cfg.DB.CheckEmail(r.Context(), params.Email)
-	if(checkDuplicateEmail[0] != 0){
-	log.Println("checkDuplicateEmail: ",checkDuplicateEmail)
-	log.Println("errDuplicate: ",errDuplicate)
-	respondWithError(w, http.StatusInternalServerError, "User Email already exists")
-	return
+	if checkDuplicateEmail[0] != 0 {
+		log.Println("checkDuplicateEmail: ", checkDuplicateEmail)
+		log.Println("errDuplicate: ", errDuplicate)
+		respondWithError(w, http.StatusInternalServerError, "User Email already exists")
+		return
 	}
 	user, err := cfg.DB.CreateUser(r.Context(), database.CreateUserParams{
 		ID:    uuid.New(),
@@ -64,6 +67,7 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	log.Println(user)
 	respondWithJson(w, http.StatusOK, user)
 }
+
 // handlerGetUserWithEmail godoc
 // @Summary      Get user with Email
 // @Description  Returns the user information.
@@ -76,10 +80,36 @@ func (cfg *apiConfig) handlerGetUserWithEmail(w http.ResponseWriter, r *http.Req
 	email := chi.URLParam(r, "email")
 
 	if email == "" {
-        respondWithError(w, http.StatusBadRequest, "Email is required")
-        return
-    }
+		respondWithError(w, http.StatusBadRequest, "Email is required")
+		return
+	}
 	user_data, err := cfg.DB.GetUserWithEmail(r.Context(), email)
+
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_data")
+		return
+	}
+	respondWithJson(w, http.StatusOK, user_data)
+}
+
+// handlerGetUserWithId godoc
+// @Summary      Get user with id
+// @Description  Returns the user information.
+// @Tags         users
+// @Produce      json
+// @Success      200  {array}   database.User
+// @Failure      500  {object}  map[string]string
+// @Router       /user/{id} [get]
+func (cfg *apiConfig) handlerGetUserWithId(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+
+	if id == "" {
+		respondWithError(w, http.StatusBadRequest, "Id is required")
+		return
+	}
+	userIdUUID, err := uuid.Parse(id)
+	user_data, err := cfg.DB.GetUserWithId(r.Context(), userIdUUID)
 	if err != nil {
 		log.Println(err)
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_data")

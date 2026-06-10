@@ -96,3 +96,14 @@ func (q *Queries) GetUserWithEmail(ctx context.Context, email string) (User, err
 	err := row.Scan(&i.ID, &i.Name, &i.Email)
 	return i, err
 }
+
+const getUserWithId = `-- name: GetUserWithId :one
+SELECT id, name, email FROM users WHERE id = $1
+`
+
+func (q *Queries) GetUserWithId(ctx context.Context, id uuid.UUID) (User, error) {
+	row := q.db.QueryRowContext(ctx, getUserWithId, id)
+	var i User
+	err := row.Scan(&i.ID, &i.Name, &i.Email)
+	return i, err
+}

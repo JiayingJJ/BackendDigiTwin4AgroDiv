@@ -62,7 +62,8 @@ func main() {
 
 	v1Router.Get("/users", apiCfg.handlerGetAllUsers)
 	v1Router.Post("/user", apiCfg.handlerCreateUser)
-	v1Router.Get("/user/{email}", apiCfg.handlerGetUserWithEmail)
+	v1Router.Get("/user/email/{email}", apiCfg.handlerGetUserWithEmail)
+	v1Router.Get("/user/id/{id}", apiCfg.handlerGetUserWithId)
 
 	v1Router.Get("/usertables", apiCfg.handlerGetUserTables)
 	v1Router.Get("/usertables/{user_id}", apiCfg.handlerGetUserTablesWithUserId)
