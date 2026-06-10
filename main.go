@@ -91,6 +91,8 @@ func main() {
 	v1Router.Get("/geodata/column/{id}", apiCfg.handlerGetGeoDataWithUserColumnId)
 	v1Router.Get("/geodata/tables/{table_id}", apiCfg.handlerGetAllGeoDataWithTableId)
 
+	v1Router.Get("/api/data/{user_id}", apiCfg.handlerGetInfosWithUserId)
+
 	router.Mount("/", v1Router)
 
 	srv := &http.Server{
