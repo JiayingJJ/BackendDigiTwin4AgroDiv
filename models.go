@@ -1,12 +1,12 @@
 package main
 
 import (
-	// "github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
+	"database/sql"
 	"encoding/json"
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
 	"time"
-	"database/sql"
 )
 
 type ColumnDef struct {
@@ -44,6 +44,47 @@ type UserTableParams struct {
 	UpdatedAt      time.Time
 	DeletedAt      sql.NullTime
 	DataStatus     sql.NullString
+}
+
+type UserTablesdbUserTables struct {
+	ID             uuid.UUID `json:"id"`
+	UserID         uuid.UUID             `json:"user_id"`
+	TableName      string                `json:"table_name"`
+	ColumnsInTable pqtype.NullRawMessage `json:"columns_in_table"`
+	CreatedAt      time.Time             `json:"created_at"`
+	UpdatedAt      time.Time             `json:"updated_at"`
+	DeletedAt      sql.NullTime          `json:"deleted_at"`
+	DataStatus     sql.NullString        `json:"data_status"`
+}
+
+func databaseUserTablesToUserTables(dbUserTables []database.UserTable) []UserTablesdbUserTables {
+	out := make([]UserTablesdbUserTables, 0, len(dbUserTables))
+	for _, db := range dbUserTables {
+		out = append(out, UserTablesdbUserTables{
+			ID:             db.ID,
+			UserID:         db.UserID,
+			TableName:      db.TableName,
+			ColumnsInTable: db.ColumnsInTable,
+			CreatedAt:      db.CreatedAt,
+			UpdatedAt:      db.UpdatedAt,
+			DeletedAt:      db.DeletedAt,
+			DataStatus:     db.DataStatus,
+		})
+	}
+	return out
+}
+func databaseUserTableToUserTable(dbUserTable database.UserTable) UserTablesdbUserTables {
+		data  := UserTablesdbUserTables{
+			ID:             dbUserTable.ID,
+			UserID:         dbUserTable.UserID,
+			TableName:      dbUserTable.TableName,
+			ColumnsInTable: dbUserTable.ColumnsInTable,
+			CreatedAt:      dbUserTable.CreatedAt,
+			UpdatedAt:      dbUserTable.UpdatedAt,
+			DeletedAt:      dbUserTable.DeletedAt,
+			DataStatus:     dbUserTable.DataStatus,
+		}
+	return data
 }
 type GeoDataParams struct {
 	ID           uuid.UUID

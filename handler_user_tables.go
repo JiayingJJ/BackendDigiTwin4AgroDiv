@@ -222,7 +222,7 @@ func (cfg *apiConfig) handlerGetUserTables(w http.ResponseWriter, r *http.Reques
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_tables_data")
 		return
 	}
-	respondWithJson(w, http.StatusOK, user_tables_data)
+	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_data))
 }
 func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
@@ -251,7 +251,7 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 		DataStatus: ns,
 	})
 	log.Println(params)
-	respondWithJson(w, http.StatusOK, user_table)
+	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 func (cfg *apiConfig) handlerGetUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
 	user_id := chi.URLParam(r, "user_id")
@@ -267,7 +267,7 @@ func (cfg *apiConfig) handlerGetUserTablesWithUserId(w http.ResponseWriter, r *h
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_tables_data")
 		return
 	}
-	respondWithJson(w, http.StatusOK, user_tables_data)
+	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_data))
 }
 func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "tableId")
@@ -311,7 +311,7 @@ func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 		log.Println("errCreate: ", errCreate)
 		log.Println("errCommit: ", errCommit)
 	}
-	respondWithJson(w, http.StatusOK, user_table)
+	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 
 func (cfg *apiConfig) handlerPutNewUserColumns(w http.ResponseWriter, r *http.Request) {
@@ -417,7 +417,7 @@ func (cfg *apiConfig) handlerGetColumnsWithTableId(w http.ResponseWriter, r *htt
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get table_columns_data")
 		return
 	}
-	respondWithJson(w, http.StatusOK, table_columns_data)
+	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(table_columns_data))
 }
 func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Request) {
 	table_id := chi.URLParam(r, "table_id")
@@ -443,5 +443,5 @@ func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Re
 		DeletedAt: ns,
 		ID:        tableUUID,
 	})
-	respondWithJson(w, http.StatusOK, user_table)
+	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
