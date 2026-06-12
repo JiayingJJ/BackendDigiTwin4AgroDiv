@@ -74,7 +74,7 @@ func main() {
 	// ein existierende column ändern
 	v1Router.Put("/usertable/updateColumn/{tableId}", apiCfg.handlerUpdateUserColumns)
 	// ein existierende column löschen
-	v1Router.Put("/usertable/removeColumn/{tableId}", apiCfg.handlerRemoveUserColumns)
+	v1Router.Delete("/usertable/removeColumn/{tableId}", apiCfg.handlerRemoveUserColumns)
 
 	v1Router.Get("/usertable/{table_id}/columns", apiCfg.handlerGetColumnsWithTableId)
 
