@@ -1,8 +1,10 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/google/uuid"
 	"log"
@@ -99,6 +101,7 @@ func (cfg *apiConfig) handlerInsertValueInUserTableWithId(w http.ResponseWriter,
 	}
 	respondWithJson(w, http.StatusOK, response)
 }
+
 // handlerUserTableColumnSetDataStatus godoc
 // @Summary      Data Status aktualisieren
 // @Description  Aktualisiert den Data Status einer Zeile in einer User-Tabelle
@@ -266,4 +269,28 @@ func (cfg *apiConfig) handlerGetAllTableData(w http.ResponseWriter, r *http.Requ
 	log.Println("result log: ", result)
 
 	respondWithJson(w, http.StatusOK, result)
+}
+
+func (cfg *apiConfig) handlerUpdateUserTableStatus(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID         uuid.UUID `json:"id"`
+		DataStatus string    `json:"data_status"`
+		UpdatedAt  time.Time `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	ns := sql.NullString{String: params.DataStatus, Valid: true}
+
+	user_table, err := cfg.DB.UpdateUserTableStatus(r.Context(), database.UpdateUserTableStatusParams{
+		DataStatus: ns,
+		UpdatedAt:  params.UpdatedAt,
+		ID:         params.ID,
+	})
+	log.Println("updated user_table: ", user_table)
+	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }

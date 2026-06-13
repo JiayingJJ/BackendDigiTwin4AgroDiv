@@ -79,7 +79,8 @@ func main() {
 	v1Router.Get("/usertable/{table_id}/columns", apiCfg.handlerGetColumnsWithTableId)
 
 	v1Router.Post("/usertable/columns/addValue", apiCfg.handlerInsertValueInUserTableWithId)
-	v1Router.Put("/usertable/setDataStatus", apiCfg.handlerUserTableColumnSetDataStatus)
+	v1Router.Put("/usertable/column/setDataStatus", apiCfg.handlerUserTableColumnSetDataStatus)
+	v1Router.Put("/usertable/table/setDataStatus", apiCfg.handlerUpdateUserTableStatus)
 
 	v1Router.Post("/usertable/delete/{table_id}", apiCfg.handlerDeleteTableWithId)
 

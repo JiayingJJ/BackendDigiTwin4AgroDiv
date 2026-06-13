@@ -9,6 +9,7 @@ import (
 	"context"
 	"database/sql"
 	"time"
+
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
 )
@@ -259,6 +260,36 @@ type PutColumnsInfoWithTableIdParams struct {
 
 func (q *Queries) PutColumnsInfoWithTableId(ctx context.Context, arg PutColumnsInfoWithTableIdParams) (UserTable, error) {
 	row := q.db.QueryRowContext(ctx, putColumnsInfoWithTableId, arg.ColumnsInTable, arg.UpdatedAt, arg.ID)
+	var i UserTable
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TableName,
+		&i.ColumnsInTable,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
+const updateUserTableStatus = `-- name: UpdateUserTableStatus :one
+UPDATE user_tables
+SET data_status = $1,
+    updated_at = $2
+WHERE id = $3
+RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateUserTableStatusParams struct {
+	DataStatus sql.NullString
+	UpdatedAt  time.Time
+	ID         uuid.UUID
+}
+
+func (q *Queries) UpdateUserTableStatus(ctx context.Context, arg UpdateUserTableStatusParams) (UserTable, error) {
+	row := q.db.QueryRowContext(ctx, updateUserTableStatus, arg.DataStatus, arg.UpdatedAt, arg.ID)
 	var i UserTable
 	err := row.Scan(
 		&i.ID,

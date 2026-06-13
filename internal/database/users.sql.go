@@ -60,7 +60,8 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 }
 
 const getAllUsers = `-- name: GetAllUsers :many
-SELECT id, name, email FROM users
+SELECT id, name, email
+FROM users
 `
 
 func (q *Queries) GetAllUsers(ctx context.Context) ([]User, error) {
@@ -87,7 +88,9 @@ func (q *Queries) GetAllUsers(ctx context.Context) ([]User, error) {
 }
 
 const getUserWithEmail = `-- name: GetUserWithEmail :one
-SELECT id, name, email FROM users WHERE email = $1
+SELECT id, name, email
+FROM users
+WHERE email = $1
 `
 
 func (q *Queries) GetUserWithEmail(ctx context.Context, email string) (User, error) {
@@ -98,7 +101,9 @@ func (q *Queries) GetUserWithEmail(ctx context.Context, email string) (User, err
 }
 
 const getUserWithId = `-- name: GetUserWithId :one
-SELECT id, name, email FROM users WHERE id = $1
+SELECT id, name, email
+FROM users
+WHERE id = $1
 `
 
 func (q *Queries) GetUserWithId(ctx context.Context, id uuid.UUID) (User, error) {

@@ -37,3 +37,9 @@ RETURNING *;
 SELECT *
 FROM user_tables
 WHERE data_status = $1;
+-- name: UpdateUserTableStatus :one
+UPDATE user_tables
+SET data_status = $1,
+    updated_at = $2
+WHERE id = $3
+RETURNING *;
