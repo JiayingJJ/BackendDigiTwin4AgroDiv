@@ -1,12 +1,17 @@
 package main
 
 import (
+	"database/sql"
+	"encoding/json"
 	"fmt"
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/google/uuid"
+	"github.com/sqlc-dev/pqtype"
 	"log"
 	"net/http"
 	"strings"
+	"time"
 )
 
 type UserColumn struct {
@@ -163,4 +168,96 @@ func (cfg *apiConfig) handlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 		GeoData:     geoData,
 	}
 	respondWithJson(w, http.StatusOK, data)
+}
+func (cfg *apiConfig) handlerUpdateData(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		OPFSInfo json.RawMessage `json:"opfs_info"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	nullRawMsgUserTables := pqtype.NullRawMessage{
+		RawMessage: params.OPFSInfo,
+		Valid:      params.OPFSInfo != nil,
+	}
+	if !nullRawMsgUserTables.Valid || nullRawMsgUserTables.RawMessage == nil {
+		fmt.Println("null oder ungültig")
+		return
+	}
+
+	var info map[string]interface{}
+
+	errUnmarshal := json.Unmarshal(nullRawMsgUserTables.RawMessage, &info)
+	log.Println("errUnmarshal: ", errUnmarshal)
+
+	ut, ok := info["user_tables"]
+	if !ok || ut == nil {
+		log.Println("user_tables fehlt oder ist null")
+		return
+	}
+
+	arr, ok := ut.([]interface{})
+	log.Println("data after ummarshal: ", info)
+	// log.Println("data after ummarshal: ", info["geo_data"])
+	for i, item := range arr {
+		log.Println("data  i: ", i)
+		log.Println("data  item: ", item)
+
+		obj, ok := item.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		id, _ := obj["id"].(string)
+		idUUID, err := uuid.Parse(id)
+		if err != nil {
+			fmt.Println("invalid uuid:", err)
+			return
+		}
+
+		userId, _ := obj["user_id"].(string)
+		userIdUUID, err := uuid.Parse(userId)
+		if err != nil {
+			fmt.Println("invalid uuid:", err)
+			return
+		}
+
+		tCreated, err := time.Parse(time.RFC3339, obj["created_at"].(string))
+		tUpdated, err := time.Parse(time.RFC3339, obj["updated_at"].(string))
+		status := "pending"
+		if obj["data_status"].(string) == "pending" {
+			status = "merged"
+		}
+		ns := sql.NullString{String: status, Valid: obj["data_status"].(string) != ""}
+		user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
+			ID:         idUUID,
+			UserID:     userIdUUID,
+			TableName:  obj["table_name"].(string),
+			CreatedAt:  tCreated,
+			UpdatedAt:  tUpdated,
+			DataStatus: ns,
+		})
+		log.Println("data user_table: ", user_table)
+	}
+
+}
+
+func printNullRaw(m pqtype.NullRawMessage) {
+	if !m.Valid || m.RawMessage == nil {
+		fmt.Println("null oder ungültig")
+		return
+	}
+
+	var v interface{}
+	if err := json.Unmarshal(m.RawMessage, &v); err == nil {
+		out, _ := json.MarshalIndent(v, "", "  ")
+		fmt.Println(string(out))
+		return
+	}
+
+	// Letzter Fallback: rohe Bytes als String
+	fmt.Println(string(m.RawMessage))
 }

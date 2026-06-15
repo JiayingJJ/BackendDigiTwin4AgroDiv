@@ -94,6 +94,8 @@ func main() {
 
 	v1Router.Get("/api/data/{user_id}", apiCfg.handlerGetInfosWithUserId)
 
+	v1Router.Post("/api/update/data", apiCfg.handlerUpdateData)
+
 	router.Mount("/", v1Router)
 
 	srv := &http.Server{
