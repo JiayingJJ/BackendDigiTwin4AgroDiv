@@ -26,7 +26,7 @@ INSERT INTO geo_data (
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8,$9)
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING id, table_id, column_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 

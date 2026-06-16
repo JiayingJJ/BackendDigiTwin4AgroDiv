@@ -1,0 +1,35 @@
+-- name: GetAllProjects :many
+SELECT *
+FROM projects;
+-- name: CreateProject :one
+INSERT INTO projects (
+        id,
+        name,
+        creator_id,
+        members,
+        created_at,
+        updated_at,
+        deleted_at,
+        data_status
+    )
+VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING *;
+-- name: GetProjectsWithUserId :many
+SELECT * FROM projects
+WHERE creator_id = $1;
+-- name: GetProjectsWithId :one
+SELECT * FROM projects
+WHERE id = $1;
+-- name: UpdateProjectStatus :one
+UPDATE projects
+SET data_status = $1,
+    updated_at = $2
+WHERE id = $3
+RETURNING *;
+
+-- name: DeleteAProjectWithId :one
+UPDATE projects
+SET deleted_at = $1,
+    data_status = $2
+WHERE id = $3
+RETURNING *;
