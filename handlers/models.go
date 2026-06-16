@@ -8,6 +8,7 @@ import (
 	"github.com/sqlc-dev/pqtype"
 	"time"
 )
+
 type ApiConfig struct {
 	DB    *database.Queries
 	RawDB *sql.DB
@@ -50,14 +51,14 @@ type UserTableParams struct {
 }
 
 type UserTablesdbUserTables struct {
-	ID             uuid.UUID `json:"id"`
+	ID             uuid.UUID             `json:"id"`
 	UserID         uuid.UUID             `json:"user_id"`
 	TableName      string                `json:"table_name"`
 	ColumnsInTable pqtype.NullRawMessage `json:"columns_in_table"`
 	CreatedAt      time.Time             `json:"created_at"`
 	UpdatedAt      time.Time             `json:"updated_at"`
 	DeletedAt      sql.NullTime          `json:"deleted_at"`
-	DataStatus     string        `json:"data_status"`
+	DataStatus     string                `json:"data_status"`
 }
 
 func databaseUserTablesToUserTables(dbUserTables []database.UserTable) []UserTablesdbUserTables {
@@ -77,18 +78,19 @@ func databaseUserTablesToUserTables(dbUserTables []database.UserTable) []UserTab
 	return out
 }
 func databaseUserTableToUserTable(dbUserTable database.UserTable) UserTablesdbUserTables {
-		data  := UserTablesdbUserTables{
-			ID:             dbUserTable.ID,
-			UserID:         dbUserTable.UserID,
-			TableName:      dbUserTable.TableName,
-			ColumnsInTable: dbUserTable.ColumnsInTable,
-			CreatedAt:      dbUserTable.CreatedAt,
-			UpdatedAt:      dbUserTable.UpdatedAt,
-			DeletedAt:      dbUserTable.DeletedAt,
-			DataStatus:     dbUserTable.DataStatus,
-		}
+	data := UserTablesdbUserTables{
+		ID:             dbUserTable.ID,
+		UserID:         dbUserTable.UserID,
+		TableName:      dbUserTable.TableName,
+		ColumnsInTable: dbUserTable.ColumnsInTable,
+		CreatedAt:      dbUserTable.CreatedAt,
+		UpdatedAt:      dbUserTable.UpdatedAt,
+		DeletedAt:      dbUserTable.DeletedAt,
+		DataStatus:     dbUserTable.DataStatus,
+	}
 	return data
 }
+
 type GeoDataParams struct {
 	ID           uuid.UUID
 	TableID      uuid.NullUUID
@@ -99,4 +101,45 @@ type GeoDataParams struct {
 	UpdatedAt    time.Time
 	DeletedAt    sql.NullTime
 	DataStatus   string
+}
+
+type ProjectsdbProjects struct {
+	ID         uuid.UUID             `json:"id"`
+	Name       string                `json:"name"`
+	CreatorID  uuid.UUID             `json:"creator_id"`
+	Members    pqtype.NullRawMessage `json:"members"`
+	CreatedAt  time.Time             `json:"created_at"`
+	UpdatedAt  time.Time             `json:"updated_at"`
+	DeletedAt  sql.NullTime          `json:"deleted_at"`
+	DataStatus string                `json:"data_status"`
+}
+
+func databaseProjectsToProjects(dbProject []database.Project) []ProjectsdbProjects {
+	out := make([]ProjectsdbProjects, 0, len(dbProject))
+	for _, db := range dbProject {
+		out = append(out, ProjectsdbProjects{
+			ID:         db.ID,
+			CreatorID:  db.CreatorID,
+			Name:       db.Name,
+			Members:    db.Members,
+			CreatedAt:  db.CreatedAt,
+			UpdatedAt:  db.UpdatedAt,
+			DeletedAt:  db.DeletedAt,
+			DataStatus: db.DataStatus,
+		})
+	}
+	return out
+}
+func databaseProjectToProject(dbProject database.Project) ProjectsdbProjects {
+	data := ProjectsdbProjects{
+		ID:         dbProject.ID,
+		CreatorID:  dbProject.CreatorID,
+		Name:       dbProject.Name,
+		Members:    dbProject.Members,
+		CreatedAt:  dbProject.CreatedAt,
+		UpdatedAt:  dbProject.UpdatedAt,
+		DeletedAt:  dbProject.DeletedAt,
+		DataStatus: dbProject.DataStatus,
+	}
+	return data
 }

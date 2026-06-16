@@ -1,1 +1,142 @@
 package handlers
+
+import (
+	"database/sql"
+	"encoding/json"
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
+	"github.com/go-chi/chi"
+	"github.com/google/uuid"
+	"github.com/sqlc-dev/pqtype"
+	"log"
+	"net/http"
+	"time"
+)
+
+func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		Name       string          `json:"name"`
+		CreatorID  uuid.UUID       `json:"creator_id"`
+		Members    json.RawMessage `json:"members"`
+		CreatedAt  time.Time       `json:"created_at"`
+		UpdatedAt  time.Time       `json:"updated_at"`
+		DataStatus string          `json:"data_status"`
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	nullRawMsgMembers := pqtype.NullRawMessage{
+		RawMessage: params.Members,
+		Valid:      params.Members != nil,
+	}
+	project, err := cfg.DB.CreateProject(r.Context(), database.CreateProjectParams{
+		ID:         uuid.New(),
+		Name:       params.Name,
+		CreatorID:  params.CreatorID,
+		Members:    nullRawMsgMembers,
+		CreatedAt:  params.CreatedAt,
+		UpdatedAt:  params.UpdatedAt,
+		DataStatus: params.DataStatus,
+	})
+	log.Println(project)
+	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}
+
+func (cfg *ApiConfig) HandlerDeleteProjectWithId(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	idUUID, errUUID := uuid.Parse(id)
+	if errUUID != nil {
+		log.Println(errUUID)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get project")
+		return
+	}
+
+	type parameters struct {
+		DeletedAt  time.Time `json:"deleted_at"`
+		DataStatus string    `json:"data_status"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	ns := sql.NullTime{Time: params.DeletedAt, Valid: true}
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	project, err := cfg.DB.DeleteAProjectWithId(r.Context(), database.DeleteAProjectWithIdParams{
+		DeletedAt:  ns,
+		DataStatus: params.DataStatus,
+		ID:         idUUID,
+	})
+	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}
+
+func (cfg *ApiConfig) HandlerGetAllProjects(w http.ResponseWriter, r *http.Request) {
+
+	projects, err := cfg.DB.GetAllProjects(r.Context())
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get users_data")
+		return
+	}
+	respondWithJson(w, http.StatusOK, databaseProjectsToProjects(projects))
+}
+func (cfg *ApiConfig) HandlerGetProjectWithId(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+
+	if id == "" {
+		respondWithError(w, http.StatusBadRequest, "Id is required")
+		return
+	}
+	idUUID, err := uuid.Parse(id)
+	project, err := cfg.DB.GetProjectsWithId(r.Context(), idUUID)
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get project")
+		return
+	}
+	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}
+
+func (cfg *ApiConfig) HandlerGetProjectWithCreatorId(w http.ResponseWriter, r *http.Request) {
+	creator_id := chi.URLParam(r, "creator_id")
+
+	if creator_id == "" {
+		respondWithError(w, http.StatusBadRequest, "Id is required")
+		return
+	}
+	idUUID, err := uuid.Parse(creator_id)
+	projects, err := cfg.DB.GetProjectsWithUserId(r.Context(), idUUID)
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get projects")
+		return
+	}
+	respondWithJson(w, http.StatusOK, databaseProjectsToProjects(projects))
+}
+
+func (cfg *ApiConfig) HandlerUpdateProjectStatus(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID         uuid.UUID `json:"id"`
+		DataStatus string    `json:"data_status"`
+		UpdatedAt  time.Time `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	project, err := cfg.DB.UpdateProjectStatus(r.Context(), database.UpdateProjectStatusParams{
+		DataStatus: params.DataStatus,
+		UpdatedAt:  params.UpdatedAt,
+		ID:         params.ID,
+	})
+	log.Println("updated project: ", project)
+	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}

@@ -89,6 +89,14 @@ func main() {
 	v1Router.Get("/geodata/tables/{table_id}", apiCfg.HandlerGetAllGeoDataWithTableId)
 	v1Router.Put("/geodata/setDataStatus", apiCfg.HandlerUpdateGeoDataStatus)
 
+
+	v1Router.Get("/projects", apiCfg.HandlerGetAllProjects)
+	v1Router.Post("/projects/project", apiCfg.HandlerCreateProjects)
+	v1Router.Delete("/projects/remove/project/{id}", apiCfg.HandlerDeleteProjectWithId)
+	v1Router.Get("/projects/project/{id}", apiCfg.HandlerGetProjectWithId)
+	v1Router.Get("/projects/{creator_id}", apiCfg.HandlerGetProjectWithCreatorId)
+	v1Router.Put("/projects/project/setDataStatus", apiCfg.HandlerUpdateProjectStatus)
+
 	v1Router.Get("/api/data/{user_id}", apiCfg.HandlerGetInfosWithUserId)
 
 	v1Router.Post("/api/update/data", apiCfg.HandlerUpdateData)
