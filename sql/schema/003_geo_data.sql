@@ -8,7 +8,7 @@ CREATE TABLE geo_data (
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL,
     deleted_at TIMESTAMP,
-    data_status TEXT
+    data_status TEXT NOT NULL
 );
 -- +goose Down
 DROP TABLE geo_data;

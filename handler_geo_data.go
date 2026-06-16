@@ -1,7 +1,6 @@
 package main
 
 import (
-	"database/sql"
 	"encoding/json"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
@@ -40,7 +39,6 @@ func (cfg *apiConfig) handlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
-	ns := sql.NullString{String: params.DataStatus, Valid: true}
 	nullRawMsgGeometryData := pqtype.NullRawMessage{
 		RawMessage: params.GeometryData,
 		Valid:      params.GeometryData != nil,
@@ -57,7 +55,7 @@ func (cfg *apiConfig) handlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 		GeometryData: nullRawMsgGeometryData,
 		CreatedAt:    params.CreatedAt,
 		UpdatedAt:    params.UpdatedAt,
-		DataStatus:   ns,
+		DataStatus:   params.DataStatus,
 	})
 	respondWithJson(w, http.StatusOK, geo_data)
 }
@@ -109,10 +107,9 @@ func (cfg *apiConfig) handlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
-	ns := sql.NullString{String: params.DataStatus, Valid: true}
 
 	geo_data, err := cfg.DB.UpdateGeoDataStatus(r.Context(), database.UpdateGeoDataStatusParams{
-		DataStatus: ns,
+		DataStatus: params.DataStatus,
 		UpdatedAt:  params.UpdatedAt,
 		ID:         params.ID,
 	})

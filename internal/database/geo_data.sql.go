@@ -39,7 +39,7 @@ type CreateGeoDataParams struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	DeletedAt    sql.NullTime
-	DataStatus   sql.NullString
+	DataStatus   string
 }
 
 func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (GeoDatum, error) {
@@ -178,7 +178,7 @@ RETURNING id, table_id, column_id, properties, geometry_data, created_at, update
 `
 
 type UpdateGeoDataStatusParams struct {
-	DataStatus sql.NullString
+	DataStatus string
 	UpdatedAt  time.Time
 	ID         uuid.UUID
 }

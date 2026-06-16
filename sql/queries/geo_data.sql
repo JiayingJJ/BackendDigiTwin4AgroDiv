@@ -1,6 +1,14 @@
 -- name: GetAllGeoData :many
 SELECT *
 FROM geo_data;
+-- name: GetGeoDataWithUserColumnId :one
+SELECT *
+FROM geo_data
+WHERE column_id = $1;
+-- name: GetAllGeoDataWithTableId :many
+SELECT *
+FROM geo_data
+WHERE table_id = $1;
 -- name: CreateGeoData :one
 INSERT INTO geo_data (
         id,
@@ -13,16 +21,8 @@ INSERT INTO geo_data (
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8,$9)
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING *;
--- name: GetGeoDataWithUserColumnId :one
-SELECT *
-FROM geo_data
-WHERE column_id = $1;
--- name: GetAllGeoDataWithTableId :many
-SELECT *
-FROM geo_data
-WHERE table_id = $1;
 -- name: UpdateGeoDataStatus :one
 UPDATE geo_data
 SET data_status = $1,

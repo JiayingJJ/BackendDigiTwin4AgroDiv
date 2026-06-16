@@ -22,21 +22,23 @@ WHERE user_id = $1;
 SELECT *
 FROM user_tables
 WHERE id = $1;
--- name: PutColumnsInfoWithTableId :one
-UPDATE user_tables
-SET columns_in_table = $1,
-    updated_at = $2
-WHERE id = $3
-RETURNING *;
--- name: DeleteATableWithId :one
-UPDATE user_tables
-SET deleted_at = $1
-WHERE id = $2
-RETURNING *;
 -- name: GetAllDataWithStatusInfo :many
 SELECT *
 FROM user_tables
 WHERE data_status = $1;
+-- name: PutColumnsInfoWithTableId :one
+UPDATE user_tables
+SET columns_in_table = $1,
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
+RETURNING *;
+-- name: DeleteATableWithId :one
+UPDATE user_tables
+SET deleted_at = $1,
+    data_status = $2
+WHERE id = $3
+RETURNING *;
 -- name: UpdateUserTableStatus :one
 UPDATE user_tables
 SET data_status = $1,

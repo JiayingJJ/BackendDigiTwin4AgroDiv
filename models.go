@@ -43,7 +43,7 @@ type UserTableParams struct {
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 	DeletedAt      sql.NullTime
-	DataStatus     sql.NullString
+	DataStatus     string
 }
 
 type UserTablesdbUserTables struct {
@@ -54,7 +54,7 @@ type UserTablesdbUserTables struct {
 	CreatedAt      time.Time             `json:"created_at"`
 	UpdatedAt      time.Time             `json:"updated_at"`
 	DeletedAt      sql.NullTime          `json:"deleted_at"`
-	DataStatus     sql.NullString        `json:"data_status"`
+	DataStatus     string        `json:"data_status"`
 }
 
 func databaseUserTablesToUserTables(dbUserTables []database.UserTable) []UserTablesdbUserTables {
@@ -95,5 +95,5 @@ type GeoDataParams struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	DeletedAt    sql.NullTime
-	DataStatus   sql.NullString
+	DataStatus   string
 }

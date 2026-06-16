@@ -21,7 +21,7 @@ type GeoDatum struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	DeletedAt    sql.NullTime
-	DataStatus   sql.NullString
+	DataStatus   string
 }
 
 type User struct {
@@ -38,5 +38,5 @@ type UserTable struct {
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 	DeletedAt      sql.NullTime
-	DataStatus     sql.NullString
+	DataStatus     string
 }

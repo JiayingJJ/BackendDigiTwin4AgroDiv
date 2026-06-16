@@ -201,7 +201,7 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 		columnDefs = append(columnDefs, fmt.Sprintf("%s %s", safeColName, sqlType))
 	}
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "user_id", "UUID"))
-	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "data_status", "TEXT"))
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "data_status", "TEXT NOT NULL"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "created_at", "TIMESTAMP NOT NULL"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "updated_at", "TIMESTAMP NOT NULL"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "deleted_at", "TIMESTAMP"))
@@ -240,7 +240,7 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
-	ns := sql.NullString{String: params.DataStatus, Valid: true}
+	// ns := sql.NullString{String: params.DataStatus, Valid: true}
 
 	user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
 		ID:         uuid.New(),
@@ -248,7 +248,7 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 		TableName:  params.TableName,
 		CreatedAt:  params.CreatedAt,
 		UpdatedAt:  params.UpdatedAt,
-		DataStatus: ns,
+		DataStatus: params.DataStatus,
 	})
 	log.Println(params)
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
@@ -277,6 +277,7 @@ func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 	type parameters struct {
 		ColumnsInTable json.RawMessage `json:"columns_in_table"`
 		UpdatedAt      time.Time       `json:"updated_at"`
+		DataStatus     string          `json:"data_status"`
 	}
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
@@ -292,6 +293,7 @@ func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 	user_table, err := cfg.DB.PutColumnsInfoWithTableId(r.Context(), database.PutColumnsInfoWithTableIdParams{
 		ColumnsInTable: nullRawMsg,
 		UpdatedAt:      params.UpdatedAt,
+		DataStatus:     params.DataStatus,
 		ID:             tableID,
 	})
 
@@ -429,7 +431,8 @@ func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Re
 	}
 
 	type parameters struct {
-		DeletedAt time.Time `json:"deleted_at"`
+		DeletedAt  time.Time `json:"deleted_at"`
+		DataStatus string    `json:"data_status"`
 	}
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
@@ -440,8 +443,9 @@ func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Re
 		return
 	}
 	user_table, err := cfg.DB.DeleteATableWithId(r.Context(), database.DeleteATableWithIdParams{
-		DeletedAt: ns,
-		ID:        tableUUID,
+		DeletedAt:  ns,
+		DataStatus: params.DataStatus,
+		ID:         tableUUID,
 	})
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
@@ -459,10 +463,10 @@ func (cfg *apiConfig) handlerUpdateUserTableStatus(w http.ResponseWriter, r *htt
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
-	ns := sql.NullString{String: params.DataStatus, Valid: true}
+	// ns := sql.NullString{String: params.DataStatus, Valid: true}
 
 	user_table, err := cfg.DB.UpdateUserTableStatus(r.Context(), database.UpdateUserTableStatusParams{
-		DataStatus: ns,
+		DataStatus: params.DataStatus,
 		UpdatedAt:  params.UpdatedAt,
 		ID:         params.ID,
 	})

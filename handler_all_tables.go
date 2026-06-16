@@ -1,7 +1,6 @@
 package main
 
 import (
-	"database/sql"
 	"encoding/json"
 	"fmt"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
@@ -231,14 +230,13 @@ func (cfg *apiConfig) handlerUpdateData(w http.ResponseWriter, r *http.Request) 
 		if obj["data_status"].(string) == "pending" {
 			status = "merged"
 		}
-		ns := sql.NullString{String: status, Valid: obj["data_status"].(string) != ""}
 		user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
 			ID:         idUUID,
 			UserID:     userIdUUID,
 			TableName:  obj["table_name"].(string),
 			CreatedAt:  tCreated,
 			UpdatedAt:  tUpdated,
-			DataStatus: ns,
+			DataStatus: status,
 		})
 		log.Println("data user_table: ", user_table)
 	}

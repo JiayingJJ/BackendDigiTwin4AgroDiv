@@ -37,7 +37,7 @@ type CreateUserTableParams struct {
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 	DeletedAt      sql.NullTime
-	DataStatus     sql.NullString
+	DataStatus     string
 }
 
 func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams) (UserTable, error) {
@@ -67,18 +67,20 @@ func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams
 
 const deleteATableWithId = `-- name: DeleteATableWithId :one
 UPDATE user_tables
-SET deleted_at = $1
-WHERE id = $2
+SET deleted_at = $1,
+    data_status = $2
+WHERE id = $3
 RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
 `
 
 type DeleteATableWithIdParams struct {
-	DeletedAt sql.NullTime
-	ID        uuid.UUID
+	DeletedAt  sql.NullTime
+	DataStatus string
+	ID         uuid.UUID
 }
 
 func (q *Queries) DeleteATableWithId(ctx context.Context, arg DeleteATableWithIdParams) (UserTable, error) {
-	row := q.db.QueryRowContext(ctx, deleteATableWithId, arg.DeletedAt, arg.ID)
+	row := q.db.QueryRowContext(ctx, deleteATableWithId, arg.DeletedAt, arg.DataStatus, arg.ID)
 	var i UserTable
 	err := row.Scan(
 		&i.ID,
@@ -99,7 +101,7 @@ FROM user_tables
 WHERE data_status = $1
 `
 
-func (q *Queries) GetAllDataWithStatusInfo(ctx context.Context, dataStatus sql.NullString) ([]UserTable, error) {
+func (q *Queries) GetAllDataWithStatusInfo(ctx context.Context, dataStatus string) ([]UserTable, error) {
 	rows, err := q.db.QueryContext(ctx, getAllDataWithStatusInfo, dataStatus)
 	if err != nil {
 		return nil, err
@@ -247,19 +249,26 @@ func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID)
 const putColumnsInfoWithTableId = `-- name: PutColumnsInfoWithTableId :one
 UPDATE user_tables
 SET columns_in_table = $1,
-    updated_at = $2
-WHERE id = $3
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
 RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
 `
 
 type PutColumnsInfoWithTableIdParams struct {
 	ColumnsInTable pqtype.NullRawMessage
 	UpdatedAt      time.Time
+	DataStatus     string
 	ID             uuid.UUID
 }
 
 func (q *Queries) PutColumnsInfoWithTableId(ctx context.Context, arg PutColumnsInfoWithTableIdParams) (UserTable, error) {
-	row := q.db.QueryRowContext(ctx, putColumnsInfoWithTableId, arg.ColumnsInTable, arg.UpdatedAt, arg.ID)
+	row := q.db.QueryRowContext(ctx, putColumnsInfoWithTableId,
+		arg.ColumnsInTable,
+		arg.UpdatedAt,
+		arg.DataStatus,
+		arg.ID,
+	)
 	var i UserTable
 	err := row.Scan(
 		&i.ID,
@@ -283,7 +292,7 @@ RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, del
 `
 
 type UpdateUserTableStatusParams struct {
-	DataStatus sql.NullString
+	DataStatus string
 	UpdatedAt  time.Time
 	ID         uuid.UUID
 }
