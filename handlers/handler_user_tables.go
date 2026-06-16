@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"database/sql"
@@ -43,7 +43,7 @@ func sanitizeColumnName(name string) string {
 	return result
 }
 
-func (cfg *apiConfig) existsDatabase(dbName string) (bool, error) {
+func (cfg *ApiConfig) existsDatabase(dbName string) (bool, error) {
 	query := `SELECT EXISTS (
         SELECT 1 FROM information_schema.tables
         WHERE table_schema = 'public' AND table_name = $1
@@ -57,7 +57,7 @@ func (cfg *apiConfig) existsDatabase(dbName string) (bool, error) {
 	return exists, nil
 }
 
-func (cfg *apiConfig) getExistingColumns(tableName string) (map[string]bool, error) {
+func (cfg *ApiConfig) getExistingColumns(tableName string) (map[string]bool, error) {
 	query := `
         SELECT column_name 
         FROM information_schema.columns 
@@ -80,7 +80,7 @@ func (cfg *apiConfig) getExistingColumns(tableName string) (map[string]bool, err
 	log.Println("columns: ", columns)
 	return columns, nil
 }
-func (cfg *apiConfig) addNewColumn(tableName string, userColumns json.RawMessage) string {
+func (cfg *ApiConfig) addNewColumn(tableName string, userColumns json.RawMessage) string {
 	var columns []ColumnDef
 	log.Println("userColumns: ", userColumns)
 	if len(userColumns) > 0 && string(userColumns) != "null" {
@@ -116,7 +116,7 @@ func (cfg *apiConfig) addNewColumn(tableName string, userColumns json.RawMessage
 	return alterQuery
 }
 
-func (cfg *apiConfig) updateColumn(tableName string, userColumns json.RawMessage) string {
+func (cfg *ApiConfig) updateColumn(tableName string, userColumns json.RawMessage) string {
 	var columns []ColumnUpdate
 	log.Println("userColumns: ", userColumns)
 	if len(userColumns) > 0 && string(userColumns) != "null" {
@@ -150,7 +150,7 @@ func (cfg *apiConfig) updateColumn(tableName string, userColumns json.RawMessage
 	}
 	return alterQuery
 }
-func (cfg *apiConfig) removeColumn(tableName string, userColumns json.RawMessage) string {
+func (cfg *ApiConfig) removeColumn(tableName string, userColumns json.RawMessage) string {
 	var columns []ColumnDef
 	log.Println("userColumns: ", userColumns)
 	if len(userColumns) > 0 && string(userColumns) != "null" {
@@ -214,7 +214,7 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 	fmt.Printf("Executing: %s\n", query)
 	return query
 }
-func (cfg *apiConfig) handlerGetUserTables(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetUserTables(w http.ResponseWriter, r *http.Request) {
 
 	user_tables_data, err := cfg.DB.GetAllUserTables(r.Context())
 	if err != nil {
@@ -224,7 +224,7 @@ func (cfg *apiConfig) handlerGetUserTables(w http.ResponseWriter, r *http.Reques
 	}
 	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_data))
 }
-func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerCreateUserTable(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		UserID     uuid.UUID `json:"user_id"`
 		TableName  string    `json:"table_name"`
@@ -253,7 +253,7 @@ func (cfg *apiConfig) handlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 	log.Println(params)
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
-func (cfg *apiConfig) handlerGetUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
 	user_id := chi.URLParam(r, "user_id")
 
 	if user_id == "" {
@@ -269,7 +269,7 @@ func (cfg *apiConfig) handlerGetUserTablesWithUserId(w http.ResponseWriter, r *h
 	}
 	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_data))
 }
-func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerPostUserColumns(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "tableId")
 	tableID, errTableID := uuid.Parse(id)
 	log.Println("errTableID: ", errTableID)
@@ -316,7 +316,7 @@ func (cfg *apiConfig) handlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 
-func (cfg *apiConfig) handlerPutNewUserColumns(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerPutNewUserColumns(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "tableId")
 	tableID, errTableID := uuid.Parse(id)
 	log.Println("errTableID: ", errTableID)
@@ -344,7 +344,7 @@ func (cfg *apiConfig) handlerPutNewUserColumns(w http.ResponseWriter, r *http.Re
 	respondWithJson(w, http.StatusOK, tableName)
 }
 
-func (cfg *apiConfig) handlerUpdateUserColumns(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerUpdateUserColumns(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "tableId")
 	tableID, errTableID := uuid.Parse(id)
 	log.Println("errTableID: ", errTableID)
@@ -373,7 +373,7 @@ func (cfg *apiConfig) handlerUpdateUserColumns(w http.ResponseWriter, r *http.Re
 	}
 	respondWithJson(w, http.StatusOK, tableName)
 }
-func (cfg *apiConfig) handlerRemoveUserColumns(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerRemoveUserColumns(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "tableId")
 	tableID, errTableID := uuid.Parse(id)
 	log.Println("errTableID: ", errTableID)
@@ -402,7 +402,7 @@ func (cfg *apiConfig) handlerRemoveUserColumns(w http.ResponseWriter, r *http.Re
 	}
 	respondWithJson(w, http.StatusOK, tableName)
 }
-func (cfg *apiConfig) handlerGetColumnsWithTableId(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetColumnsWithTableId(w http.ResponseWriter, r *http.Request) {
 	table_id := chi.URLParam(r, "table_id")
 
 	tableUUID, err := uuid.Parse(table_id)
@@ -421,7 +421,7 @@ func (cfg *apiConfig) handlerGetColumnsWithTableId(w http.ResponseWriter, r *htt
 	}
 	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(table_columns_data))
 }
-func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerDeleteTableWithId(w http.ResponseWriter, r *http.Request) {
 	table_id := chi.URLParam(r, "table_id")
 	tableUUID, errUUID := uuid.Parse(table_id)
 	if errUUID != nil {
@@ -450,7 +450,7 @@ func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Re
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 
-func (cfg *apiConfig) handlerUpdateUserTableStatus(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerUpdateUserTableStatus(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		ID         uuid.UUID `json:"id"`
 		DataStatus string    `json:"data_status"`

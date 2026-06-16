@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"encoding/json"
@@ -66,7 +66,7 @@ func insertValueInUserTable(tableName string, userColumns json.RawMessage) (stri
 	fmt.Printf("Executing: %s\n", query)
 	return query, values
 }
-func (cfg *apiConfig) handlerInsertValueInUserTableWithId(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerInsertValueInUserTableWithId(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		TableID uuid.UUID       `json:"table_id"`
 		Columns json.RawMessage `json:"columns"`
@@ -110,7 +110,7 @@ func (cfg *apiConfig) handlerInsertValueInUserTableWithId(w http.ResponseWriter,
 // @Success      200   {object}  map[string]string
 // @Failure      500   {object}  map[string]string
 // @Router       /usertable/setDataStatus [put]
-func (cfg *apiConfig) handlerUserTableColumnSetDataStatus(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerUserTableColumnSetDataStatus(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		ID         uuid.UUID `json:"id"`
 		TableID    uuid.UUID `json:"table_id"`
@@ -144,7 +144,7 @@ func (cfg *apiConfig) handlerUserTableColumnSetDataStatus(w http.ResponseWriter,
 	respondWithJson(w, http.StatusOK, query)
 }
 
-func (cfg *apiConfig) handlerGetTableDataWithId(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetTableDataWithId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	table_id := chi.URLParam(r, "table_id")
 	uuidClean := strings.ReplaceAll(table_id, "-", "")
@@ -206,7 +206,7 @@ func (cfg *apiConfig) handlerGetTableDataWithId(w http.ResponseWriter, r *http.R
 	respondWithJson(w, http.StatusOK, result[0])
 }
 
-func (cfg *apiConfig) handlerGetAllTableData(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetAllTableData(w http.ResponseWriter, r *http.Request) {
 	table_id := chi.URLParam(r, "table_id")
 	uuidClean := strings.ReplaceAll(table_id, "-", "")
 	tableName := "user_table_" + uuidClean

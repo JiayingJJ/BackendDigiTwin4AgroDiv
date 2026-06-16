@@ -19,18 +19,14 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/handlers"
 )
 
-type apiConfig struct {
-	DB    *database.Queries
-	RawDB *sql.DB
-}
+
 
 func main() {
 	// http.HandleFunc("/swagger/", httpSwagger.WrapHandler)
 	// http.ListenAndServe(":9090", nil)
-
-	fmt.Printf("Hello, Hello")
 	godotenv.Load(".env")
 	portString := os.Getenv("PORT")
 	if portString == "" {
@@ -39,7 +35,7 @@ func main() {
 	fmt.Printf("Port: %v\n ", portString)
 	dbURL := os.Getenv("DB_URL")
 	conn, err := sql.Open("postgres", dbURL)
-	apiCfg := apiConfig{
+	apiCfg := handlers.ApiConfig{
 		DB:    database.New(conn),
 		RawDB: conn,
 	}
@@ -58,44 +54,44 @@ func main() {
 	v1Router := chi.NewRouter()
 	router.Get("/swagger/*", httpSwagger.WrapHandler)
 
-	v1Router.Get("/healthz", handlerReadiness)
+	v1Router.Get("/healthz", handlers.HandlerReadiness)
 
-	v1Router.Get("/users", apiCfg.handlerGetAllUsers)
-	v1Router.Post("/user", apiCfg.handlerCreateUser)
-	v1Router.Get("/user/email/{email}", apiCfg.handlerGetUserWithEmail)
-	v1Router.Get("/user/id/{id}", apiCfg.handlerGetUserWithId)
+	v1Router.Get("/users", apiCfg.HandlerGetAllUsers)
+	v1Router.Post("/user", apiCfg.HandlerCreateUser)
+	v1Router.Get("/user/email/{email}", apiCfg.HandlerGetUserWithEmail)
+	v1Router.Get("/user/id/{id}", apiCfg.HandlerGetUserWithId)
 
-	v1Router.Get("/usertables", apiCfg.handlerGetUserTables)
-	v1Router.Get("/usertables/{user_id}", apiCfg.handlerGetUserTablesWithUserId)
-	v1Router.Post("/usertable", apiCfg.handlerCreateUserTable)
-	v1Router.Post("/usertable/addColumn/{tableId}", apiCfg.handlerPostUserColumns)
+	v1Router.Get("/usertables", apiCfg.HandlerGetUserTables)
+	v1Router.Get("/usertables/{user_id}", apiCfg.HandlerGetUserTablesWithUserId)
+	v1Router.Post("/usertable", apiCfg.HandlerCreateUserTable)
+	v1Router.Post("/usertable/addColumn/{tableId}", apiCfg.HandlerPostUserColumns)
 	// ein neue column hinzufügen
-	v1Router.Put("/usertable/addColumn/{tableId}", apiCfg.handlerPutNewUserColumns)
+	v1Router.Put("/usertable/addColumn/{tableId}", apiCfg.HandlerPutNewUserColumns)
 	// ein existierende column ändern
-	v1Router.Put("/usertable/updateColumn/{tableId}", apiCfg.handlerUpdateUserColumns)
+	v1Router.Put("/usertable/updateColumn/{tableId}", apiCfg.HandlerUpdateUserColumns)
 	// ein existierende column löschen
-	v1Router.Delete("/usertable/removeColumn/{tableId}", apiCfg.handlerRemoveUserColumns)
+	v1Router.Delete("/usertable/removeColumn/{tableId}", apiCfg.HandlerRemoveUserColumns)
 
-	v1Router.Get("/usertable/{table_id}/columns", apiCfg.handlerGetColumnsWithTableId)
+	v1Router.Get("/usertable/{table_id}/columns", apiCfg.HandlerGetColumnsWithTableId)
 
-	v1Router.Post("/usertable/columns/addValue", apiCfg.handlerInsertValueInUserTableWithId)
-	v1Router.Put("/usertable/column/setDataStatus", apiCfg.handlerUserTableColumnSetDataStatus)
-	v1Router.Put("/usertable/table/setDataStatus", apiCfg.handlerUpdateUserTableStatus)
+	v1Router.Post("/usertable/columns/addValue", apiCfg.HandlerInsertValueInUserTableWithId)
+	v1Router.Put("/usertable/column/setDataStatus", apiCfg.HandlerUserTableColumnSetDataStatus)
+	v1Router.Put("/usertable/table/setDataStatus", apiCfg.HandlerUpdateUserTableStatus)
 
-	v1Router.Post("/usertable/delete/{table_id}", apiCfg.handlerDeleteTableWithId)
+	v1Router.Post("/usertable/delete/{table_id}", apiCfg.HandlerDeleteTableWithId)
 
-	v1Router.Get("/usertable/{table_id}/column/{id}", apiCfg.handlerGetTableDataWithId)
-	v1Router.Get("/usertable/{table_id}/column", apiCfg.handlerGetAllTableData)
+	v1Router.Get("/usertable/{table_id}/column/{id}", apiCfg.HandlerGetTableDataWithId)
+	v1Router.Get("/usertable/{table_id}/column", apiCfg.HandlerGetAllTableData)
 
-	v1Router.Get("/geodata", apiCfg.handlerGetAllGeoData)
-	v1Router.Post("/geodata", apiCfg.handlerInsertGeoData)
-	v1Router.Get("/geodata/column/{id}", apiCfg.handlerGetGeoDataWithUserColumnId)
-	v1Router.Get("/geodata/tables/{table_id}", apiCfg.handlerGetAllGeoDataWithTableId)
-	v1Router.Put("/geodata/setDataStatus", apiCfg.handlerUpdateGeoDataStatus)
+	v1Router.Get("/geodata", apiCfg.HandlerGetAllGeoData)
+	v1Router.Post("/geodata", apiCfg.HandlerInsertGeoData)
+	v1Router.Get("/geodata/column/{id}", apiCfg.HandlerGetGeoDataWithUserColumnId)
+	v1Router.Get("/geodata/tables/{table_id}", apiCfg.HandlerGetAllGeoDataWithTableId)
+	v1Router.Put("/geodata/setDataStatus", apiCfg.HandlerUpdateGeoDataStatus)
 
-	v1Router.Get("/api/data/{user_id}", apiCfg.handlerGetInfosWithUserId)
+	v1Router.Get("/api/data/{user_id}", apiCfg.HandlerGetInfosWithUserId)
 
-	v1Router.Post("/api/update/data", apiCfg.handlerUpdateData)
+	v1Router.Post("/api/update/data", apiCfg.HandlerUpdateData)
 
 	router.Mount("/", v1Router)
 

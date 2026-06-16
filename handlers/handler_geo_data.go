@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"encoding/json"
@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func (cfg *apiConfig) handlerGetAllGeoData(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Request) {
 	geo_data, err := cfg.DB.GetAllGeoData(r.Context())
 	if err != nil {
 		log.Println(err)
@@ -21,7 +21,7 @@ func (cfg *apiConfig) handlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 	respondWithJson(w, http.StatusOK, geo_data)
 }
 
-func (cfg *apiConfig) handlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		TableID      uuid.NullUUID   `json:"table_id"`
 		ColumnID     uuid.NullUUID   `json:"column_id"`
@@ -60,7 +60,7 @@ func (cfg *apiConfig) handlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	respondWithJson(w, http.StatusOK, geo_data)
 }
 
-func (cfg *apiConfig) handlerGetGeoDataWithUserColumnId(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetGeoDataWithUserColumnId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if id == "" {
 		respondWithError(w, http.StatusBadRequest, "id is required")
@@ -77,7 +77,7 @@ func (cfg *apiConfig) handlerGetGeoDataWithUserColumnId(w http.ResponseWriter, r
 	geo_data, err := cfg.DB.GetGeoDataWithUserColumnId(r.Context(), nullUUID)
 	respondWithJson(w, http.StatusOK, geo_data)
 }
-func (cfg *apiConfig) handlerGetAllGeoDataWithTableId(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetAllGeoDataWithTableId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "table_id")
 	if id == "" {
 		respondWithError(w, http.StatusBadRequest, "id is required")
@@ -94,7 +94,7 @@ func (cfg *apiConfig) handlerGetAllGeoDataWithTableId(w http.ResponseWriter, r *
 	geo_data, err := cfg.DB.GetAllGeoDataWithTableId(r.Context(), nullUUID)
 	respondWithJson(w, http.StatusOK, geo_data)
 }
-func (cfg *apiConfig) handlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		ID         uuid.UUID `json:"id"`
 		DataStatus string    `json:"data_status"`

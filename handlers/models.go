@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"database/sql"
@@ -8,7 +8,10 @@ import (
 	"github.com/sqlc-dev/pqtype"
 	"time"
 )
-
+type ApiConfig struct {
+	DB    *database.Queries
+	RawDB *sql.DB
+}
 type ColumnDef struct {
 	Id             uuid.UUID       `json:"id"`
 	Name           string          `json:"name"`

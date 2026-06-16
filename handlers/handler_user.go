@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"encoding/json"
@@ -17,7 +17,7 @@ import (
 // @Success      200  {array}   database.User
 // @Failure      500  {object}  map[string]string
 // @Router       /users [get]
-func (cfg *apiConfig) handlerGetAllUsers(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetAllUsers(w http.ResponseWriter, r *http.Request) {
 
 	users_data, err := cfg.DB.GetAllUsers(r.Context())
 	if err != nil {
@@ -38,7 +38,7 @@ func (cfg *apiConfig) handlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 // @Success      200   {object}  database.User
 // @Failure      500   {object}  map[string]string
 // @Router       /user [post]
-func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Name  string `json:"name"`
 		Email string `json:"email"`
@@ -76,7 +76,7 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 // @Success      200  {array}   database.User
 // @Failure      500  {object}  map[string]string
 // @Router       /user/{email} [get]
-func (cfg *apiConfig) handlerGetUserWithEmail(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetUserWithEmail(w http.ResponseWriter, r *http.Request) {
 	email := chi.URLParam(r, "email")
 
 	if email == "" {
@@ -101,7 +101,7 @@ func (cfg *apiConfig) handlerGetUserWithEmail(w http.ResponseWriter, r *http.Req
 // @Success      200  {array}   database.User
 // @Failure      500  {object}  map[string]string
 // @Router       /user/{id} [get]
-func (cfg *apiConfig) handlerGetUserWithId(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetUserWithId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 
 	if id == "" {

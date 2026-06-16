@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"encoding/json"
@@ -30,7 +30,7 @@ type Data struct {
 	GeoData     []GeoDataWithTableId `json:"geo_data"`
 }
 
-func (cfg *apiConfig) handlerGetInfosWithUserId(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.Request) {
 	var user []UserParams
 	var userTables []UserTableParams
 	var userColumnNames []string
@@ -168,7 +168,7 @@ func (cfg *apiConfig) handlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 	}
 	respondWithJson(w, http.StatusOK, data)
 }
-func (cfg *apiConfig) handlerUpdateData(w http.ResponseWriter, r *http.Request) {
+func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		OPFSInfo json.RawMessage `json:"opfs_info"`
 	}
