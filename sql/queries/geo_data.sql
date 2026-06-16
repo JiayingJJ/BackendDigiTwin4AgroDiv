@@ -23,3 +23,9 @@ WHERE column_id = $1;
 SELECT *
 FROM geo_data
 WHERE table_id = $1;
+-- name: UpdateGeoDataStatus :one
+UPDATE geo_data
+SET data_status = $1,
+    updated_at = $2
+WHERE id = $3
+RETURNING *;

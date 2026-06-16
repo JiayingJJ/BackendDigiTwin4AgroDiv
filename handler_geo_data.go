@@ -96,3 +96,26 @@ func (cfg *apiConfig) handlerGetAllGeoDataWithTableId(w http.ResponseWriter, r *
 	geo_data, err := cfg.DB.GetAllGeoDataWithTableId(r.Context(), nullUUID)
 	respondWithJson(w, http.StatusOK, geo_data)
 }
+func (cfg *apiConfig) handlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID         uuid.UUID `json:"id"`
+		DataStatus string    `json:"data_status"`
+		UpdatedAt  time.Time `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	ns := sql.NullString{String: params.DataStatus, Valid: true}
+
+	geo_data, err := cfg.DB.UpdateGeoDataStatus(r.Context(), database.UpdateGeoDataStatusParams{
+		DataStatus: ns,
+		UpdatedAt:  params.UpdatedAt,
+		ID:         params.ID,
+	})
+	log.Println("updated user_table: ", geo_data)
+	respondWithJson(w, http.StatusOK, geo_data)
+}

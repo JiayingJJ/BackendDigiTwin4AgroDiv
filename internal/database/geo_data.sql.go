@@ -168,3 +168,34 @@ func (q *Queries) GetGeoDataWithUserColumnId(ctx context.Context, columnID uuid.
 	)
 	return i, err
 }
+
+const updateGeoDataStatus = `-- name: UpdateGeoDataStatus :one
+UPDATE geo_data
+SET data_status = $1,
+    updated_at = $2
+WHERE id = $3
+RETURNING id, table_id, column_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateGeoDataStatusParams struct {
+	DataStatus sql.NullString
+	UpdatedAt  time.Time
+	ID         uuid.UUID
+}
+
+func (q *Queries) UpdateGeoDataStatus(ctx context.Context, arg UpdateGeoDataStatusParams) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, updateGeoDataStatus, arg.DataStatus, arg.UpdatedAt, arg.ID)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.TableID,
+		&i.ColumnID,
+		&i.Properties,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
