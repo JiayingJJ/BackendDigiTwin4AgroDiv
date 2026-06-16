@@ -445,3 +445,27 @@ func (cfg *apiConfig) handlerDeleteTableWithId(w http.ResponseWriter, r *http.Re
 	})
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
+
+func (cfg *apiConfig) handlerUpdateUserTableStatus(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID         uuid.UUID `json:"id"`
+		DataStatus string    `json:"data_status"`
+		UpdatedAt  time.Time `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	ns := sql.NullString{String: params.DataStatus, Valid: true}
+
+	user_table, err := cfg.DB.UpdateUserTableStatus(r.Context(), database.UpdateUserTableStatusParams{
+		DataStatus: ns,
+		UpdatedAt:  params.UpdatedAt,
+		ID:         params.ID,
+	})
+	log.Println("updated user_table: ", user_table)
+	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
+}
