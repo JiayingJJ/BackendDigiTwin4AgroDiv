@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"database/sql"
 	"encoding/json"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
@@ -9,7 +10,6 @@ import (
 	"log"
 	"net/http"
 	"time"
-	"database/sql"
 )
 
 func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Request) {
@@ -26,6 +26,7 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	type parameters struct {
 		TableID      uuid.NullUUID   `json:"table_id"`
 		ColumnID     uuid.NullUUID   `json:"column_id"`
+		UserID       uuid.NullUUID   `json:"user_id"`
 		Properties   json.RawMessage `json:"properties"`
 		GeometryData json.RawMessage `json:"geometry_data"`
 		CreatedAt    time.Time       `json:"created_at"`
@@ -52,6 +53,7 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 		ID:           uuid.New(),
 		TableID:      params.TableID,
 		ColumnID:     params.ColumnID,
+		UserID:       params.UserID,
 		Properties:   nullRawMsgProperties,
 		GeometryData: nullRawMsgGeometryData,
 		CreatedAt:    params.CreatedAt,
@@ -143,5 +145,22 @@ func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.
 		DataStatus: params.DataStatus,
 		ID:         idUUID,
 	})
+	respondWithJson(w, http.StatusOK, geo_data)
+}
+func (cfg *ApiConfig) HandlerGetGeoDataWithUserId(w http.ResponseWriter, r *http.Request) {
+	userId := chi.URLParam(r, "user_id")
+	if userId == "" {
+		respondWithError(w, http.StatusBadRequest, "userId is required")
+		return
+	}
+	parsed, err := uuid.Parse(userId)
+	if err != nil {
+		return
+	}
+	nullUUID := uuid.NullUUID{
+		UUID:  parsed,
+		Valid: true,
+	}
+	geo_data, err := cfg.DB.GetGeoDataWithUserId(r.Context(), nullUUID)
 	respondWithJson(w, http.StatusOK, geo_data)
 }
