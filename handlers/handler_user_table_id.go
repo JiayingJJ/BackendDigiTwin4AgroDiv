@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"database/sql"
 )
 
 func convertValue(val interface{}) interface{} {
@@ -268,3 +269,41 @@ func (cfg *ApiConfig) HandlerGetAllTableData(w http.ResponseWriter, r *http.Requ
 
 	respondWithJson(w, http.StatusOK, result)
 }
+func (cfg *ApiConfig) HandlerDeleteUserTableIdWithId(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID         uuid.UUID `json:"id"`
+		TableID    uuid.UUID `json:"table_id"`
+		DeletedAt time.Time    `json:"deleted_at"`
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	uuidClean := strings.ReplaceAll(params.TableID.String(), "-", "")
+	tableName := "user_table_" + uuidClean
+	query := fmt.Sprintf(
+		"UPDATE %s SET deleted_at = $1, data_status = $2 WHERE id = $3",
+		tableName,
+	)
+
+	log.Println("query for update status: ", query)
+	ns := sql.NullTime{Time: params.DeletedAt, Valid: true}
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	transaktion, tErr := cfg.RawDB.Begin()
+	if tErr != nil {
+		log.Fatal(tErr)
+	}
+
+	_, errCreate := transaktion.Exec(query, ns, "pending", params.ID)
+
+	errCommit := transaktion.Commit()
+	log.Println("errCreate: ", errCreate)
+	log.Println("errCommit: ", errCommit)
+	respondWithJson(w, http.StatusOK, query)}
