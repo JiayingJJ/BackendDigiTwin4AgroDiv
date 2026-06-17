@@ -50,6 +50,7 @@ type UserTableParams struct {
 	DataStatus     string
 }
 
+// user_tables get database name
 type UserTablesdbUserTables struct {
 	ID             uuid.UUID             `json:"id"`
 	UserID         uuid.UUID             `json:"user_id"`
@@ -91,17 +92,7 @@ func databaseUserTableToUserTable(dbUserTable database.UserTable) UserTablesdbUs
 	return data
 }
 
-type GeoDataParams struct {
-	ID           uuid.UUID
-	TableID      uuid.NullUUID
-	ColumnID     uuid.NullUUID
-	Properties   pqtype.NullRawMessage
-	GeometryData pqtype.NullRawMessage
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
-	DeletedAt    sql.NullTime
-	DataStatus   string
-}
+// projects get database name
 
 type ProjectsdbProjects struct {
 	ID         uuid.UUID             `json:"id"`
@@ -140,6 +131,54 @@ func databaseProjectToProject(dbProject database.Project) ProjectsdbProjects {
 		UpdatedAt:  dbProject.UpdatedAt,
 		DeletedAt:  dbProject.DeletedAt,
 		DataStatus: dbProject.DataStatus,
+	}
+	return data
+}
+
+// geo_data get database name
+type GeoDatadbGeoData struct {
+	ID           uuid.UUID             `json:"id"`
+	TableID      uuid.NullUUID         `json:"table_id"`
+	ColumnID     uuid.NullUUID         `json:"column_id"`
+	UserID       uuid.NullUUID         `json:"user_id"`
+	Properties   pqtype.NullRawMessage `json:"properties"`
+	GeometryData pqtype.NullRawMessage `json:"geometry_data"`
+	CreatedAt    time.Time             `json:"created_at"`
+	UpdatedAt    time.Time             `json:"updated_at"`
+	DeletedAt    sql.NullTime          `json:"deleted_at"`
+	DataStatus   string                `json:"data_status"`
+}
+
+func databaseGeoDataToGeoData(dbGeoData []database.GeoDatum) []GeoDatadbGeoData {
+	out := make([]GeoDatadbGeoData, 0, len(dbGeoData))
+	for _, db := range dbGeoData {
+		out = append(out, GeoDatadbGeoData{
+			ID:           db.ID,
+			TableID:      db.TableID,
+			ColumnID:     db.ColumnID,
+			UserID:       db.UserID,
+			Properties:   db.Properties,
+			GeometryData: db.GeometryData,
+			CreatedAt:    db.CreatedAt,
+			UpdatedAt:    db.UpdatedAt,
+			DeletedAt:    db.DeletedAt,
+			DataStatus:   db.DataStatus,
+		})
+	}
+	return out
+}
+func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
+	data := GeoDatadbGeoData{
+		ID:           dbGeoData.ID,
+		TableID:      dbGeoData.TableID,
+		ColumnID:     dbGeoData.ColumnID,
+		UserID:       dbGeoData.UserID,
+		Properties:   dbGeoData.Properties,
+		GeometryData: dbGeoData.GeometryData,
+		CreatedAt:    dbGeoData.CreatedAt,
+		UpdatedAt:    dbGeoData.UpdatedAt,
+		DeletedAt:    dbGeoData.DeletedAt,
+		DataStatus:   dbGeoData.DataStatus,
 	}
 	return data
 }

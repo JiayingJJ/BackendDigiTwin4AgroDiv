@@ -20,7 +20,7 @@ type UserColumn struct {
 
 type GeoDataWithTableId struct {
 	TableId string          `json:"table_id"`
-	DataGeo []GeoDataParams `json:"data_geo"`
+	DataGeo []GeoDatadbGeoData `json:"data_geo"`
 }
 type Data struct {
 	User        []UserParams         `json:"user"`
@@ -98,10 +98,10 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 		geo_data, err := cfg.DB.GetAllGeoDataWithTableId(r.Context(), nullUUID)
 		log.Println("err: ", err)
 		log.Println("geo_data: ", geo_data)
-		var result []GeoDataParams
+		var result []GeoDatadbGeoData
 
 		for _, g := range geo_data {
-			result = append(result, GeoDataParams{
+			result = append(result, GeoDatadbGeoData{
 				ID:           g.ID,
 				TableID:      g.TableID,
 				ColumnID:     g.ColumnID,

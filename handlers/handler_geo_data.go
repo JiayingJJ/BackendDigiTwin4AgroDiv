@@ -19,7 +19,7 @@ func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get geo_data")
 		return
 	}
-	respondWithJson(w, http.StatusOK, geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
 }
 
 func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
@@ -60,7 +60,7 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 		UpdatedAt:    params.UpdatedAt,
 		DataStatus:   params.DataStatus,
 	})
-	respondWithJson(w, http.StatusOK, geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 
 func (cfg *ApiConfig) HandlerGetGeoDataWithUserColumnId(w http.ResponseWriter, r *http.Request) {
@@ -78,7 +78,7 @@ func (cfg *ApiConfig) HandlerGetGeoDataWithUserColumnId(w http.ResponseWriter, r
 		Valid: true,
 	}
 	geo_data, err := cfg.DB.GetGeoDataWithUserColumnId(r.Context(), nullUUID)
-	respondWithJson(w, http.StatusOK, geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 func (cfg *ApiConfig) HandlerGetAllGeoDataWithTableId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "table_id")
@@ -95,7 +95,7 @@ func (cfg *ApiConfig) HandlerGetAllGeoDataWithTableId(w http.ResponseWriter, r *
 		Valid: true,
 	}
 	geo_data, err := cfg.DB.GetAllGeoDataWithTableId(r.Context(), nullUUID)
-	respondWithJson(w, http.StatusOK, geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
 }
 func (cfg *ApiConfig) HandlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
@@ -117,7 +117,7 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.
 		ID:         params.ID,
 	})
 	log.Println("updated user_table: ", geo_data)
-	respondWithJson(w, http.StatusOK, geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
@@ -145,7 +145,7 @@ func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.
 		DataStatus: params.DataStatus,
 		ID:         idUUID,
 	})
-	respondWithJson(w, http.StatusOK, geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 func (cfg *ApiConfig) HandlerGetGeoDataWithUserId(w http.ResponseWriter, r *http.Request) {
 	userId := chi.URLParam(r, "user_id")
@@ -162,5 +162,5 @@ func (cfg *ApiConfig) HandlerGetGeoDataWithUserId(w http.ResponseWriter, r *http
 		Valid: true,
 	}
 	geo_data, err := cfg.DB.GetGeoDataWithUserId(r.Context(), nullUUID)
-	respondWithJson(w, http.StatusOK, geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
 }
