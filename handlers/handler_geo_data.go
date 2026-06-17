@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/http"
 	"time"
+	"database/sql"
 )
 
 func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Request) {
@@ -114,5 +115,33 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.
 		ID:         params.ID,
 	})
 	log.Println("updated user_table: ", geo_data)
+	respondWithJson(w, http.StatusOK, geo_data)
+}
+func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	idUUID, errUUID := uuid.Parse(id)
+	if errUUID != nil {
+		log.Println(errUUID)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get geo_data with id")
+		return
+	}
+
+	type parameters struct {
+		DeletedAt  time.Time `json:"deleted_at"`
+		DataStatus string    `json:"data_status"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	ns := sql.NullTime{Time: params.DeletedAt, Valid: true}
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	geo_data, err := cfg.DB.DeleteGeoDataWithId(r.Context(), database.DeleteGeoDataWithIdParams{
+		DeletedAt:  ns,
+		DataStatus: params.DataStatus,
+		ID:         idUUID,
+	})
 	respondWithJson(w, http.StatusOK, geo_data)
 }

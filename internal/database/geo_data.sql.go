@@ -69,6 +69,37 @@ func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (G
 	return i, err
 }
 
+const deleteGeoDataWithId = `-- name: DeleteGeoDataWithId :one
+UPDATE geo_data
+SET deleted_at = $1,
+    data_status = $2
+WHERE id = $3
+RETURNING id, table_id, column_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+`
+
+type DeleteGeoDataWithIdParams struct {
+	DeletedAt  sql.NullTime
+	DataStatus string
+	ID         uuid.UUID
+}
+
+func (q *Queries) DeleteGeoDataWithId(ctx context.Context, arg DeleteGeoDataWithIdParams) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, deleteGeoDataWithId, arg.DeletedAt, arg.DataStatus, arg.ID)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.TableID,
+		&i.ColumnID,
+		&i.Properties,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const getAllGeoData = `-- name: GetAllGeoData :many
 SELECT id, table_id, column_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data

@@ -88,6 +88,7 @@ func main() {
 	v1Router.Get("/geodata/column/{id}", apiCfg.HandlerGetGeoDataWithUserColumnId)
 	v1Router.Get("/geodata/tables/{table_id}", apiCfg.HandlerGetAllGeoDataWithTableId)
 	v1Router.Put("/geodata/setDataStatus", apiCfg.HandlerUpdateGeoDataStatus)
+	v1Router.Delete("/geodata/remove/{id}", apiCfg.HandlerDeleteGeoDataWithId)
 
 
 	v1Router.Get("/projects", apiCfg.HandlerGetAllProjects)

@@ -29,3 +29,9 @@ SET data_status = $1,
     updated_at = $2
 WHERE id = $3
 RETURNING *;
+-- name: DeleteGeoDataWithId :one
+UPDATE geo_data
+SET deleted_at = $1,
+    data_status = $2
+WHERE id = $3
+RETURNING *;
