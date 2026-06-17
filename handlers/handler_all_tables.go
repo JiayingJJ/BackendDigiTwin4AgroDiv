@@ -30,6 +30,20 @@ type Data struct {
 	GeoData     []GeoDataWithTableId `json:"geo_data"`
 }
 
+func (cfg *ApiConfig) existsIdInDatabase(tableName string, id uuid.UUID) (bool, error) {
+	query := fmt.Sprintf(
+		"SELECT EXISTS(SELECT 1 FROM %s WHERE id = '%s')",
+		tableName,
+		id,
+	)
+	log.Println("query: ", query)
+	var exists bool
+	err := cfg.RawDB.QueryRow(query).Scan(&exists)
+	if err != nil {
+		return false, fmt.Errorf("Error for check exist: %w", err)
+	}
+	return exists, nil
+}
 func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.Request) {
 	var user []UserParams
 	var userTables []UserTableParams
@@ -169,6 +183,8 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 	respondWithJson(w, http.StatusOK, data)
 }
 func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) {
+	var userTables []UserTableParams
+
 	type parameters struct {
 		OPFSInfo json.RawMessage `json:"opfs_info"`
 	}
@@ -230,17 +246,66 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 		if obj["data_status"].(string) == "pending" {
 			status = "merged"
 		}
-		user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
-			ID:         idUUID,
-			UserID:     userIdUUID,
-			TableName:  obj["table_name"].(string),
-			CreatedAt:  tCreated,
-			UpdatedAt:  tUpdated,
-			DataStatus: status,
-		})
-		log.Println("data user_table: ", user_table)
-	}
+		exists, errForExist := cfg.existsIdInDatabase("user_tables", idUUID)
+		log.Println("data exist: ", exists)
+		log.Println("data errForExist: ", errForExist)
+		log.Println("data ColumnsInTable: ", exists)
 
+		if !exists {
+			user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
+				ID:         idUUID,
+				UserID:     userIdUUID,
+				TableName:  obj["table_name"].(string),
+				CreatedAt:  tCreated,
+				UpdatedAt:  tUpdated,
+				DataStatus: status,
+			})
+			if err != nil {
+				fmt.Println("invalid user_table:", err)
+			}
+			userTables = append(userTables, UserTableParams{
+				ID:             user_table.ID,
+				UserID:         user_table.UserID,
+				TableName:      user_table.TableName,
+				ColumnsInTable: user_table.ColumnsInTable,
+				CreatedAt:      user_table.CreatedAt,
+				UpdatedAt:      user_table.UpdatedAt,
+				DeletedAt:      user_table.DeletedAt,
+				DataStatus:     user_table.DataStatus,
+			})
+			log.Println("data user_table: ", user_table)
+		} else {
+
+			columnsRaw := pqtype.NullRawMessage{
+				RawMessage: json.RawMessage(obj["columns_in_table"].(string)),
+				Valid:      true,
+			}
+			user_table, err := cfg.DB.PutColumnsInfoWithTableId(r.Context(), database.PutColumnsInfoWithTableIdParams{
+				ColumnsInTable: columnsRaw,
+				UpdatedAt:      tUpdated,
+				DataStatus:     status,
+				ID:             idUUID,
+			})
+			if err != nil {
+				fmt.Println("invalid user_table for put columns", err)
+			}
+			userTables = append(userTables, UserTableParams{
+				ID:             user_table.ID,
+				UserID:         user_table.UserID,
+				TableName:      user_table.TableName,
+				ColumnsInTable: user_table.ColumnsInTable,
+				CreatedAt:      user_table.CreatedAt,
+				UpdatedAt:      user_table.UpdatedAt,
+				DeletedAt:      user_table.DeletedAt,
+				DataStatus:     user_table.DataStatus,
+			})
+			log.Println("data user_table for updata: ", user_table)
+		}
+	}
+	data := Data{
+		UserTables: userTables,
+	}
+	respondWithJson(w, http.StatusOK, data)
 }
 
 func printNullRaw(m pqtype.NullRawMessage) {
