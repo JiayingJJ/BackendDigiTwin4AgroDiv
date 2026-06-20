@@ -26,7 +26,7 @@ func (cfg *ApiConfig) HandlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get users_data")
 		return
 	}
-	respondWithJson(w, http.StatusOK, users_data)
+	respondWithJson(w, http.StatusOK, databaseUsersToUsers(users_data))
 }
 
 // handlerCreateUser godoc
@@ -72,7 +72,7 @@ func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	})
 	log.Println(params)
 	log.Println(user)
-	respondWithJson(w, http.StatusOK, user)
+	respondWithJson(w, http.StatusOK, databaseUserToUser(user))
 }
 
 // handlerGetUserWithEmail godoc
@@ -97,7 +97,7 @@ func (cfg *ApiConfig) HandlerGetUserWithEmail(w http.ResponseWriter, r *http.Req
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_data")
 		return
 	}
-	respondWithJson(w, http.StatusOK, user_data)
+	respondWithJson(w, http.StatusOK, databaseUserToUser(user_data))
 }
 
 // handlerGetUserWithId godoc
@@ -122,7 +122,7 @@ func (cfg *ApiConfig) HandlerGetUserWithId(w http.ResponseWriter, r *http.Reques
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_data")
 		return
 	}
-	respondWithJson(w, http.StatusOK, user_data)
+	respondWithJson(w, http.StatusOK, databaseUserToUser(user_data))
 }
 
 func (cfg *ApiConfig) HandlerUpdateUserStatus(w http.ResponseWriter, r *http.Request) {
@@ -144,5 +144,5 @@ func (cfg *ApiConfig) HandlerUpdateUserStatus(w http.ResponseWriter, r *http.Req
 		ID:         params.ID,
 	})
 	log.Println("updated user: ", user)
-	respondWithJson(w, http.StatusOK, user)
+	respondWithJson(w, http.StatusOK, databaseUserToUser(user))
 }

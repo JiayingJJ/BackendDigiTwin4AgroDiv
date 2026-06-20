@@ -182,3 +182,41 @@ func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 	}
 	return data
 }
+
+type UserdbUser struct {
+	ID         uuid.UUID    `json:"id"`
+	Name       string       `json:"name"`
+	Email      string       `json:"email"`
+	CreatedAt  time.Time    `json:"created_at"`
+	UpdatedAt  time.Time    `json:"updated_at"`
+	DeletedAt  sql.NullTime `json:"deleted_at"`
+	DataStatus string       `json:"data_status"`
+}
+
+func databaseUsersToUsers(dbUsers []database.User) []UserdbUser {
+	out := make([]UserdbUser, 0, len(dbUsers))
+	for _, db := range dbUsers {
+		out = append(out, UserdbUser{
+			ID:         db.ID,
+			Name:       db.Name,
+			Email:      db.Email,
+			CreatedAt:  db.CreatedAt,
+			UpdatedAt:  db.UpdatedAt,
+			DeletedAt:  db.DeletedAt,
+			DataStatus: db.DataStatus,
+		})
+	}
+	return out
+}
+func databaseUserToUser(dbUsers database.User) UserdbUser {
+	data := UserdbUser{
+		ID:             dbUsers.ID,
+		Name:         dbUsers.Name,
+		Email:      dbUsers.Email,
+		CreatedAt:      dbUsers.CreatedAt,
+		UpdatedAt:      dbUsers.UpdatedAt,
+		DeletedAt:      dbUsers.DeletedAt,
+		DataStatus:     dbUsers.DataStatus,
+	}
+	return data
+}
