@@ -124,3 +124,25 @@ func (cfg *ApiConfig) HandlerGetUserWithId(w http.ResponseWriter, r *http.Reques
 	}
 	respondWithJson(w, http.StatusOK, user_data)
 }
+
+func (cfg *ApiConfig) HandlerUpdateUserStatus(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID         uuid.UUID `json:"id"`
+		DataStatus string    `json:"data_status"`
+		UpdatedAt  time.Time `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	user, err := cfg.DB.UpdateUserStatus(r.Context(), database.UpdateUserStatusParams{
+		DataStatus: params.DataStatus,
+		UpdatedAt:  params.UpdatedAt,
+		ID:         params.ID,
+	})
+	log.Println("updated user: ", user)
+	respondWithJson(w, http.StatusOK, user)
+}

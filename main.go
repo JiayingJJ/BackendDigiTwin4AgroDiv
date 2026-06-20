@@ -60,6 +60,7 @@ func main() {
 	v1Router.Post("/user", apiCfg.HandlerCreateUser)
 	v1Router.Get("/user/email/{email}", apiCfg.HandlerGetUserWithEmail)
 	v1Router.Get("/user/id/{id}", apiCfg.HandlerGetUserWithId)
+	v1Router.Put("/user/setDataStatus", apiCfg.HandlerUpdateUserStatus)
 
 	v1Router.Get("/usertables", apiCfg.HandlerGetUserTables)
 	v1Router.Get("/usertables/{user_id}", apiCfg.HandlerGetUserTablesWithUserId)

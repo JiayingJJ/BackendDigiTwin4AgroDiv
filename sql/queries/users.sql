@@ -25,3 +25,9 @@ WHERE email = $1;
 SELECT *
 FROM users
 WHERE id = $1;
+-- name: UpdateUserStatus :one
+UPDATE users
+SET data_status = $1,
+    updated_at = $2
+WHERE id = $3
+RETURNING *;

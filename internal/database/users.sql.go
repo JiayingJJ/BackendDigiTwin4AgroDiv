@@ -43,10 +43,15 @@ func (q *Queries) CheckEmail(ctx context.Context, email string) ([]int64, error)
 }
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users (id, name, email, created_at,
+INSERT INTO users (
+        id,
+        name,
+        email,
+        created_at,
         updated_at,
         deleted_at,
-        data_status)
+        data_status
+    )
 VALUES($1, $2, $3, $4, $5, $6, $7)
 RETURNING id, name, email, created_at, updated_at, deleted_at, data_status
 `
@@ -149,6 +154,35 @@ WHERE id = $1
 
 func (q *Queries) GetUserWithId(ctx context.Context, id uuid.UUID) (User, error) {
 	row := q.db.QueryRowContext(ctx, getUserWithId, id)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
+const updateUserStatus = `-- name: UpdateUserStatus :one
+UPDATE users
+SET data_status = $1,
+    updated_at = $2
+WHERE id = $3
+RETURNING id, name, email, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateUserStatusParams struct {
+	DataStatus string
+	UpdatedAt  time.Time
+	ID         uuid.UUID
+}
+
+func (q *Queries) UpdateUserStatus(ctx context.Context, arg UpdateUserStatusParams) (User, error) {
+	row := q.db.QueryRowContext(ctx, updateUserStatus, arg.DataStatus, arg.UpdatedAt, arg.ID)
 	var i User
 	err := row.Scan(
 		&i.ID,
