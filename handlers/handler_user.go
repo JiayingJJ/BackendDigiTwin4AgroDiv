@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 	"log"
 	"net/http"
+	"time"
 )
 
 // handlerGetAllUsers godoc
@@ -42,6 +43,9 @@ func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	type parameters struct {
 		Name  string `json:"name"`
 		Email string `json:"email"`
+		CreatedAt  time.Time `json:"created_at"`
+		UpdatedAt  time.Time `json:"updated_at"`
+		DataStatus string    `json:"data_status"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -62,6 +66,9 @@ func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) 
 		ID:    uuid.New(),
 		Name:  params.Name,
 		Email: params.Email,
+		CreatedAt:  params.CreatedAt,
+		UpdatedAt:  params.UpdatedAt,
+		DataStatus: params.DataStatus,
 	})
 	log.Println(params)
 	log.Println(user)

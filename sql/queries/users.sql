@@ -2,8 +2,16 @@
 SELECT *
 FROM users;
 -- name: CreateUser :one
-INSERT INTO users (id, name, email)
-VALUES($1, $2, $3)
+INSERT INTO users (
+        id,
+        name,
+        email,
+        created_at,
+        updated_at,
+        deleted_at,
+        data_status
+    )
+VALUES($1, $2, $3, $4, $5, $6, $7)
 RETURNING *;
 -- name: CheckEmail :many
 SELECT COUNT(*)

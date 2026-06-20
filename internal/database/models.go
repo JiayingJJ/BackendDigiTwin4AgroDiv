@@ -37,9 +37,13 @@ type Project struct {
 }
 
 type User struct {
-	ID    uuid.UUID
-	Name  string
-	Email string
+	ID         uuid.UUID
+	Name       string
+	Email      string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+	DeletedAt  sql.NullTime
+	DataStatus string
 }
 
 type UserTable struct {

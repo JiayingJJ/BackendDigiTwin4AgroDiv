@@ -7,6 +7,8 @@ package database
 
 import (
 	"context"
+	"database/sql"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -41,26 +43,49 @@ func (q *Queries) CheckEmail(ctx context.Context, email string) ([]int64, error)
 }
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users (id, name, email)
-VALUES($1, $2, $3)
-RETURNING id, name, email
+INSERT INTO users (id, name, email, created_at,
+        updated_at,
+        deleted_at,
+        data_status)
+VALUES($1, $2, $3, $4, $5, $6, $7)
+RETURNING id, name, email, created_at, updated_at, deleted_at, data_status
 `
 
 type CreateUserParams struct {
-	ID    uuid.UUID
-	Name  string
-	Email string
+	ID         uuid.UUID
+	Name       string
+	Email      string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+	DeletedAt  sql.NullTime
+	DataStatus string
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
-	row := q.db.QueryRowContext(ctx, createUser, arg.ID, arg.Name, arg.Email)
+	row := q.db.QueryRowContext(ctx, createUser,
+		arg.ID,
+		arg.Name,
+		arg.Email,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+		arg.DeletedAt,
+		arg.DataStatus,
+	)
 	var i User
-	err := row.Scan(&i.ID, &i.Name, &i.Email)
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
 	return i, err
 }
 
 const getAllUsers = `-- name: GetAllUsers :many
-SELECT id, name, email
+SELECT id, name, email, created_at, updated_at, deleted_at, data_status
 FROM users
 `
 
@@ -73,7 +98,15 @@ func (q *Queries) GetAllUsers(ctx context.Context) ([]User, error) {
 	var items []User
 	for rows.Next() {
 		var i User
-		if err := rows.Scan(&i.ID, &i.Name, &i.Email); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Email,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+			&i.DataStatus,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -88,7 +121,7 @@ func (q *Queries) GetAllUsers(ctx context.Context) ([]User, error) {
 }
 
 const getUserWithEmail = `-- name: GetUserWithEmail :one
-SELECT id, name, email
+SELECT id, name, email, created_at, updated_at, deleted_at, data_status
 FROM users
 WHERE email = $1
 `
@@ -96,12 +129,20 @@ WHERE email = $1
 func (q *Queries) GetUserWithEmail(ctx context.Context, email string) (User, error) {
 	row := q.db.QueryRowContext(ctx, getUserWithEmail, email)
 	var i User
-	err := row.Scan(&i.ID, &i.Name, &i.Email)
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
 	return i, err
 }
 
 const getUserWithId = `-- name: GetUserWithId :one
-SELECT id, name, email
+SELECT id, name, email, created_at, updated_at, deleted_at, data_status
 FROM users
 WHERE id = $1
 `
@@ -109,6 +150,14 @@ WHERE id = $1
 func (q *Queries) GetUserWithId(ctx context.Context, id uuid.UUID) (User, error) {
 	row := q.db.QueryRowContext(ctx, getUserWithId, id)
 	var i User
-	err := row.Scan(&i.ID, &i.Name, &i.Email)
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
 	return i, err
 }
