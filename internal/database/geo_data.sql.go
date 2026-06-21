@@ -173,7 +173,7 @@ func (q *Queries) GetGeoDataWithUserId(ctx context.Context, userID uuid.NullUUID
 
 const updateGeoDataProperties = `-- name: UpdateGeoDataProperties :one
 UPDATE geo_data
-SET properties = properties || jsonb_build_array($1::jsonb),
+SET properties = COALESCE(properties, '[]'::jsonb) || jsonb_build_array($1::jsonb),
     updated_at = $2,
     data_status = $3
 WHERE id = $4

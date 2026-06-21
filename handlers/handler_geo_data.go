@@ -43,25 +43,39 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 		RawMessage: params.GeometryData,
 		Valid:      params.GeometryData != nil,
 	}
+	valid := false
+	if params.Properties != nil {
+		var v any
+		if err := json.Unmarshal(params.Properties, &v); err == nil {
+			// {} => ungültig, alles andere => gültig
+			if m, ok := v.(map[string]any); ok {
+				valid = len(m) > 0
+			} else {
+				// falls Array: valid = len(v.([]any)) > 0 etc.
+				valid = true
+			}
+		}
+	}
 	nullRawMsgProperties := pqtype.NullRawMessage{
 		RawMessage: params.Properties,
-		Valid:      params.Properties != nil,
+		Valid:      valid,
 	}
 	newGeoDataId := uuid.New()
 	var m map[string]any
 	if nullRawMsgProperties.Valid {
 		_ = json.Unmarshal(nullRawMsgProperties.RawMessage, &m)
-	} else {
-		m = map[string]any{}
-	}
 
-	m["id"] = newGeoDataId.String()
+		m["id"] = newGeoDataId.String()
 
-	b, err := json.Marshal(m)
-	if err != nil {
+		b, err := json.Marshal(m)
+		if err != nil {
+		}
+
+		nullRawMsgProperties.RawMessage = b
+		nullRawMsgProperties.Valid = true
+	}else{
+		nullRawMsgProperties.RawMessage = []byte("[]")
 	}
-	nullRawMsgProperties.RawMessage = b
-	nullRawMsgProperties.Valid = true
 
 	geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
 		ID:           newGeoDataId,
@@ -156,12 +170,7 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataProperties(w http.ResponseWriter, r *h
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
-	nullRawMsgProperties := pqtype.NullRawMessage{
-		RawMessage: params.Properties,
-		Valid:      params.Properties != nil,
-	}
-	log.Println("updated ArrayAppend: ", nullRawMsgProperties.RawMessage)
-	log.Println("updated ID: ", params.ID)
+	log.Printf("params.Properties: %s", string(params.Properties))
 
 	geo_data, err := cfg.DB.UpdateGeoDataProperties(r.Context(), database.UpdateGeoDataPropertiesParams{
 		Column1:    params.Properties,
@@ -169,6 +178,5 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataProperties(w http.ResponseWriter, r *h
 		DataStatus: params.DataStatus,
 		ID:         params.ID,
 	})
-	log.Println("updated geo_data: ", geo_data)
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }

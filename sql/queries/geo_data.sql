@@ -33,7 +33,7 @@ FROM geo_data
 WHERE user_id = $1;
 -- name: UpdateGeoDataProperties :one
 UPDATE geo_data
-SET properties = properties || jsonb_build_array($1::jsonb),
+SET properties = COALESCE(properties, '[]'::jsonb) || jsonb_build_array($1::jsonb),
     updated_at = $2,
     data_status = $3
 WHERE id = $4
