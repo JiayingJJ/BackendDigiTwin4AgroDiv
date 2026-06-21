@@ -24,8 +24,6 @@ func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 
 func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		TableID      uuid.NullUUID   `json:"table_id"`
-		ColumnID     uuid.NullUUID   `json:"column_id"`
 		UserID       uuid.NullUUID   `json:"user_id"`
 		Properties   json.RawMessage `json:"properties"`
 		GeometryData json.RawMessage `json:"geometry_data"`
@@ -49,10 +47,24 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 		RawMessage: params.Properties,
 		Valid:      params.Properties != nil,
 	}
+	newGeoDataId := uuid.New()
+	var m map[string]any
+	if nullRawMsgProperties.Valid {
+		_ = json.Unmarshal(nullRawMsgProperties.RawMessage, &m)
+	} else {
+		m = map[string]any{}
+	}
+
+	m["id"] = newGeoDataId.String()
+
+	b, err := json.Marshal(m)
+	if err != nil {
+	}
+	nullRawMsgProperties.RawMessage = b
+	nullRawMsgProperties.Valid = true
+
 	geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
-		ID:           uuid.New(),
-		TableID:      params.TableID,
-		ColumnID:     params.ColumnID,
+		ID:           newGeoDataId,
 		UserID:       params.UserID,
 		Properties:   nullRawMsgProperties,
 		GeometryData: nullRawMsgGeometryData,
@@ -63,40 +75,6 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 
-func (cfg *ApiConfig) HandlerGetGeoDataWithUserColumnId(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "id")
-	if id == "" {
-		respondWithError(w, http.StatusBadRequest, "id is required")
-		return
-	}
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return
-	}
-	nullUUID := uuid.NullUUID{
-		UUID:  parsed,
-		Valid: true,
-	}
-	geo_data, err := cfg.DB.GetGeoDataWithUserColumnId(r.Context(), nullUUID)
-	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
-}
-func (cfg *ApiConfig) HandlerGetAllGeoDataWithTableId(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "table_id")
-	if id == "" {
-		respondWithError(w, http.StatusBadRequest, "id is required")
-		return
-	}
-	parsed, err := uuid.Parse(id)
-	if err != nil {
-		return
-	}
-	nullUUID := uuid.NullUUID{
-		UUID:  parsed,
-		Valid: true,
-	}
-	geo_data, err := cfg.DB.GetAllGeoDataWithTableId(r.Context(), nullUUID)
-	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
-}
 func (cfg *ApiConfig) HandlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		ID         uuid.UUID `json:"id"`
@@ -163,4 +141,34 @@ func (cfg *ApiConfig) HandlerGetGeoDataWithUserId(w http.ResponseWriter, r *http
 	}
 	geo_data, err := cfg.DB.GetGeoDataWithUserId(r.Context(), nullUUID)
 	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
+}
+func (cfg *ApiConfig) HandlerUpdateGeoDataProperties(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		Properties json.RawMessage `json:"properties"`
+		UpdatedAt  time.Time       `json:"updated_at"`
+		DataStatus string          `json:"data_status"`
+		ID         uuid.UUID       `json:"id"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	nullRawMsgProperties := pqtype.NullRawMessage{
+		RawMessage: params.Properties,
+		Valid:      params.Properties != nil,
+	}
+	log.Println("updated ArrayAppend: ", nullRawMsgProperties.RawMessage)
+	log.Println("updated ID: ", params.ID)
+
+	geo_data, err := cfg.DB.UpdateGeoDataProperties(r.Context(), database.UpdateGeoDataPropertiesParams{
+		Column1:    params.Properties,
+		UpdatedAt:  params.UpdatedAt,
+		DataStatus: params.DataStatus,
+		ID:         params.ID,
+	})
+	log.Println("updated geo_data: ", geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }

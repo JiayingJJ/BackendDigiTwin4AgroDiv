@@ -154,8 +154,6 @@ func databaseGeoDataToGeoData(dbGeoData []database.GeoDatum) []GeoDatadbGeoData 
 	for _, db := range dbGeoData {
 		out = append(out, GeoDatadbGeoData{
 			ID:           db.ID,
-			TableID:      db.TableID,
-			ColumnID:     db.ColumnID,
 			UserID:       db.UserID,
 			Properties:   db.Properties,
 			GeometryData: db.GeometryData,
@@ -170,8 +168,6 @@ func databaseGeoDataToGeoData(dbGeoData []database.GeoDatum) []GeoDatadbGeoData 
 func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 	data := GeoDatadbGeoData{
 		ID:           dbGeoData.ID,
-		TableID:      dbGeoData.TableID,
-		ColumnID:     dbGeoData.ColumnID,
 		UserID:       dbGeoData.UserID,
 		Properties:   dbGeoData.Properties,
 		GeometryData: dbGeoData.GeometryData,

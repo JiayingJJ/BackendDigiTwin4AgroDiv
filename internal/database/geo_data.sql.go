@@ -8,6 +8,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -17,8 +18,6 @@ import (
 const createGeoData = `-- name: CreateGeoData :one
 INSERT INTO geo_data (
         id,
-        table_id,
-        column_id,
         user_id,
         properties,
         geometry_data,
@@ -27,14 +26,12 @@ INSERT INTO geo_data (
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-RETURNING id, table_id, column_id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type CreateGeoDataParams struct {
 	ID           uuid.UUID
-	TableID      uuid.NullUUID
-	ColumnID     uuid.NullUUID
 	UserID       uuid.NullUUID
 	Properties   pqtype.NullRawMessage
 	GeometryData pqtype.NullRawMessage
@@ -47,8 +44,6 @@ type CreateGeoDataParams struct {
 func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (GeoDatum, error) {
 	row := q.db.QueryRowContext(ctx, createGeoData,
 		arg.ID,
-		arg.TableID,
-		arg.ColumnID,
 		arg.UserID,
 		arg.Properties,
 		arg.GeometryData,
@@ -60,8 +55,6 @@ func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (G
 	var i GeoDatum
 	err := row.Scan(
 		&i.ID,
-		&i.TableID,
-		&i.ColumnID,
 		&i.UserID,
 		&i.Properties,
 		&i.GeometryData,
@@ -78,7 +71,7 @@ UPDATE geo_data
 SET deleted_at = $1,
     data_status = $2
 WHERE id = $3
-RETURNING id, table_id, column_id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type DeleteGeoDataWithIdParams struct {
@@ -92,8 +85,6 @@ func (q *Queries) DeleteGeoDataWithId(ctx context.Context, arg DeleteGeoDataWith
 	var i GeoDatum
 	err := row.Scan(
 		&i.ID,
-		&i.TableID,
-		&i.ColumnID,
 		&i.UserID,
 		&i.Properties,
 		&i.GeometryData,
@@ -106,7 +97,7 @@ func (q *Queries) DeleteGeoDataWithId(ctx context.Context, arg DeleteGeoDataWith
 }
 
 const getAllGeoData = `-- name: GetAllGeoData :many
-SELECT id, table_id, column_id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 `
 
@@ -121,8 +112,6 @@ func (q *Queries) GetAllGeoData(ctx context.Context) ([]GeoDatum, error) {
 		var i GeoDatum
 		if err := rows.Scan(
 			&i.ID,
-			&i.TableID,
-			&i.ColumnID,
 			&i.UserID,
 			&i.Properties,
 			&i.GeometryData,
@@ -142,74 +131,10 @@ func (q *Queries) GetAllGeoData(ctx context.Context) ([]GeoDatum, error) {
 		return nil, err
 	}
 	return items, nil
-}
-
-const getAllGeoDataWithTableId = `-- name: GetAllGeoDataWithTableId :many
-SELECT id, table_id, column_id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
-FROM geo_data
-WHERE table_id = $1
-`
-
-func (q *Queries) GetAllGeoDataWithTableId(ctx context.Context, tableID uuid.NullUUID) ([]GeoDatum, error) {
-	rows, err := q.db.QueryContext(ctx, getAllGeoDataWithTableId, tableID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []GeoDatum
-	for rows.Next() {
-		var i GeoDatum
-		if err := rows.Scan(
-			&i.ID,
-			&i.TableID,
-			&i.ColumnID,
-			&i.UserID,
-			&i.Properties,
-			&i.GeometryData,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.DeletedAt,
-			&i.DataStatus,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const getGeoDataWithUserColumnId = `-- name: GetGeoDataWithUserColumnId :one
-SELECT id, table_id, column_id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
-FROM geo_data
-WHERE column_id = $1
-`
-
-func (q *Queries) GetGeoDataWithUserColumnId(ctx context.Context, columnID uuid.NullUUID) (GeoDatum, error) {
-	row := q.db.QueryRowContext(ctx, getGeoDataWithUserColumnId, columnID)
-	var i GeoDatum
-	err := row.Scan(
-		&i.ID,
-		&i.TableID,
-		&i.ColumnID,
-		&i.UserID,
-		&i.Properties,
-		&i.GeometryData,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.DeletedAt,
-		&i.DataStatus,
-	)
-	return i, err
 }
 
 const getGeoDataWithUserId = `-- name: GetGeoDataWithUserId :many
-SELECT id, table_id, column_id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 WHERE user_id = $1
 `
@@ -225,8 +150,6 @@ func (q *Queries) GetGeoDataWithUserId(ctx context.Context, userID uuid.NullUUID
 		var i GeoDatum
 		if err := rows.Scan(
 			&i.ID,
-			&i.TableID,
-			&i.ColumnID,
 			&i.UserID,
 			&i.Properties,
 			&i.GeometryData,
@@ -248,12 +171,49 @@ func (q *Queries) GetGeoDataWithUserId(ctx context.Context, userID uuid.NullUUID
 	return items, nil
 }
 
+const updateGeoDataProperties = `-- name: UpdateGeoDataProperties :one
+UPDATE geo_data
+SET properties = properties || jsonb_build_array($1::jsonb),
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
+RETURNING id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateGeoDataPropertiesParams struct {
+	Column1    json.RawMessage
+	UpdatedAt  time.Time
+	DataStatus string
+	ID         uuid.UUID
+}
+
+func (q *Queries) UpdateGeoDataProperties(ctx context.Context, arg UpdateGeoDataPropertiesParams) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, updateGeoDataProperties,
+		arg.Column1,
+		arg.UpdatedAt,
+		arg.DataStatus,
+		arg.ID,
+	)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Properties,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const updateGeoDataStatus = `-- name: UpdateGeoDataStatus :one
 UPDATE geo_data
 SET data_status = $1,
     updated_at = $2
 WHERE id = $3
-RETURNING id, table_id, column_id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateGeoDataStatusParams struct {
@@ -267,8 +227,6 @@ func (q *Queries) UpdateGeoDataStatus(ctx context.Context, arg UpdateGeoDataStat
 	var i GeoDatum
 	err := row.Scan(
 		&i.ID,
-		&i.TableID,
-		&i.ColumnID,
 		&i.UserID,
 		&i.Properties,
 		&i.GeometryData,
