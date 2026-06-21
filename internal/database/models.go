@@ -14,8 +14,6 @@ import (
 
 type GeoDatum struct {
 	ID           uuid.UUID
-	TableID      uuid.NullUUID
-	ColumnID     uuid.NullUUID
 	UserID       uuid.NullUUID
 	Properties   pqtype.NullRawMessage
 	GeometryData pqtype.NullRawMessage
