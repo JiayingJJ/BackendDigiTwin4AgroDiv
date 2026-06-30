@@ -3,6 +3,7 @@ CREATE TABLE geo_data (
     id UUID PRIMARY KEY,
     user_id UUID,
     properties JSONB,
+    color TEXT,
     geometry_data JSONB,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL,
