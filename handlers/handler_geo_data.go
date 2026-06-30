@@ -25,6 +25,7 @@ func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		UserID       uuid.NullUUID   `json:"user_id"`
+		Color        string          `json:"color"`
 		Properties   json.RawMessage `json:"properties"`
 		GeometryData json.RawMessage `json:"geometry_data"`
 		CreatedAt    time.Time       `json:"created_at"`
@@ -73,14 +74,16 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 
 		nullRawMsgProperties.RawMessage = b
 		nullRawMsgProperties.Valid = true
-	}else{
+	} else {
 		nullRawMsgProperties.RawMessage = []byte("[]")
 	}
+	nsColor := sql.NullString{String: params.Color, Valid: true}
 
 	geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
 		ID:           newGeoDataId,
 		UserID:       params.UserID,
 		Properties:   nullRawMsgProperties,
+		Color:        nsColor,
 		GeometryData: nullRawMsgGeometryData,
 		CreatedAt:    params.CreatedAt,
 		UpdatedAt:    params.UpdatedAt,
@@ -178,5 +181,37 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataProperties(w http.ResponseWriter, r *h
 		DataStatus: params.DataStatus,
 		ID:         params.ID,
 	})
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
+}
+func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		Color      string    `json:"color"`
+		UpdatedAt  time.Time `json:"updated_at"`
+		DataStatus string    `json:"data_status"`
+		ID         uuid.UUID `json:"id"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	nsColor := sql.NullString{String: params.Color, Valid: true}
+
+	geo_data, err := cfg.DB.UpdateGeoDataColor(r.Context(), database.UpdateGeoDataColorParams{
+		Color:      nsColor,
+		UpdatedAt:  params.UpdatedAt,
+		DataStatus: params.DataStatus,
+		ID:         params.ID,
+	})
+	geo_data_properties, err := cfg.DB.UpdateGeoDataColorInProperties(r.Context(), database.UpdateGeoDataColorInPropertiesParams{
+		Column1:      params.Color,
+		UpdatedAt:  params.UpdatedAt,
+		DataStatus: params.DataStatus,
+		ID:         params.ID,
+	})
+	log.Printf("geo_data_properties: %s", geo_data_properties)
+	
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }

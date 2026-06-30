@@ -142,6 +142,7 @@ type GeoDatadbGeoData struct {
 	ColumnID     uuid.NullUUID         `json:"column_id"`
 	UserID       uuid.NullUUID         `json:"user_id"`
 	Properties   pqtype.NullRawMessage `json:"properties"`
+	Color        sql.NullString        `json:"color"`
 	GeometryData pqtype.NullRawMessage `json:"geometry_data"`
 	CreatedAt    time.Time             `json:"created_at"`
 	UpdatedAt    time.Time             `json:"updated_at"`
@@ -156,6 +157,7 @@ func databaseGeoDataToGeoData(dbGeoData []database.GeoDatum) []GeoDatadbGeoData 
 			ID:           db.ID,
 			UserID:       db.UserID,
 			Properties:   db.Properties,
+			Color:        db.Color,
 			GeometryData: db.GeometryData,
 			CreatedAt:    db.CreatedAt,
 			UpdatedAt:    db.UpdatedAt,
@@ -170,6 +172,7 @@ func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 		ID:           dbGeoData.ID,
 		UserID:       dbGeoData.UserID,
 		Properties:   dbGeoData.Properties,
+		Color:        dbGeoData.Color,
 		GeometryData: dbGeoData.GeometryData,
 		CreatedAt:    dbGeoData.CreatedAt,
 		UpdatedAt:    dbGeoData.UpdatedAt,
@@ -206,13 +209,13 @@ func databaseUsersToUsers(dbUsers []database.User) []UserdbUser {
 }
 func databaseUserToUser(dbUsers database.User) UserdbUser {
 	data := UserdbUser{
-		ID:             dbUsers.ID,
-		Name:         dbUsers.Name,
+		ID:         dbUsers.ID,
+		Name:       dbUsers.Name,
 		Email:      dbUsers.Email,
-		CreatedAt:      dbUsers.CreatedAt,
-		UpdatedAt:      dbUsers.UpdatedAt,
-		DeletedAt:      dbUsers.DeletedAt,
-		DataStatus:     dbUsers.DataStatus,
+		CreatedAt:  dbUsers.CreatedAt,
+		UpdatedAt:  dbUsers.UpdatedAt,
+		DeletedAt:  dbUsers.DeletedAt,
+		DataStatus: dbUsers.DataStatus,
 	}
 	return data
 }

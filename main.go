@@ -93,6 +93,7 @@ func main() {
 	v1Router.Put("/geodata/setDataStatus", apiCfg.HandlerUpdateGeoDataStatus)
 	v1Router.Delete("/geodata/remove/{id}", apiCfg.HandlerDeleteGeoDataWithId)
 	v1Router.Put("/geodata/update/properties", apiCfg.HandlerUpdateGeoDataProperties)
+	v1Router.Put("/geodata/update/color", apiCfg.HandlerUpdateGeoDataColor)
 
 
 	v1Router.Get("/projects", apiCfg.HandlerGetAllProjects)

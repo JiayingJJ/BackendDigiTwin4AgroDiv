@@ -20,20 +20,22 @@ INSERT INTO geo_data (
         id,
         user_id,
         properties,
+        color,
         geometry_data,
         created_at,
         updated_at,
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8)
-RETURNING id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
+RETURNING id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type CreateGeoDataParams struct {
 	ID           uuid.UUID
 	UserID       uuid.NullUUID
 	Properties   pqtype.NullRawMessage
+	Color        sql.NullString
 	GeometryData pqtype.NullRawMessage
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
@@ -46,6 +48,7 @@ func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (G
 		arg.ID,
 		arg.UserID,
 		arg.Properties,
+		arg.Color,
 		arg.GeometryData,
 		arg.CreatedAt,
 		arg.UpdatedAt,
@@ -57,6 +60,7 @@ func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (G
 		&i.ID,
 		&i.UserID,
 		&i.Properties,
+		&i.Color,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -71,7 +75,7 @@ UPDATE geo_data
 SET deleted_at = $1,
     data_status = $2
 WHERE id = $3
-RETURNING id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type DeleteGeoDataWithIdParams struct {
@@ -87,6 +91,7 @@ func (q *Queries) DeleteGeoDataWithId(ctx context.Context, arg DeleteGeoDataWith
 		&i.ID,
 		&i.UserID,
 		&i.Properties,
+		&i.Color,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -97,7 +102,7 @@ func (q *Queries) DeleteGeoDataWithId(ctx context.Context, arg DeleteGeoDataWith
 }
 
 const getAllGeoData = `-- name: GetAllGeoData :many
-SELECT id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 `
 
@@ -114,6 +119,7 @@ func (q *Queries) GetAllGeoData(ctx context.Context) ([]GeoDatum, error) {
 			&i.ID,
 			&i.UserID,
 			&i.Properties,
+			&i.Color,
 			&i.GeometryData,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -134,7 +140,7 @@ func (q *Queries) GetAllGeoData(ctx context.Context) ([]GeoDatum, error) {
 }
 
 const getGeoDataWithUserId = `-- name: GetGeoDataWithUserId :many
-SELECT id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 WHERE user_id = $1
 `
@@ -152,6 +158,7 @@ func (q *Queries) GetGeoDataWithUserId(ctx context.Context, userID uuid.NullUUID
 			&i.ID,
 			&i.UserID,
 			&i.Properties,
+			&i.Color,
 			&i.GeometryData,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -171,13 +178,94 @@ func (q *Queries) GetGeoDataWithUserId(ctx context.Context, userID uuid.NullUUID
 	return items, nil
 }
 
+const updateGeoDataColor = `-- name: UpdateGeoDataColor :one
+UPDATE geo_data
+SET color = $1,
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
+RETURNING id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateGeoDataColorParams struct {
+	Color      sql.NullString
+	UpdatedAt  time.Time
+	DataStatus string
+	ID         uuid.UUID
+}
+
+func (q *Queries) UpdateGeoDataColor(ctx context.Context, arg UpdateGeoDataColorParams) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, updateGeoDataColor,
+		arg.Color,
+		arg.UpdatedAt,
+		arg.DataStatus,
+		arg.ID,
+	)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Properties,
+		&i.Color,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
+const updateGeoDataColorInProperties = `-- name: UpdateGeoDataColorInProperties :one
+UPDATE geo_data
+SET properties = jsonb_set(
+  COALESCE(properties, '[]'::jsonb),
+  '{0,color}',
+  to_jsonb($1::text),
+  false
+),
+updated_at = $2,
+data_status = $3
+WHERE id = $4
+RETURNING id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateGeoDataColorInPropertiesParams struct {
+	Column1    string
+	UpdatedAt  time.Time
+	DataStatus string
+	ID         uuid.UUID
+}
+
+func (q *Queries) UpdateGeoDataColorInProperties(ctx context.Context, arg UpdateGeoDataColorInPropertiesParams) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, updateGeoDataColorInProperties,
+		arg.Column1,
+		arg.UpdatedAt,
+		arg.DataStatus,
+		arg.ID,
+	)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Properties,
+		&i.Color,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const updateGeoDataProperties = `-- name: UpdateGeoDataProperties :one
 UPDATE geo_data
 SET properties = COALESCE(properties, '[]'::jsonb) || jsonb_build_array($1::jsonb),
     updated_at = $2,
     data_status = $3
 WHERE id = $4
-RETURNING id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateGeoDataPropertiesParams struct {
@@ -199,6 +287,7 @@ func (q *Queries) UpdateGeoDataProperties(ctx context.Context, arg UpdateGeoData
 		&i.ID,
 		&i.UserID,
 		&i.Properties,
+		&i.Color,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -213,7 +302,7 @@ UPDATE geo_data
 SET data_status = $1,
     updated_at = $2
 WHERE id = $3
-RETURNING id, user_id, properties, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateGeoDataStatusParams struct {
@@ -229,6 +318,7 @@ func (q *Queries) UpdateGeoDataStatus(ctx context.Context, arg UpdateGeoDataStat
 		&i.ID,
 		&i.UserID,
 		&i.Properties,
+		&i.Color,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
