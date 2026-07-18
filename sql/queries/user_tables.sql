@@ -45,3 +45,8 @@ SET data_status = $1,
     updated_at = $2
 WHERE id = $3
 RETURNING *;
+
+-- name: GetAllUserTablesWithProjectId :many
+SELECT *
+FROM user_tables
+WHERE project_id = $1;
