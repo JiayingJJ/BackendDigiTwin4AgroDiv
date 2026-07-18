@@ -43,6 +43,7 @@ type UserTableParams struct {
 	ID             uuid.UUID
 	UserID         uuid.UUID
 	TableName      string
+	ProjectID      sql.NullString
 	ColumnsInTable pqtype.NullRawMessage
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
@@ -55,6 +56,7 @@ type UserTablesdbUserTables struct {
 	ID             uuid.UUID             `json:"id"`
 	UserID         uuid.UUID             `json:"user_id"`
 	TableName      string                `json:"table_name"`
+	ProjectID      sql.NullString        `json:"project_id"`
 	ColumnsInTable pqtype.NullRawMessage `json:"columns_in_table"`
 	CreatedAt      time.Time             `json:"created_at"`
 	UpdatedAt      time.Time             `json:"updated_at"`
@@ -69,6 +71,7 @@ func databaseUserTablesToUserTables(dbUserTables []database.UserTable) []UserTab
 			ID:             db.ID,
 			UserID:         db.UserID,
 			TableName:      db.TableName,
+			ProjectID:      db.ProjectID,
 			ColumnsInTable: db.ColumnsInTable,
 			CreatedAt:      db.CreatedAt,
 			UpdatedAt:      db.UpdatedAt,
@@ -80,9 +83,10 @@ func databaseUserTablesToUserTables(dbUserTables []database.UserTable) []UserTab
 }
 func databaseUserTableToUserTable(dbUserTable database.UserTable) UserTablesdbUserTables {
 	data := UserTablesdbUserTables{
-		ID:             dbUserTable.ID,
-		UserID:         dbUserTable.UserID,
-		TableName:      dbUserTable.TableName,
+		ID:        dbUserTable.ID,
+		UserID:    dbUserTable.UserID,
+		TableName: dbUserTable.TableName,
+		ProjectID: dbUserTable.ProjectID,
 		ColumnsInTable: dbUserTable.ColumnsInTable,
 		CreatedAt:      dbUserTable.CreatedAt,
 		UpdatedAt:      dbUserTable.UpdatedAt,
