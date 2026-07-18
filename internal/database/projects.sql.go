@@ -8,6 +8,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -188,6 +189,43 @@ func (q *Queries) GetProjectsWithUserId(ctx context.Context, creatorID uuid.UUID
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateMembersWithUserId = `-- name: UpdateMembersWithUserId :one
+UPDATE projects
+SET members = COALESCE(members, '[]'::jsonb) || jsonb_build_array($1::jsonb),
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
+RETURNING id, name, creator_id, members, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateMembersWithUserIdParams struct {
+	Column1    json.RawMessage
+	UpdatedAt  time.Time
+	DataStatus string
+	ID         uuid.UUID
+}
+
+func (q *Queries) UpdateMembersWithUserId(ctx context.Context, arg UpdateMembersWithUserIdParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, updateMembersWithUserId,
+		arg.Column1,
+		arg.UpdatedAt,
+		arg.DataStatus,
+		arg.ID,
+	)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.CreatorID,
+		&i.Members,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
 }
 
 const updateProjectStatus = `-- name: UpdateProjectStatus :one

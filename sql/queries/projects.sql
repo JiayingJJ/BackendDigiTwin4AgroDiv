@@ -33,3 +33,11 @@ SET deleted_at = $1,
     data_status = $2
 WHERE id = $3
 RETURNING *;
+
+-- name: UpdateMembersWithUserId :one
+UPDATE projects
+SET members = COALESCE(members, '[]'::jsonb) || jsonb_build_array($1::jsonb),
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
+RETURNING *;

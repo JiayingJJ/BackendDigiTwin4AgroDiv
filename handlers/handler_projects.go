@@ -140,3 +140,27 @@ func (cfg *ApiConfig) HandlerUpdateProjectStatus(w http.ResponseWriter, r *http.
 	log.Println("updated project: ", project)
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
+func (cfg *ApiConfig) HandlerUpdateProjectMembers(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		Members    json.RawMessage `json:"members"`
+		UpdatedAt  time.Time       `json:"updated_at"`
+		DataStatus string          `json:"data_status"`
+		ID         uuid.UUID       `json:"id"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	log.Printf("params.Properties: %s", string(params.Members))
+
+	project, err := cfg.DB.UpdateMembersWithUserId(r.Context(), database.UpdateMembersWithUserIdParams{
+		Column1:    params.Members,
+		UpdatedAt:  params.UpdatedAt,
+		DataStatus: params.DataStatus,
+		ID:         params.ID,
+	})
+	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}

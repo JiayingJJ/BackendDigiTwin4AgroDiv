@@ -219,13 +219,13 @@ func (q *Queries) UpdateGeoDataColor(ctx context.Context, arg UpdateGeoDataColor
 const updateGeoDataColorInProperties = `-- name: UpdateGeoDataColorInProperties :one
 UPDATE geo_data
 SET properties = jsonb_set(
-  COALESCE(properties, '[]'::jsonb),
-  '{0,color}',
-  to_jsonb($1::text),
-  false
-),
-updated_at = $2,
-data_status = $3
+        COALESCE(properties, '[]'::jsonb),
+        '{0,color}',
+        to_jsonb($1::text),
+        false
+    ),
+    updated_at = $2,
+    data_status = $3
 WHERE id = $4
 RETURNING id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
 `
