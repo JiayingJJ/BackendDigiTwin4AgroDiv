@@ -6,13 +6,14 @@ INSERT INTO user_tables (
         id,
         user_id,
         table_name,
+        project_id,
         columns_in_table,
         created_at,
         updated_at,
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING *;
 -- name: GetUserTablesWithUserId :many
 SELECT *
