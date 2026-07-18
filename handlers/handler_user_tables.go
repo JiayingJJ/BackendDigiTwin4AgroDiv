@@ -228,6 +228,7 @@ func (cfg *ApiConfig) HandlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 	type parameters struct {
 		UserID     uuid.UUID `json:"user_id"`
 		TableName  string    `json:"table_name"`
+		ProjectId  string    `json:"project_id"`
 		CreatedAt  time.Time `json:"created_at"`
 		UpdatedAt  time.Time `json:"updated_at"`
 		DataStatus string    `json:"data_status"`
@@ -240,12 +241,13 @@ func (cfg *ApiConfig) HandlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
-	// ns := sql.NullString{String: params.DataStatus, Valid: true}
+	nsProjectId := sql.NullString{String: params.ProjectId, Valid: true}
 
 	user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
 		ID:         uuid.New(),
 		UserID:     params.UserID,
 		TableName:  params.TableName,
+		ProjectID:  nsProjectId,
 		CreatedAt:  params.CreatedAt,
 		UpdatedAt:  params.UpdatedAt,
 		DataStatus: params.DataStatus,
@@ -472,4 +474,21 @@ func (cfg *ApiConfig) HandlerUpdateUserTableStatus(w http.ResponseWriter, r *htt
 	})
 	log.Println("updated user_table: ", user_table)
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
+}
+func (cfg *ApiConfig) HandlerGetUserTablesWithProjectId(w http.ResponseWriter, r *http.Request) {
+	project_id := chi.URLParam(r, "project_id")
+
+	if project_id == "" {
+		respondWithError(w, http.StatusBadRequest, "project_id is required")
+		return
+	}
+	nsProjectId := sql.NullString{String: project_id, Valid: true}
+
+	user_tables_data, err := cfg.DB.GetAllUserTablesWithProjectId(r.Context(), nsProjectId)
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_tables_data")
+		return
+	}
+	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_data))
 }
