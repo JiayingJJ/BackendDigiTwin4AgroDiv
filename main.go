@@ -80,6 +80,7 @@ func main() {
 	v1Router.Put("/usertable/table/setDataStatus", apiCfg.HandlerUpdateUserTableStatus)
 	v1Router.Delete("/usertablesid/remove", apiCfg.HandlerDeleteUserTableIdWithId)
 	v1Router.Get("/usertables/{project_id}", apiCfg.HandlerGetUserTablesWithProjectId)
+	v1Router.Put("/usertable/table/project", apiCfg.HandlerProjectIdInUserTable)
 
 
 	v1Router.Post("/usertable/delete/{table_id}", apiCfg.HandlerDeleteTableWithId)

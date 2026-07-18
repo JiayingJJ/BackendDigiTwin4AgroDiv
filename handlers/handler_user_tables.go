@@ -492,3 +492,28 @@ func (cfg *ApiConfig) HandlerGetUserTablesWithProjectId(w http.ResponseWriter, r
 	}
 	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_data))
 }
+func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID         uuid.UUID `json:"id"`
+		ProjectID string `json:"project_id"`
+		DataStatus string    `json:"data_status"`
+		UpdatedAt  time.Time `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	nsProjectId := sql.NullString{String: params.ProjectID, Valid: true}
+
+	user_table, err := cfg.DB.UpdateProjectIdInUserTable(r.Context(), database.UpdateProjectIdInUserTableParams{
+		ProjectID: nsProjectId,
+		DataStatus: params.DataStatus,
+		UpdatedAt:  params.UpdatedAt,
+		ID:         params.ID,
+	})
+	log.Println("updated user_table: ", user_table)
+	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
+}

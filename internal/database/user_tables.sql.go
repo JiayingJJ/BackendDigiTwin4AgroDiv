@@ -332,6 +332,44 @@ func (q *Queries) PutColumnsInfoWithTableId(ctx context.Context, arg PutColumnsI
 	return i, err
 }
 
+const updateProjectIdInUserTable = `-- name: UpdateProjectIdInUserTable :one
+UPDATE user_tables
+SET project_id = $1,
+    data_status = $2,
+    updated_at = $3
+WHERE id = $4
+RETURNING id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateProjectIdInUserTableParams struct {
+	ProjectID  sql.NullString
+	DataStatus string
+	UpdatedAt  time.Time
+	ID         uuid.UUID
+}
+
+func (q *Queries) UpdateProjectIdInUserTable(ctx context.Context, arg UpdateProjectIdInUserTableParams) (UserTable, error) {
+	row := q.db.QueryRowContext(ctx, updateProjectIdInUserTable,
+		arg.ProjectID,
+		arg.DataStatus,
+		arg.UpdatedAt,
+		arg.ID,
+	)
+	var i UserTable
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TableName,
+		&i.ProjectID,
+		&i.ColumnsInTable,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const updateUserTableStatus = `-- name: UpdateUserTableStatus :one
 UPDATE user_tables
 SET data_status = $1,
