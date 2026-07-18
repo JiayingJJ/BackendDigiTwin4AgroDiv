@@ -19,20 +19,22 @@ INSERT INTO user_tables (
         id,
         user_id,
         table_name,
+        project_id,
         columns_in_table,
         created_at,
         updated_at,
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8)
-RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
+RETURNING id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 `
 
 type CreateUserTableParams struct {
 	ID             uuid.UUID
 	UserID         uuid.UUID
 	TableName      string
+	ProjectID      sql.NullString
 	ColumnsInTable pqtype.NullRawMessage
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
@@ -45,6 +47,7 @@ func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams
 		arg.ID,
 		arg.UserID,
 		arg.TableName,
+		arg.ProjectID,
 		arg.ColumnsInTable,
 		arg.CreatedAt,
 		arg.UpdatedAt,
@@ -56,6 +59,7 @@ func (q *Queries) CreateUserTable(ctx context.Context, arg CreateUserTableParams
 		&i.ID,
 		&i.UserID,
 		&i.TableName,
+		&i.ProjectID,
 		&i.ColumnsInTable,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -70,7 +74,7 @@ UPDATE user_tables
 SET deleted_at = $1,
     data_status = $2
 WHERE id = $3
-RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 `
 
 type DeleteATableWithIdParams struct {
@@ -86,6 +90,7 @@ func (q *Queries) DeleteATableWithId(ctx context.Context, arg DeleteATableWithId
 		&i.ID,
 		&i.UserID,
 		&i.TableName,
+		&i.ProjectID,
 		&i.ColumnsInTable,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -96,7 +101,7 @@ func (q *Queries) DeleteATableWithId(ctx context.Context, arg DeleteATableWithId
 }
 
 const getAllDataWithStatusInfo = `-- name: GetAllDataWithStatusInfo :many
-SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 FROM user_tables
 WHERE data_status = $1
 `
@@ -114,6 +119,7 @@ func (q *Queries) GetAllDataWithStatusInfo(ctx context.Context, dataStatus strin
 			&i.ID,
 			&i.UserID,
 			&i.TableName,
+			&i.ProjectID,
 			&i.ColumnsInTable,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -134,7 +140,7 @@ func (q *Queries) GetAllDataWithStatusInfo(ctx context.Context, dataStatus strin
 }
 
 const getAllUserTables = `-- name: GetAllUserTables :many
-SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 FROM user_tables
 `
 
@@ -151,6 +157,46 @@ func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
 			&i.ID,
 			&i.UserID,
 			&i.TableName,
+			&i.ProjectID,
+			&i.ColumnsInTable,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+			&i.DataStatus,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getAllUserTablesWithProjectId = `-- name: GetAllUserTablesWithProjectId :many
+SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
+FROM user_tables
+WHERE project_id = $1
+`
+
+func (q *Queries) GetAllUserTablesWithProjectId(ctx context.Context, projectID sql.NullString) ([]UserTable, error) {
+	rows, err := q.db.QueryContext(ctx, getAllUserTablesWithProjectId, projectID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []UserTable
+	for rows.Next() {
+		var i UserTable
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.TableName,
+			&i.ProjectID,
 			&i.ColumnsInTable,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -171,7 +217,7 @@ func (q *Queries) GetAllUserTables(ctx context.Context) ([]UserTable, error) {
 }
 
 const getColumnsInfoWithTableId = `-- name: GetColumnsInfoWithTableId :many
-SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 FROM user_tables
 WHERE id = $1
 `
@@ -189,6 +235,7 @@ func (q *Queries) GetColumnsInfoWithTableId(ctx context.Context, id uuid.UUID) (
 			&i.ID,
 			&i.UserID,
 			&i.TableName,
+			&i.ProjectID,
 			&i.ColumnsInTable,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -209,7 +256,7 @@ func (q *Queries) GetColumnsInfoWithTableId(ctx context.Context, id uuid.UUID) (
 }
 
 const getUserTablesWithUserId = `-- name: GetUserTablesWithUserId :many
-SELECT id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 FROM user_tables
 WHERE user_id = $1
 `
@@ -227,6 +274,7 @@ func (q *Queries) GetUserTablesWithUserId(ctx context.Context, userID uuid.UUID)
 			&i.ID,
 			&i.UserID,
 			&i.TableName,
+			&i.ProjectID,
 			&i.ColumnsInTable,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -252,7 +300,7 @@ SET columns_in_table = $1,
     updated_at = $2,
     data_status = $3
 WHERE id = $4
-RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 `
 
 type PutColumnsInfoWithTableIdParams struct {
@@ -274,6 +322,7 @@ func (q *Queries) PutColumnsInfoWithTableId(ctx context.Context, arg PutColumnsI
 		&i.ID,
 		&i.UserID,
 		&i.TableName,
+		&i.ProjectID,
 		&i.ColumnsInTable,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -288,7 +337,7 @@ UPDATE user_tables
 SET data_status = $1,
     updated_at = $2
 WHERE id = $3
-RETURNING id, user_id, table_name, columns_in_table, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateUserTableStatusParams struct {
@@ -304,6 +353,7 @@ func (q *Queries) UpdateUserTableStatus(ctx context.Context, arg UpdateUserTable
 		&i.ID,
 		&i.UserID,
 		&i.TableName,
+		&i.ProjectID,
 		&i.ColumnsInTable,
 		&i.CreatedAt,
 		&i.UpdatedAt,

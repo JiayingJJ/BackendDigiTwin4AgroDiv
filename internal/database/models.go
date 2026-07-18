@@ -49,6 +49,7 @@ type UserTable struct {
 	ID             uuid.UUID
 	UserID         uuid.UUID
 	TableName      string
+	ProjectID      sql.NullString
 	ColumnsInTable pqtype.NullRawMessage
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
