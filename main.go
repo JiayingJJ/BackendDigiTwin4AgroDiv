@@ -63,7 +63,7 @@ func main() {
 	v1Router.Put("/user/setDataStatus", apiCfg.HandlerUpdateUserStatus)
 
 	v1Router.Get("/usertables", apiCfg.HandlerGetUserTables)
-	v1Router.Get("/usertables/{user_id}", apiCfg.HandlerGetUserTablesWithUserId)
+	v1Router.Get("/usertables/user/{user_id}", apiCfg.HandlerGetUserTablesWithUserId)
 	v1Router.Post("/usertable", apiCfg.HandlerCreateUserTable)
 	v1Router.Post("/usertable/addColumn/{tableId}", apiCfg.HandlerPostUserColumns)
 	// ein neue column hinzufügen
@@ -79,7 +79,7 @@ func main() {
 	v1Router.Put("/usertable/column/setDataStatus", apiCfg.HandlerUserTableColumnSetDataStatus)
 	v1Router.Put("/usertable/table/setDataStatus", apiCfg.HandlerUpdateUserTableStatus)
 	v1Router.Delete("/usertablesid/remove", apiCfg.HandlerDeleteUserTableIdWithId)
-	v1Router.Get("/usertables/{project_id}", apiCfg.HandlerGetUserTablesWithProjectId)
+	v1Router.Get("/usertables/project/{project_id}", apiCfg.HandlerGetUserTablesWithProjectId)
 	v1Router.Put("/usertable/table/project", apiCfg.HandlerProjectIdInUserTable)
 
 
