@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// handlerGetAllUsers godoc
+// HandlerGetAllUsers godoc
 // @Summary      Retrieve all users
 // @Description  Returns all users
 // @Tags         users
@@ -29,7 +29,7 @@ func (cfg *ApiConfig) HandlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 	respondWithJson(w, http.StatusOK, databaseUsersToUsers(users_data))
 }
 
-// handlerCreateUser godoc
+// HandlerCreateUser godoc
 // @Summary      Create User
 // @Description  Creates a new user.
 // @Tags         users
@@ -75,7 +75,7 @@ func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	respondWithJson(w, http.StatusOK, databaseUserToUser(user))
 }
 
-// handlerGetUserWithEmail godoc
+// HandlerGetUserWithEmail godoc
 // @Summary      Get user with Email
 // @Description  Returns the user information.
 // @Tags         users
@@ -100,7 +100,7 @@ func (cfg *ApiConfig) HandlerGetUserWithEmail(w http.ResponseWriter, r *http.Req
 	respondWithJson(w, http.StatusOK, databaseUserToUser(user_data))
 }
 
-// handlerGetUserWithId godoc
+// HandlerGetUserWithId godoc
 // @Summary      Get user with id
 // @Description  Returns the user information.
 // @Tags         users
