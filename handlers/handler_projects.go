@@ -12,6 +12,16 @@ import (
 	"time"
 )
 
+// HandlerCreateProjects godoc
+// @Summary Create Project
+// @Description Create a new project
+// @Tags projects
+// @Accept json
+// @Produce      json
+// @Param project body object true "Project Daten" SchemaExmaple({"name": "Test Project", "creator_id": "uuid", "members": ["uuid1", "uuid2"], "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Success      200   {object}  ProjectsdbProjectsSwagger
+// @Failure      500   {object}  map[string]string
+// @Router       /projects/project [post]
 func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Name       string          `json:"name"`
@@ -167,14 +177,14 @@ func (cfg *ApiConfig) HandlerUpdateProjectMembers(w http.ResponseWriter, r *http
 
 func (cfg *ApiConfig) HandlerGetAllProjectsWithSharedFromAUser(w http.ResponseWriter, r *http.Request) {
 	user_id := chi.URLParam(r, "user_id")
-		log.Println("user_id: ", user_id)
+	log.Println("user_id: ", user_id)
 
 	if user_id == "" {
 		respondWithError(w, http.StatusBadRequest, "Id is required")
 		return
 	}
 	projects, err := cfg.DB.GetAllProjectsWithSharedFromAUser(r.Context(), user_id)
-		log.Println("projects: ", projects)
+	log.Println("projects: ", projects)
 
 	if err != nil {
 		log.Println(err)

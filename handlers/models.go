@@ -83,10 +83,10 @@ func databaseUserTablesToUserTables(dbUserTables []database.UserTable) []UserTab
 }
 func databaseUserTableToUserTable(dbUserTable database.UserTable) UserTablesdbUserTables {
 	data := UserTablesdbUserTables{
-		ID:        dbUserTable.ID,
-		UserID:    dbUserTable.UserID,
-		TableName: dbUserTable.TableName,
-		ProjectID: dbUserTable.ProjectID,
+		ID:             dbUserTable.ID,
+		UserID:         dbUserTable.UserID,
+		TableName:      dbUserTable.TableName,
+		ProjectID:      dbUserTable.ProjectID,
 		ColumnsInTable: dbUserTable.ColumnsInTable,
 		CreatedAt:      dbUserTable.CreatedAt,
 		UpdatedAt:      dbUserTable.UpdatedAt,
@@ -107,6 +107,17 @@ type ProjectsdbProjects struct {
 	UpdatedAt  time.Time             `json:"updated_at"`
 	DeletedAt  sql.NullTime          `json:"deleted_at"`
 	DataStatus string                `json:"data_status"`
+}
+
+type ProjectsdbProjectsSwagger struct {
+	ID         uuid.UUID       `json:"id"`
+	Name       string          `json:"name"`
+	CreatorID  uuid.UUID       `json:"creator_id"`
+	Members    []byte `json:"members"`
+	CreatedAt  time.Time       `json:"created_at"`
+	UpdatedAt  time.Time       `json:"updated_at"`
+	DeletedAt  *time.Time      `json:"deleted_at"`
+	DataStatus string          `json:"data_status"`
 }
 
 func databaseProjectsToProjects(dbProject []database.Project) []ProjectsdbProjects {
@@ -197,13 +208,13 @@ type UserdbUser struct {
 }
 
 type UserdbUserSwagger struct {
-	ID         uuid.UUID    `json:"id"`
-	Name       string       `json:"name"`
-	Email      string       `json:"email"`
-	CreatedAt  time.Time    `json:"created_at"`
-	UpdatedAt  time.Time    `json:"updated_at"`
+	ID         uuid.UUID  `json:"id"`
+	Name       string     `json:"name"`
+	Email      string     `json:"email"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
 	DeletedAt  *time.Time `json:"deletedAt"`
-	DataStatus string       `json:"data_status"`
+	DataStatus string     `json:"data_status"`
 }
 
 func databaseUsersToUsers(dbUsers []database.User) []UserdbUser {
