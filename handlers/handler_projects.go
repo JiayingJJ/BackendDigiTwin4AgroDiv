@@ -164,3 +164,22 @@ func (cfg *ApiConfig) HandlerUpdateProjectMembers(w http.ResponseWriter, r *http
 	})
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
+
+func (cfg *ApiConfig) HandlerGetAllProjectsWithSharedFromAUser(w http.ResponseWriter, r *http.Request) {
+	user_id := chi.URLParam(r, "user_id")
+		log.Println("user_id: ", user_id)
+
+	if user_id == "" {
+		respondWithError(w, http.StatusBadRequest, "Id is required")
+		return
+	}
+	projects, err := cfg.DB.GetAllProjectsWithSharedFromAUser(r.Context(), user_id)
+		log.Println("projects: ", projects)
+
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get projects")
+		return
+	}
+	respondWithJson(w, http.StatusOK, databaseProjectsToProjects(projects))
+}
