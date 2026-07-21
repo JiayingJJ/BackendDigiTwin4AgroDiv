@@ -41,3 +41,7 @@ SET members = COALESCE(members, '[]'::jsonb) || jsonb_build_array($1::jsonb),
     data_status = $3
 WHERE id = $4
 RETURNING *;
+
+-- name: GetAllProjectsWithSharedFromAUser :many
+SELECT * FROM projects
+WHERE members @> jsonb_build_array($1::text);
