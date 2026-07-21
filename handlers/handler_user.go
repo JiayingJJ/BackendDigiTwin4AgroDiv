@@ -15,7 +15,7 @@ import (
 // @Description  Returns all users
 // @Tags         users
 // @Produce      json
-// @Success      200  {array}   database.User
+// @Success      200  {array}   UserdbUserSwagger
 // @Failure      500  {object}  map[string]string
 // @Router       /users [get]
 func (cfg *ApiConfig) HandlerGetAllUsers(w http.ResponseWriter, r *http.Request) {
@@ -36,7 +36,7 @@ func (cfg *ApiConfig) HandlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 // @Accept       json
 // @Produce      json
 // @Param        user  body      object  true  "User Daten"  SchemaExample({"name": "Mustermann", "email": "max@example.com"})
-// @Success      200   {object}  database.User
+// @Success      200   {object}  UserdbUserSwagger
 // @Failure      500   {object}  map[string]string
 // @Router       /user [post]
 func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) {
@@ -80,7 +80,7 @@ func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) 
 // @Description  Returns the user information.
 // @Tags         users
 // @Produce      json
-// @Success      200  {array}   database.User
+// @Success      200  {array}   UserdbUserSwagger
 // @Failure      500  {object}  map[string]string
 // @Router       /user/{email} [get]
 func (cfg *ApiConfig) HandlerGetUserWithEmail(w http.ResponseWriter, r *http.Request) {
@@ -105,7 +105,7 @@ func (cfg *ApiConfig) HandlerGetUserWithEmail(w http.ResponseWriter, r *http.Req
 // @Description  Returns the user information.
 // @Tags         users
 // @Produce      json
-// @Success      200  {array}   database.User
+// @Success      200  {array}   UserdbUserSwagger
 // @Failure      500  {object}  map[string]string
 // @Router       /user/{id} [get]
 func (cfg *ApiConfig) HandlerGetUserWithId(w http.ResponseWriter, r *http.Request) {

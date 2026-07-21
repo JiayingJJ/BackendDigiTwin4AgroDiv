@@ -196,6 +196,16 @@ type UserdbUser struct {
 	DataStatus string       `json:"data_status"`
 }
 
+type UserdbUserSwagger struct {
+	ID         uuid.UUID    `json:"id"`
+	Name       string       `json:"name"`
+	Email      string       `json:"email"`
+	CreatedAt  time.Time    `json:"created_at"`
+	UpdatedAt  time.Time    `json:"updated_at"`
+	DeletedAt  *time.Time `json:"deletedAt"`
+	DataStatus string       `json:"data_status"`
+}
+
 func databaseUsersToUsers(dbUsers []database.User) []UserdbUser {
 	out := make([]UserdbUser, 0, len(dbUsers))
 	for _, db := range dbUsers {
