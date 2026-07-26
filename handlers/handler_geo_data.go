@@ -63,20 +63,20 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	}
 	newGeoDataId := uuid.New()
 	var m map[string]any
-	if nullRawMsgProperties.Valid {
-		_ = json.Unmarshal(nullRawMsgProperties.RawMessage, &m)
+	// if nullRawMsgProperties.Valid {
+	_ = json.Unmarshal(nullRawMsgProperties.RawMessage, &m)
 
-		m["id"] = newGeoDataId.String()
+	m["id"] = newGeoDataId.String()
 
-		b, err := json.Marshal(m)
-		if err != nil {
-		}
-
-		nullRawMsgProperties.RawMessage = b
-		nullRawMsgProperties.Valid = true
-	} else {
-		nullRawMsgProperties.RawMessage = []byte("[]")
+	b, err := json.Marshal(m)
+	if err != nil {
 	}
+
+	nullRawMsgProperties.RawMessage = b
+	nullRawMsgProperties.Valid = true
+	// } else {
+	// 	nullRawMsgProperties.RawMessage = []byte("[]")
+	// }
 	nsColor := sql.NullString{String: params.Color, Valid: true}
 
 	geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
@@ -206,12 +206,11 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.R
 		ID:         params.ID,
 	})
 	geo_data_properties, err := cfg.DB.UpdateGeoDataColorInProperties(r.Context(), database.UpdateGeoDataColorInPropertiesParams{
-		Column1:      params.Color,
+		Column1:    params.Color,
 		UpdatedAt:  params.UpdatedAt,
 		DataStatus: params.DataStatus,
 		ID:         params.ID,
 	})
 	log.Printf("geo_data_properties: %s", geo_data_properties)
-	
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
