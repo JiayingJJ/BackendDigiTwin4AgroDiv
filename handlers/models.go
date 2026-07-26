@@ -32,7 +32,7 @@ type ColumnValue struct {
 }
 type InsertResponse struct {
 	ID     uuid.UUID `json:"id"`
-	UserID string    `json:"userid"`
+	UserTableID string    `json:"user_table_id"`
 }
 type UserParams struct {
 	ID    uuid.UUID

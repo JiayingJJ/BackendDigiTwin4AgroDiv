@@ -96,7 +96,7 @@ func (cfg *ApiConfig) HandlerInsertValueInUserTableWithId(w http.ResponseWriter,
 	log.Println("errCommit: ", errCommit)
 	response := &InsertResponse{
 		ID:     insertValue[0].(uuid.UUID),
-		UserID: insertValue[3].(string),
+		UserTableID: params.TableID.String(),
 	}
 	respondWithJson(w, http.StatusOK, response)
 }
