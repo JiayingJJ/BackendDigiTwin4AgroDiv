@@ -219,8 +219,8 @@ func (q *Queries) UpdateGeoDataColor(ctx context.Context, arg UpdateGeoDataColor
 const updateGeoDataColorInProperties = `-- name: UpdateGeoDataColorInProperties :one
 UPDATE geo_data
 SET properties = jsonb_set(
-        COALESCE(properties, '[]'::jsonb),
-        '{0,color}',
+        COALESCE(properties, '{}'::jsonb),
+        '{color}',
         to_jsonb($1::text),
         false
     ),

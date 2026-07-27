@@ -67,6 +67,7 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	_ = json.Unmarshal(nullRawMsgProperties.RawMessage, &m)
 
 	m["id"] = newGeoDataId.String()
+	m["color"] = params.Color
 
 	b, err := json.Marshal(m)
 	if err != nil {
@@ -205,6 +206,7 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.R
 		DataStatus: params.DataStatus,
 		ID:         params.ID,
 	})
+	log.Printf("geo_data: %s", geo_data)
 	geo_data_properties, err := cfg.DB.UpdateGeoDataColorInProperties(r.Context(), database.UpdateGeoDataColorInPropertiesParams{
 		Column1:    params.Color,
 		UpdatedAt:  params.UpdatedAt,
@@ -212,5 +214,5 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.R
 		ID:         params.ID,
 	})
 	log.Printf("geo_data_properties: %s", geo_data_properties)
-	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data_properties))
 }
