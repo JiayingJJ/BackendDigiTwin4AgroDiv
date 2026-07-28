@@ -153,8 +153,6 @@ func databaseProjectToProject(dbProject database.Project) ProjectsdbProjects {
 // geo_data get database name
 type GeoDatadbGeoData struct {
 	ID           uuid.UUID             `json:"id"`
-	TableID      uuid.NullUUID         `json:"table_id"`
-	ColumnID     uuid.NullUUID         `json:"column_id"`
 	UserID       uuid.NullUUID         `json:"user_id"`
 	Properties   pqtype.NullRawMessage `json:"properties"`
 	Color        sql.NullString        `json:"color"`
