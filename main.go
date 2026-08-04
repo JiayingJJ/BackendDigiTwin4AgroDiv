@@ -112,6 +112,8 @@ func main() {
 
 	v1Router.Post("/api/update/data", apiCfg.HandlerUpdateData)
 
+	v1Router.Post("/api/update/{user_id}/{file_name}", apiCfg.HandlerUpdateFile)
+
 	router.Mount("/", v1Router)
 
 	srv := &http.Server{
