@@ -9,9 +9,8 @@ CREATE TABLE user_tables (
     updated_at TIMESTAMP NOT NULL,
     deleted_at TIMESTAMP,
     data_status TEXT NOT NULL,
-    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE NO ACTION,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE SET NULL (project_id)
-
 );
 -- +goose Down
 DROP TABLE user_tables;
