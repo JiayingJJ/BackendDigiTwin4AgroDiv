@@ -34,7 +34,7 @@ type CreateUserTableParams struct {
 	ID             uuid.UUID
 	UserID         uuid.UUID
 	TableName      string
-	ProjectID      sql.NullString
+	ProjectID      uuid.NullUUID
 	ColumnsInTable pqtype.NullRawMessage
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
@@ -183,7 +183,7 @@ FROM user_tables
 WHERE project_id = $1
 `
 
-func (q *Queries) GetAllUserTablesWithProjectId(ctx context.Context, projectID sql.NullString) ([]UserTable, error) {
+func (q *Queries) GetAllUserTablesWithProjectId(ctx context.Context, projectID uuid.NullUUID) ([]UserTable, error) {
 	rows, err := q.db.QueryContext(ctx, getAllUserTablesWithProjectId, projectID)
 	if err != nil {
 		return nil, err
@@ -342,7 +342,7 @@ RETURNING id, user_id, table_name, project_id, columns_in_table, created_at, upd
 `
 
 type UpdateProjectIdInUserTableParams struct {
-	ProjectID  sql.NullString
+	ProjectID  uuid.NullUUID
 	DataStatus string
 	UpdatedAt  time.Time
 	ID         uuid.UUID

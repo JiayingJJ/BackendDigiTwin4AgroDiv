@@ -33,7 +33,7 @@ RETURNING id, user_id, properties, color, geometry_data, created_at, updated_at,
 
 type CreateGeoDataParams struct {
 	ID           uuid.UUID
-	UserID       uuid.NullUUID
+	UserID       uuid.UUID
 	Properties   pqtype.NullRawMessage
 	Color        sql.NullString
 	GeometryData pqtype.NullRawMessage
@@ -145,7 +145,7 @@ FROM geo_data
 WHERE user_id = $1
 `
 
-func (q *Queries) GetGeoDataWithUserId(ctx context.Context, userID uuid.NullUUID) ([]GeoDatum, error) {
+func (q *Queries) GetGeoDataWithUserId(ctx context.Context, userID uuid.UUID) ([]GeoDatum, error) {
 	rows, err := q.db.QueryContext(ctx, getGeoDataWithUserId, userID)
 	if err != nil {
 		return nil, err

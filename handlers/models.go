@@ -56,7 +56,7 @@ type UserTablesdbUserTables struct {
 	ID             uuid.UUID             `json:"id"`
 	UserID         uuid.UUID             `json:"user_id"`
 	TableName      string                `json:"table_name"`
-	ProjectID      sql.NullString        `json:"project_id"`
+	ProjectID      uuid.NullUUID        `json:"project_id"`
 	ColumnsInTable pqtype.NullRawMessage `json:"columns_in_table"`
 	CreatedAt      time.Time             `json:"created_at"`
 	UpdatedAt      time.Time             `json:"updated_at"`
@@ -153,7 +153,7 @@ func databaseProjectToProject(dbProject database.Project) ProjectsdbProjects {
 // geo_data get database name
 type GeoDatadbGeoData struct {
 	ID           uuid.UUID             `json:"id"`
-	UserID       uuid.NullUUID         `json:"user_id"`
+	UserID       uuid.UUID         `json:"user_id"`
 	Properties   pqtype.NullRawMessage `json:"properties"`
 	Color        sql.NullString        `json:"color"`
 	GeometryData pqtype.NullRawMessage `json:"geometry_data"`

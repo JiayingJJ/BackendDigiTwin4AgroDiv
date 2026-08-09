@@ -1,7 +1,7 @@
 -- +goose Up
 CREATE TABLE geo_data (
     id UUID PRIMARY KEY,
-    user_id UUID,
+    user_id UUID NOT NULL REFERENCES users(id),
     properties JSONB,
     color TEXT,
     geometry_data JSONB,

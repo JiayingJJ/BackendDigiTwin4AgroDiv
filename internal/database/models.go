@@ -14,7 +14,7 @@ import (
 
 type GeoDatum struct {
 	ID           uuid.UUID
-	UserID       uuid.NullUUID
+	UserID       uuid.UUID
 	Properties   pqtype.NullRawMessage
 	Color        sql.NullString
 	GeometryData pqtype.NullRawMessage
@@ -49,7 +49,7 @@ type UserTable struct {
 	ID             uuid.UUID
 	UserID         uuid.UUID
 	TableName      string
-	ProjectID      sql.NullString
+	ProjectID      uuid.NullUUID
 	ColumnsInTable pqtype.NullRawMessage
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
