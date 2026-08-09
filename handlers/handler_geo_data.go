@@ -24,7 +24,7 @@ func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 
 func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		UserID       uuid.NullUUID   `json:"user_id"`
+		UserID       uuid.UUID   `json:"user_id"`
 		Color        string          `json:"color"`
 		Properties   json.RawMessage `json:"properties"`
 		GeometryData json.RawMessage `json:"geometry_data"`
@@ -153,11 +153,11 @@ func (cfg *ApiConfig) HandlerGetGeoDataWithUserId(w http.ResponseWriter, r *http
 	if err != nil {
 		return
 	}
-	nullUUID := uuid.NullUUID{
-		UUID:  parsed,
-		Valid: true,
-	}
-	geo_data, err := cfg.DB.GetGeoDataWithUserId(r.Context(), nullUUID)
+	// nullUUID := uuid.NullUUID{
+	// 	UUID:  parsed,
+	// 	Valid: true,
+	// }
+	geo_data, err := cfg.DB.GetGeoDataWithUserId(r.Context(), parsed)
 	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
 }
 func (cfg *ApiConfig) HandlerUpdateGeoDataProperties(w http.ResponseWriter, r *http.Request) {

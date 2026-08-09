@@ -228,7 +228,7 @@ func (cfg *ApiConfig) HandlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 	type parameters struct {
 		UserID     uuid.UUID `json:"user_id"`
 		TableName  string    `json:"table_name"`
-		ProjectId  string    `json:"project_id"`
+		ProjectId  uuid.NullUUID    `json:"project_id"`
 		CreatedAt  time.Time `json:"created_at"`
 		UpdatedAt  time.Time `json:"updated_at"`
 		DataStatus string    `json:"data_status"`
@@ -241,13 +241,13 @@ func (cfg *ApiConfig) HandlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
-	nsProjectId := sql.NullString{String: params.ProjectId, Valid: true}
+	// nsProjectId := sql.NullString{String: params.ProjectId, Valid: true}
 
 	user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
 		ID:         uuid.New(),
 		UserID:     params.UserID,
 		TableName:  params.TableName,
-		ProjectID:  nsProjectId,
+		ProjectID:  params.ProjectId,
 		CreatedAt:  params.CreatedAt,
 		UpdatedAt:  params.UpdatedAt,
 		DataStatus: params.DataStatus,
@@ -482,7 +482,12 @@ func (cfg *ApiConfig) HandlerGetUserTablesWithProjectId(w http.ResponseWriter, r
 		respondWithError(w, http.StatusBadRequest, "project_id is required")
 		return
 	}
-	nsProjectId := sql.NullString{String: project_id, Valid: true}
+	// nsProjectId := sql.NullString{String: project_id, Valid: true}
+	parsed, err := uuid.Parse(project_id)
+    if err != nil {
+    }
+
+	nsProjectId := uuid.NullUUID{UUID: parsed, Valid: true}
 
 	user_tables_data, err := cfg.DB.GetAllUserTablesWithProjectId(r.Context(), nsProjectId)
 	if err != nil {
@@ -495,7 +500,7 @@ func (cfg *ApiConfig) HandlerGetUserTablesWithProjectId(w http.ResponseWriter, r
 func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		ID         uuid.UUID `json:"id"`
-		ProjectID string `json:"project_id"`
+		ProjectID uuid.NullUUID `json:"project_id"`
 		DataStatus string    `json:"data_status"`
 		UpdatedAt  time.Time `json:"updated_at"`
 	}
@@ -506,10 +511,9 @@ func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
-	nsProjectId := sql.NullString{String: params.ProjectID, Valid: true}
 
 	user_table, err := cfg.DB.UpdateProjectIdInUserTable(r.Context(), database.UpdateProjectIdInUserTableParams{
-		ProjectID: nsProjectId,
+		ProjectID: params.ProjectID,
 		DataStatus: params.DataStatus,
 		UpdatedAt:  params.UpdatedAt,
 		ID:         params.ID,
