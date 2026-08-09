@@ -113,6 +113,8 @@ func main() {
 	v1Router.Post("/api/update/data", apiCfg.HandlerUpdateData)
 
 	v1Router.Post("/api/update/{user_id}/{file_name}", apiCfg.HandlerUpdateFile)
+	v1Router.Post("/api/download", apiCfg.HandlerGetFile)
+
 
 	router.Mount("/", v1Router)
 
