@@ -197,3 +197,30 @@ func (cfg *ApiConfig) HandlerGetAllProjectsWithSharedFromAUser(w http.ResponseWr
 	}
 	respondWithJson(w, http.StatusOK, databaseProjectsToProjects(projects))
 }
+func (cfg *ApiConfig) HandlerUpdateProjectInfo(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID          uuid.UUID `json:"id"`
+		Name       string    `json:"name"`
+		Description string    `json:"description"`
+		DataStatus  string    `json:"data_status"`
+		UpdatedAt   time.Time `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	nsDescription := sql.NullString{String: params.Description, Valid: true}
+
+	project, err := cfg.DB.UpdateProjecInfo(r.Context(), database.UpdateProjecInfoParams{
+		Name:       params.Name,
+		Description: nsDescription,
+		DataStatus:  params.DataStatus,
+		UpdatedAt:   params.UpdatedAt,
+		ID:          params.ID,
+	})
+	log.Println("updated project: ", project)
+	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}

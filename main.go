@@ -107,6 +107,7 @@ func main() {
 	v1Router.Put("/projects/project/setDataStatus", apiCfg.HandlerUpdateProjectStatus)
 	v1Router.Put("/projects/project/members", apiCfg.HandlerUpdateProjectMembers)
 	v1Router.Get("/projects/all/{user_id}", apiCfg.HandlerGetAllProjectsWithSharedFromAUser)
+	v1Router.Post("/projects/project/update/info", apiCfg.HandlerUpdateProjectInfo)
 
 	v1Router.Get("/api/data/{user_id}", apiCfg.HandlerGetInfosWithUserId)
 
