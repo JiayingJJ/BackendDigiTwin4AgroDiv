@@ -16,10 +16,12 @@ INSERT INTO projects (
 VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING *;
 -- name: GetProjectsWithUserId :many
-SELECT * FROM projects
+SELECT *
+FROM projects
 WHERE creator_id = $1;
 -- name: GetProjectsWithId :one
-SELECT * FROM projects
+SELECT *
+FROM projects
 WHERE id = $1;
 -- name: UpdateProjectStatus :one
 UPDATE projects
@@ -27,14 +29,12 @@ SET data_status = $1,
     updated_at = $2
 WHERE id = $3
 RETURNING *;
-
 -- name: DeleteAProjectWithId :one
 UPDATE projects
 SET deleted_at = $1,
     data_status = $2
 WHERE id = $3
 RETURNING *;
-
 -- name: UpdateMembersWithUserId :one
 UPDATE projects
 SET members = COALESCE(members, '[]'::jsonb) || jsonb_build_array($1::jsonb),
@@ -42,7 +42,15 @@ SET members = COALESCE(members, '[]'::jsonb) || jsonb_build_array($1::jsonb),
     data_status = $3
 WHERE id = $4
 RETURNING *;
-
 -- name: GetAllProjectsWithSharedFromAUser :many
-SELECT * FROM projects
+SELECT *
+FROM projects
 WHERE members @> jsonb_build_array($1::text);
+-- name: UpdateProjecInfo :one
+UPDATE projects
+SET name = $1,
+    description = $2,
+    data_status = $3,
+    updated_at = $4
+WHERE id = $5
+RETURNING *;

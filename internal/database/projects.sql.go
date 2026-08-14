@@ -140,7 +140,8 @@ func (q *Queries) GetAllProjects(ctx context.Context) ([]Project, error) {
 }
 
 const getAllProjectsWithSharedFromAUser = `-- name: GetAllProjectsWithSharedFromAUser :many
-SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status FROM projects
+SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+FROM projects
 WHERE members @> jsonb_build_array($1::text)
 `
 
@@ -178,7 +179,8 @@ func (q *Queries) GetAllProjectsWithSharedFromAUser(ctx context.Context, dollar_
 }
 
 const getProjectsWithId = `-- name: GetProjectsWithId :one
-SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status FROM projects
+SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+FROM projects
 WHERE id = $1
 `
 
@@ -200,7 +202,8 @@ func (q *Queries) GetProjectsWithId(ctx context.Context, id uuid.UUID) (Project,
 }
 
 const getProjectsWithUserId = `-- name: GetProjectsWithUserId :many
-SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status FROM projects
+SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+FROM projects
 WHERE creator_id = $1
 `
 
@@ -258,6 +261,47 @@ func (q *Queries) UpdateMembersWithUserId(ctx context.Context, arg UpdateMembers
 		arg.Column1,
 		arg.UpdatedAt,
 		arg.DataStatus,
+		arg.ID,
+	)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.CreatorID,
+		&i.Members,
+		&i.Description,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
+const updateProjecInfo = `-- name: UpdateProjecInfo :one
+UPDATE projects
+SET name = $1,
+    description = $2,
+    data_status = $3,
+    updated_at = $4
+WHERE id = $5
+RETURNING id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateProjecInfoParams struct {
+	Name        string
+	Description sql.NullString
+	DataStatus  string
+	UpdatedAt   time.Time
+	ID          uuid.UUID
+}
+
+func (q *Queries) UpdateProjecInfo(ctx context.Context, arg UpdateProjecInfoParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, updateProjecInfo,
+		arg.Name,
+		arg.Description,
+		arg.DataStatus,
+		arg.UpdatedAt,
 		arg.ID,
 	)
 	var i Project
