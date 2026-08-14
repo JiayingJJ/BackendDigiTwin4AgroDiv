@@ -4,6 +4,7 @@ CREATE TABLE projects (
     name TEXT NOT NULL,
     creator_id UUID NOT NULL REFERENCES users(id),
     members JSONB,
+    description TEXT,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL,
     deleted_at TIMESTAMP,

@@ -31,7 +31,7 @@ type ColumnValue struct {
 	Value string `json:"value"`
 }
 type InsertResponse struct {
-	ID     uuid.UUID `json:"id"`
+	ID          uuid.UUID `json:"id"`
 	UserTableID string    `json:"user_table_id"`
 }
 type UserParams struct {
@@ -43,7 +43,7 @@ type UserTableParams struct {
 	ID             uuid.UUID
 	UserID         uuid.UUID
 	TableName      string
-	ProjectID      sql.NullString
+	ProjectID      uuid.NullUUID
 	ColumnsInTable pqtype.NullRawMessage
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
@@ -56,7 +56,7 @@ type UserTablesdbUserTables struct {
 	ID             uuid.UUID             `json:"id"`
 	UserID         uuid.UUID             `json:"user_id"`
 	TableName      string                `json:"table_name"`
-	ProjectID      uuid.NullUUID        `json:"project_id"`
+	ProjectID      uuid.NullUUID         `json:"project_id"`
 	ColumnsInTable pqtype.NullRawMessage `json:"columns_in_table"`
 	CreatedAt      time.Time             `json:"created_at"`
 	UpdatedAt      time.Time             `json:"updated_at"`
@@ -99,25 +99,27 @@ func databaseUserTableToUserTable(dbUserTable database.UserTable) UserTablesdbUs
 // projects get database name
 
 type ProjectsdbProjects struct {
-	ID         uuid.UUID             `json:"id"`
-	Name       string                `json:"name"`
-	CreatorID  uuid.UUID             `json:"creator_id"`
-	Members    pqtype.NullRawMessage `json:"members"`
-	CreatedAt  time.Time             `json:"created_at"`
-	UpdatedAt  time.Time             `json:"updated_at"`
-	DeletedAt  sql.NullTime          `json:"deleted_at"`
-	DataStatus string                `json:"data_status"`
+	ID          uuid.UUID             `json:"id"`
+	Name        string                `json:"name"`
+	CreatorID   uuid.UUID             `json:"creator_id"`
+	Members     pqtype.NullRawMessage `json:"members"`
+	Description sql.NullString        `json:"description"`
+	CreatedAt   time.Time             `json:"created_at"`
+	UpdatedAt   time.Time             `json:"updated_at"`
+	DeletedAt   sql.NullTime          `json:"deleted_at"`
+	DataStatus  string                `json:"data_status"`
 }
 
 type ProjectsdbProjectsSwagger struct {
-	ID         uuid.UUID       `json:"id"`
-	Name       string          `json:"name"`
-	CreatorID  uuid.UUID       `json:"creator_id"`
-	Members    []byte `json:"members"`
-	CreatedAt  time.Time       `json:"created_at"`
-	UpdatedAt  time.Time       `json:"updated_at"`
-	DeletedAt  *time.Time      `json:"deleted_at"`
-	DataStatus string          `json:"data_status"`
+	ID          uuid.UUID  `json:"id"`
+	Name        string     `json:"name"`
+	CreatorID   uuid.UUID  `json:"creator_id"`
+	Members     []byte     `json:"members"`
+	Description string     `json:"description"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+	DeletedAt   *time.Time `json:"deleted_at"`
+	DataStatus  string     `json:"data_status"`
 }
 
 func databaseProjectsToProjects(dbProject []database.Project) []ProjectsdbProjects {
@@ -128,6 +130,7 @@ func databaseProjectsToProjects(dbProject []database.Project) []ProjectsdbProjec
 			CreatorID:  db.CreatorID,
 			Name:       db.Name,
 			Members:    db.Members,
+			Description: db.Description,
 			CreatedAt:  db.CreatedAt,
 			UpdatedAt:  db.UpdatedAt,
 			DeletedAt:  db.DeletedAt,
@@ -142,6 +145,7 @@ func databaseProjectToProject(dbProject database.Project) ProjectsdbProjects {
 		CreatorID:  dbProject.CreatorID,
 		Name:       dbProject.Name,
 		Members:    dbProject.Members,
+		Description: dbProject.Description,
 		CreatedAt:  dbProject.CreatedAt,
 		UpdatedAt:  dbProject.UpdatedAt,
 		DeletedAt:  dbProject.DeletedAt,
@@ -153,7 +157,7 @@ func databaseProjectToProject(dbProject database.Project) ProjectsdbProjects {
 // geo_data get database name
 type GeoDatadbGeoData struct {
 	ID           uuid.UUID             `json:"id"`
-	UserID       uuid.UUID         `json:"user_id"`
+	UserID       uuid.UUID             `json:"user_id"`
 	Properties   pqtype.NullRawMessage `json:"properties"`
 	Color        sql.NullString        `json:"color"`
 	GeometryData pqtype.NullRawMessage `json:"geometry_data"`

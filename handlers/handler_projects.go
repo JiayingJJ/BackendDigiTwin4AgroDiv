@@ -24,12 +24,13 @@ import (
 // @Router       /projects/project [post]
 func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Name       string          `json:"name"`
-		CreatorID  uuid.UUID       `json:"creator_id"`
-		Members    json.RawMessage `json:"members"`
-		CreatedAt  time.Time       `json:"created_at"`
-		UpdatedAt  time.Time       `json:"updated_at"`
-		DataStatus string          `json:"data_status"`
+		Name        string          `json:"name"`
+		CreatorID   uuid.UUID       `json:"creator_id"`
+		Members     json.RawMessage `json:"members"`
+		Description string          `json:"description"`
+		CreatedAt   time.Time       `json:"created_at"`
+		UpdatedAt   time.Time       `json:"updated_at"`
+		DataStatus  string          `json:"data_status"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -43,14 +44,17 @@ func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Reque
 		RawMessage: params.Members,
 		Valid:      params.Members != nil,
 	}
+	nsDescription := sql.NullString{String: params.Description, Valid: true}
+
 	project, err := cfg.DB.CreateProject(r.Context(), database.CreateProjectParams{
-		ID:         uuid.New(),
-		Name:       params.Name,
-		CreatorID:  params.CreatorID,
-		Members:    nullRawMsgMembers,
-		CreatedAt:  params.CreatedAt,
-		UpdatedAt:  params.UpdatedAt,
-		DataStatus: params.DataStatus,
+		ID:          uuid.New(),
+		Name:        params.Name,
+		CreatorID:   params.CreatorID,
+		Members:     nullRawMsgMembers,
+		Description: nsDescription,
+		CreatedAt:   params.CreatedAt,
+		UpdatedAt:   params.UpdatedAt,
+		DataStatus:  params.DataStatus,
 	})
 	log.Println(project)
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))

@@ -7,12 +7,13 @@ INSERT INTO projects (
         name,
         creator_id,
         members,
+        description,
         created_at,
         updated_at,
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING *;
 -- name: GetProjectsWithUserId :many
 SELECT * FROM projects

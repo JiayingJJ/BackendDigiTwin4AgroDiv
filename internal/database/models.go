@@ -25,14 +25,15 @@ type GeoDatum struct {
 }
 
 type Project struct {
-	ID         uuid.UUID
-	Name       string
-	CreatorID  uuid.UUID
-	Members    pqtype.NullRawMessage
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
-	DeletedAt  sql.NullTime
-	DataStatus string
+	ID          uuid.UUID
+	Name        string
+	CreatorID   uuid.UUID
+	Members     pqtype.NullRawMessage
+	Description sql.NullString
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	DeletedAt   sql.NullTime
+	DataStatus  string
 }
 
 type User struct {
