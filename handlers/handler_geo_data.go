@@ -69,7 +69,8 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	m["id"] = newGeoDataId.String()
 	m["color"] = params.Color
 
-	b, err := json.Marshal(m)
+	arr := []map[string]any{m}
+	b, err := json.Marshal(arr)
 	if err != nil {
 	}
 
