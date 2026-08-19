@@ -113,7 +113,6 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.
 		UpdatedAt:  params.UpdatedAt,
 		ID:         params.ID,
 	})
-	log.Println("updated user_table: ", geo_data)
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.Request) {

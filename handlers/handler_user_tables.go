@@ -24,9 +24,9 @@ func mapToSQLType(jsonType string) string {
 	case "radio":
 		return "TEXT"
 	case "integer":
-		return "INTEGER"
+		return "INTEGER NULL"
 	case "real":
-		return "REAL"
+		return "REAL NULL"
 	case "timestamp":
 		return "TIMESTAMP"
 	case "boolean":
@@ -226,12 +226,12 @@ func (cfg *ApiConfig) HandlerGetUserTables(w http.ResponseWriter, r *http.Reques
 }
 func (cfg *ApiConfig) HandlerCreateUserTable(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		UserID     uuid.UUID `json:"user_id"`
-		TableName  string    `json:"table_name"`
-		ProjectId  uuid.NullUUID    `json:"project_id"`
-		CreatedAt  time.Time `json:"created_at"`
-		UpdatedAt  time.Time `json:"updated_at"`
-		DataStatus string    `json:"data_status"`
+		UserID     uuid.UUID     `json:"user_id"`
+		TableName  string        `json:"table_name"`
+		ProjectId  uuid.NullUUID `json:"project_id"`
+		CreatedAt  time.Time     `json:"created_at"`
+		UpdatedAt  time.Time     `json:"updated_at"`
+		DataStatus string        `json:"data_status"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -484,8 +484,8 @@ func (cfg *ApiConfig) HandlerGetUserTablesWithProjectId(w http.ResponseWriter, r
 	}
 	// nsProjectId := sql.NullString{String: project_id, Valid: true}
 	parsed, err := uuid.Parse(project_id)
-    if err != nil {
-    }
+	if err != nil {
+	}
 
 	nsProjectId := uuid.NullUUID{UUID: parsed, Valid: true}
 
@@ -499,10 +499,10 @@ func (cfg *ApiConfig) HandlerGetUserTablesWithProjectId(w http.ResponseWriter, r
 }
 func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		ID         uuid.UUID `json:"id"`
-		ProjectID uuid.NullUUID `json:"project_id"`
-		DataStatus string    `json:"data_status"`
-		UpdatedAt  time.Time `json:"updated_at"`
+		ID         uuid.UUID     `json:"id"`
+		ProjectID  uuid.NullUUID `json:"project_id"`
+		DataStatus string        `json:"data_status"`
+		UpdatedAt  time.Time     `json:"updated_at"`
 	}
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
@@ -513,7 +513,7 @@ func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http
 	}
 
 	user_table, err := cfg.DB.UpdateProjectIdInUserTable(r.Context(), database.UpdateProjectIdInUserTableParams{
-		ProjectID: params.ProjectID,
+		ProjectID:  params.ProjectID,
 		DataStatus: params.DataStatus,
 		UpdatedAt:  params.UpdatedAt,
 		ID:         params.ID,

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"github.com/go-chi/chi"
@@ -9,8 +10,12 @@ import (
 	"net/http"
 	"strings"
 	"time"
-	"database/sql"
 )
+
+type UserColumns struct {
+	Name  string  `json:"name"`
+	Value *string `json:"value"` 
+}
 
 func convertValue(val interface{}) interface{} {
 	switch v := val.(type) {
@@ -34,15 +39,39 @@ func convertValue(val interface{}) interface{} {
 		return v
 	}
 }
+
+func setNULLIfNull(raw json.RawMessage) (json.RawMessage, error) {
+	var items []UserColumns
+	if err := json.Unmarshal(raw, &items); err != nil {
+		return nil, err
+	}
+
+	for i := range items {
+		if items[i].Value != nil && *items[i].Value == "number_as_null" {
+			v := "NULL"
+			items[i].Value = &v
+		}
+	}
+
+	out, err := json.Marshal(items)
+	if err != nil {
+		return nil, err
+	}
+	return json.RawMessage(out), nil
+}
 func insertValueInUserTable(tableName string, userColumns json.RawMessage) (string, []interface{}) {
 	var columns []ColumnValue
-	if len(userColumns) > 0 && string(userColumns) != "null" {
-		err := json.Unmarshal(userColumns, &columns)
+	log.Println("userColumns in insertValueInUserTable: ", string(userColumns))
+	out, errNull := setNULLIfNull(userColumns)
+	if errNull != nil {
+		log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", errNull)
+	}
+	if len(out) > 0 && string(out) != "null" {
+		err := json.Unmarshal(out, &columns)
 		if err != nil {
 			log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", err)
 		}
 	}
-	log.Println("columns after ummarshal: ", columns)
 
 	var names []string
 	var values []interface{}
@@ -51,6 +80,16 @@ func insertValueInUserTable(tableName string, userColumns json.RawMessage) (stri
 	for _, col := range columns {
 		names = append(names, col.Name)
 		values = append(values, col.Value)
+	}
+	for i := range values {
+		if values[i] == "NULL" {
+			values[i] = sql.NullInt64{Valid: false}
+		}
+	}
+
+	out, err := json.Marshal(values)
+	if err != nil {
+		log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", err)
 	}
 	placeholders := make([]string, len(values))
 	for i := range placeholders {
@@ -64,7 +103,6 @@ func insertValueInUserTable(tableName string, userColumns json.RawMessage) (stri
 	)
 	log.Println("query insertValueInUserTable: ", query)
 
-	fmt.Printf("Executing: %s\n", query)
 	return query, values
 }
 func (cfg *ApiConfig) HandlerInsertValueInUserTableWithId(w http.ResponseWriter, r *http.Request) {
@@ -95,7 +133,7 @@ func (cfg *ApiConfig) HandlerInsertValueInUserTableWithId(w http.ResponseWriter,
 	log.Println("errCreate: ", errCreate)
 	log.Println("errCommit: ", errCommit)
 	response := &InsertResponse{
-		ID:     insertValue[0].(uuid.UUID),
+		ID:          insertValue[0].(uuid.UUID),
 		UserTableID: params.TableID.String(),
 	}
 	respondWithJson(w, http.StatusOK, response)
@@ -271,9 +309,9 @@ func (cfg *ApiConfig) HandlerGetAllTableData(w http.ResponseWriter, r *http.Requ
 }
 func (cfg *ApiConfig) HandlerDeleteUserTableIdWithId(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		ID         uuid.UUID `json:"id"`
-		TableID    uuid.UUID `json:"table_id"`
-		DeletedAt time.Time    `json:"deleted_at"`
+		ID        uuid.UUID `json:"id"`
+		TableID   uuid.UUID `json:"table_id"`
+		DeletedAt time.Time `json:"deleted_at"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -306,4 +344,5 @@ func (cfg *ApiConfig) HandlerDeleteUserTableIdWithId(w http.ResponseWriter, r *h
 	errCommit := transaktion.Commit()
 	log.Println("errCreate: ", errCreate)
 	log.Println("errCommit: ", errCommit)
-	respondWithJson(w, http.StatusOK, query)}
+	respondWithJson(w, http.StatusOK, query)
+}
