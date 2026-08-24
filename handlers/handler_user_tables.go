@@ -521,3 +521,27 @@ func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http
 	log.Println("updated user_table: ", user_table)
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
+
+func (cfg *ApiConfig) HandlerRemoveProjectInUserTable(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ID         uuid.UUID     `json:"id"`
+		DataStatus string        `json:"data_status"`
+		UpdatedAt  time.Time     `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+
+	user_table, err := cfg.DB.RemoveProjectFromUserTable(r.Context(), database.RemoveProjectFromUserTableParams{
+		DataStatus: params.DataStatus,
+		UpdatedAt:  params.UpdatedAt,
+		ID:         params.ID,
+	})
+	log.Println("updated user_table: ", user_table)
+	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
+}
+
