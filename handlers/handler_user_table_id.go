@@ -14,7 +14,7 @@ import (
 
 type UserColumns struct {
 	Name  string  `json:"name"`
-	Value *string `json:"value"` 
+	Value *string `json:"value"`
 }
 
 func convertValue(val interface{}) interface{} {
@@ -137,6 +137,84 @@ func (cfg *ApiConfig) HandlerInsertValueInUserTableWithId(w http.ResponseWriter,
 		UserTableID: params.TableID.String(),
 	}
 	respondWithJson(w, http.StatusOK, response)
+}
+func updateValueInUserTable(tableName string, userColumns json.RawMessage, columnId string) (string, []interface{}) {
+	var columns []ColumnValue
+	log.Println("userColumns in updateValueInUserTable: ", string(userColumns))
+	out, errNull := setNULLIfNull(userColumns)
+	if errNull != nil {
+		log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", errNull)
+	}
+	if len(out) > 0 && string(out) != "null" {
+		err := json.Unmarshal(out, &columns)
+		if err != nil {
+			log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", err)
+		}
+	}
+	var names []string
+	var values []interface{}
+	for _, col := range columns {
+		names = append(names, col.Name)
+		values = append(values, col.Value)
+	}
+	for i := range values {
+		if values[i] == "NULL" {
+			values[i] = sql.NullInt64{Valid: false}
+		}
+	}
+
+	out, err := json.Marshal(values)
+	if err != nil {
+		log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", err)
+	}
+	values = append(values, columnId)
+	placeholders := make([]string, len(values))
+	for i := range placeholders {
+		placeholders[i] = fmt.Sprintf("$%d", i+1)
+	}
+	query := fmt.Sprintf(
+		"UPDATE %s SET (%s) = (%s) WHERE id = $%d",
+		tableName,
+		strings.Join(names, ", "),
+		strings.Join(placeholders, ", "),
+		len(values),
+	)
+	log.Println("query updateValueInUserTable: ", query)
+	log.Println("values updateValueInUserTable: ", values)
+
+	return query, values
+}
+func (cfg *ApiConfig) HandlerUpdateValueInUserTableWithId(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		TableID  uuid.UUID       `json:"table_id"`
+		ColumnId string          `json:"column_id"`
+		Columns  json.RawMessage `json:"columns"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	uuidClean := strings.ReplaceAll(params.TableID.String(), "-", "")
+	tableName := "user_table_" + uuidClean
+
+	updateQuery, updateValue := updateValueInUserTable(tableName, params.Columns, params.ColumnId)
+	transaktion, tErr := cfg.RawDB.Begin()
+	if tErr != nil {
+		log.Fatal(tErr)
+	}
+	log.Println("updateQuery: ", updateQuery)
+	log.Println("updateValue: ", updateValue)
+
+	_, errCreate := transaktion.Exec(updateQuery, updateValue...)
+
+	errCommit := transaktion.Commit()
+	log.Println("errCreate: ", errCreate)
+	log.Println("errCommit: ", errCommit)
+
+	respondWithJson(w, http.StatusOK, "update column")
 }
 
 // handlerUserTableColumnSetDataStatus godoc
