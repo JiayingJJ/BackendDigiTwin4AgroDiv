@@ -54,3 +54,16 @@ SET name = $1,
     updated_at = $4
 WHERE id = $5
 RETURNING *;
+-- name: RemoveMemeberWithUserId :one
+UPDATE projects
+SET members = COALESCE(
+        (
+            SELECT jsonb_agg(member)
+            FROM jsonb_array_elements(projects.members) AS member
+            WHERE member <> to_jsonb($1::text)
+        ),
+        '[]'::jsonb
+    ),
+    updated_at = $2
+WHERE id = $3::uuid
+RETURNING *;

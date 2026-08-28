@@ -240,6 +240,45 @@ func (q *Queries) GetProjectsWithUserId(ctx context.Context, creatorID uuid.UUID
 	return items, nil
 }
 
+const removeMemeberWithUserId = `-- name: RemoveMemeberWithUserId :one
+UPDATE projects
+SET
+    members = COALESCE(
+        (
+            SELECT jsonb_agg(member)
+            FROM jsonb_array_elements(projects.members) AS member
+            WHERE member <> to_jsonb($1::text)
+        ),
+        '[]'::jsonb
+    ),
+    updated_at = $2
+WHERE id = $3::uuid
+RETURNING id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+`
+
+type RemoveMemeberWithUserIdParams struct {
+	Column1   string
+	UpdatedAt time.Time
+	Column3   uuid.UUID
+}
+
+func (q *Queries) RemoveMemeberWithUserId(ctx context.Context, arg RemoveMemeberWithUserIdParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, removeMemeberWithUserId, arg.Column1, arg.UpdatedAt, arg.Column3)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.CreatorID,
+		&i.Members,
+		&i.Description,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const updateMembersWithUserId = `-- name: UpdateMembersWithUserId :one
 UPDATE projects
 SET members = COALESCE(members, '[]'::jsonb) || jsonb_build_array($1::jsonb),
