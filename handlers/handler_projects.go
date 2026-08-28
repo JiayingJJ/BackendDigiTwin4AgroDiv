@@ -200,7 +200,7 @@ func (cfg *ApiConfig) HandlerGetAllProjectsWithSharedFromAUser(w http.ResponseWr
 func (cfg *ApiConfig) HandlerUpdateProjectInfo(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		ID          uuid.UUID `json:"id"`
-		Name       string    `json:"name"`
+		Name        string    `json:"name"`
 		Description string    `json:"description"`
 		DataStatus  string    `json:"data_status"`
 		UpdatedAt   time.Time `json:"updated_at"`
@@ -215,12 +215,33 @@ func (cfg *ApiConfig) HandlerUpdateProjectInfo(w http.ResponseWriter, r *http.Re
 	nsDescription := sql.NullString{String: params.Description, Valid: true}
 
 	project, err := cfg.DB.UpdateProjecInfo(r.Context(), database.UpdateProjecInfoParams{
-		Name:       params.Name,
+		Name:        params.Name,
 		Description: nsDescription,
 		DataStatus:  params.DataStatus,
 		UpdatedAt:   params.UpdatedAt,
 		ID:          params.ID,
 	})
 	log.Println("updated project: ", project)
+	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}
+func (cfg *ApiConfig) HandlerRemoveMemberWithUserId(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		MemberId  string    `json:"member_id"`
+		ProjectId uuid.UUID `json:"project_id"`
+		UpdatedAt time.Time `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	project, err := cfg.DB.RemoveMemeberWithUserId(r.Context(), database.RemoveMemeberWithUserIdParams{
+		Column3:   params.ProjectId,
+		UpdatedAt: params.UpdatedAt,
+		Column1:   params.MemberId,
+	})
+	log.Println("updated project remove member: ", project)
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
