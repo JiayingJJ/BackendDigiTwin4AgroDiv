@@ -10,6 +10,7 @@ import (
 	"database/sql"
 	"fmt"
 	_ "github.com/JiayingJJ/BackendDigiTwin4AgroDiv/docs"
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/handlers"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/go-chi/cors"
@@ -19,10 +20,7 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/handlers"
 )
-
-
 
 func main() {
 	// http.HandleFunc("/swagger/", httpSwagger.WrapHandler)
@@ -85,7 +83,6 @@ func main() {
 	v1Router.Put("/usertable/table/project", apiCfg.HandlerProjectIdInUserTable)
 	v1Router.Delete("/usertable/table/project/setnull", apiCfg.HandlerRemoveProjectInUserTable)
 
-
 	v1Router.Post("/usertable/delete/{table_id}", apiCfg.HandlerDeleteTableWithId)
 
 	v1Router.Get("/usertable/{table_id}/column/{id}", apiCfg.HandlerGetTableDataWithId)
@@ -99,7 +96,6 @@ func main() {
 	v1Router.Delete("/geodata/remove/{id}", apiCfg.HandlerDeleteGeoDataWithId)
 	v1Router.Put("/geodata/update/properties", apiCfg.HandlerUpdateGeoDataProperties)
 	v1Router.Put("/geodata/update/color", apiCfg.HandlerUpdateGeoDataColor)
-
 
 	v1Router.Get("/projects", apiCfg.HandlerGetAllProjects)
 	v1Router.Post("/projects/project", apiCfg.HandlerCreateProjects)
@@ -120,6 +116,8 @@ func main() {
 	v1Router.Post("/api/update/{user_id}/{file_name}", apiCfg.HandlerUpdateFile)
 	v1Router.Post("/api/download", apiCfg.HandlerGetFile)
 
+
+	v1Router.Get("/report/{user_table_id}", apiCfg.HandlerGetDataReport)
 
 	router.Mount("/", v1Router)
 
