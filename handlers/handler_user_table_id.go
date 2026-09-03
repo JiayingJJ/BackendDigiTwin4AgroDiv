@@ -424,3 +424,37 @@ func (cfg *ApiConfig) HandlerDeleteUserTableIdWithId(w http.ResponseWriter, r *h
 	log.Println("errCommit: ", errCommit)
 	respondWithJson(w, http.StatusOK, query)
 }
+func (cfg *ApiConfig) HandlerUpdateGeoDataIdInUserTableWithId(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		TableID    uuid.UUID `json:"table_id"`
+		GeoDataId  uuid.UUID `json:"geo_data_id"`
+		ColumnId   uuid.UUID `json:"column_id"`
+		DataStatus string    `json:"data_status"`
+		UpdatedAt  time.Time `json:"updated_at"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	uuidClean := strings.ReplaceAll(params.TableID.String(), "-", "")
+	tableName := "user_table_" + uuidClean
+
+	query := fmt.Sprintf(
+		"UPDATE %s SET geo_data_id = $1, updated_at = $2, data_status = $3 WHERE id = $4",
+		tableName,
+	)
+
+	transaktion, tErr := cfg.RawDB.Begin()
+	if tErr != nil {
+		log.Fatal(tErr)
+	}
+	_, errCreate := transaktion.Exec(query, params.GeoDataId, params.UpdatedAt, params.DataStatus, params.ColumnId)
+
+	errCommit := transaktion.Commit()
+	log.Println("errCreate: ", errCreate)
+	log.Println("errCommit: ", errCommit)
+	respondWithJson(w, http.StatusOK, fmt.Sprintf("update geo_data_id in column %s", query))
+}
