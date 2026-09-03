@@ -201,6 +201,7 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 		columnDefs = append(columnDefs, fmt.Sprintf("%s %s", safeColName, sqlType))
 	}
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "user_id", "UUID"))
+	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "geo_data_id", "UUID"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "data_status", "TEXT NOT NULL"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "created_at", "TIMESTAMP NOT NULL"))
 	columnDefs = append(columnDefs, fmt.Sprintf("%s %s", "updated_at", "TIMESTAMP NOT NULL"))
@@ -524,9 +525,9 @@ func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http
 
 func (cfg *ApiConfig) HandlerRemoveProjectInUserTable(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		ID         uuid.UUID     `json:"id"`
-		DataStatus string        `json:"data_status"`
-		UpdatedAt  time.Time     `json:"updated_at"`
+		ID         uuid.UUID `json:"id"`
+		DataStatus string    `json:"data_status"`
+		UpdatedAt  time.Time `json:"updated_at"`
 	}
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
@@ -544,4 +545,3 @@ func (cfg *ApiConfig) HandlerRemoveProjectInUserTable(w http.ResponseWriter, r *
 	log.Println("updated user_table: ", user_table)
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
-
