@@ -119,7 +119,7 @@ func main() {
 	v1Router.Post("/api/download", apiCfg.HandlerGetFile)
 
 
-	v1Router.Get("/report/{user_table_id}", apiCfg.HandlerGetDataReport)
+	v1Router.Post("/report/{user_table_id}", apiCfg.HandlerGetDataReport)
 
 	router.Mount("/", v1Router)
 

@@ -2,49 +2,121 @@ package handlers
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/csv"
+	"encoding/json"
 	"fmt"
 	"github.com/go-chi/chi"
+	"github.com/lib/pq"
 	"log"
 	"net/http"
 	"strings"
 )
 
 func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Request) {
+	exceptInGeoData := []string{"user_id", "id", "created_at", "updated_at", "deleted_at"}
+	type parameters struct {
+		NotSelectedColumns json.RawMessage `json:"not_selected_columns"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	var exceptFromUser []string
+
+	errExceptFromUser := json.Unmarshal([]byte(params.NotSelectedColumns), &exceptFromUser)
+	if errExceptFromUser != nil {
+		log.Println(errExceptFromUser)
+	}
+
+	fmt.Println("exceptFromUser: ", exceptFromUser)
+
 	user_table_id := chi.URLParam(r, "user_table_id")
+	uuidClean := strings.ReplaceAll(user_table_id, "-", "")
+	tableName := "user_table_" + uuidClean
 
 	var buf bytes.Buffer
 	writer := csv.NewWriter(&buf)
 	header := make([]string, 0)
 
-	uuidClean := strings.ReplaceAll(user_table_id, "-", "")
-	tableName := "user_table_" + uuidClean
-
-	query := `
+	queryGetColumnNameForHeader := `
         SELECT column_name 
         FROM information_schema.columns 
-        WHERE table_name = $1
+        WHERE table_schema = 'public'
+  		AND table_name = $1
+  		AND column_name <> ALL($2::text[])
+		ORDER BY ordinal_position;
     `
-	rows, err := cfg.RawDB.Query(query, tableName)
-	if err != nil {
-		fmt.Errorf("Error for get all the columns: %s", err)
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var colName string
-		if err := rows.Scan(&colName); err != nil {
-			fmt.Errorf("Error for get all the columns: %s", err)
 
+	rowsUserTableId, errRowsUserTableId := cfg.RawDB.Query(queryGetColumnNameForHeader, tableName, pq.Array(exceptFromUser))
+	if errRowsUserTableId != nil {
+		log.Fatalf("Error for get all the columns 1: %s", errRowsUserTableId)
+	}
+	defer rowsUserTableId.Close()
+	for rowsUserTableId.Next() {
+		var colName string
+		if err := rowsUserTableId.Scan(&colName); err != nil {
+			log.Fatalf("Error for get all the columns 2: %s", err)
 		}
-		log.Printf("colName: %s", colName)
 		header = append(header, colName)
 	}
+	if err := rowsUserTableId.Err(); err != nil {
+		log.Fatalf("Error while iterating rows: %s", err)
+	}
+
+	rowsGeoData, errRowsGeoData := cfg.RawDB.Query(
+		queryGetColumnNameForHeader,
+		"geo_data",
+		pq.Array(exceptInGeoData),
+	)
+	if errRowsGeoData != nil {
+		log.Fatalf("Error for get all the columns 3: %s", errRowsGeoData)
+	}
+	defer rowsGeoData.Close()
+	for rowsGeoData.Next() {
+		var colName string
+		if err := rowsGeoData.Scan(&colName); err != nil {
+			log.Fatalf("Error for get all the columns 4: %s", err)
+
+		}
+		header = append(header, colName)
+	}
+	log.Println("header:", header)
 	writer.Write(header)
 
-	queryGet := fmt.Sprintf(
-		"SELECT * FROM %s",
-		tableName)
+	queryGetNotShowColumn := `
+    SELECT string_agg(
+        format('%I.%I', $1::text, column_name),
+        ', ' ORDER BY ordinal_position
+    )
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = $2
+      AND column_name <> ALL($3::text[])
+`
 
+	var columnsGetNotShowColumnGeoData sql.NullString
+
+	errGetNotShowColumn := cfg.RawDB.QueryRow(
+		queryGetNotShowColumn,
+		"geo",
+		"geo_data",
+		pq.Array(exceptInGeoData),
+	).Scan(&columnsGetNotShowColumnGeoData)
+
+	if err != nil {
+		log.Println("Error for get all the columns 5:", err)
+		return
+	}
+	log.Println("errGetNotShowColumn:", errGetNotShowColumn)
+
+	queryGet := fmt.Sprintf(
+		"SELECT u.*, %s FROM %s AS u JOIN geo_data AS geo ON u.geo_data_id = geo.id",
+		columnsGetNotShowColumnGeoData.String,
+		tableName)
 	rowsColumn, err := cfg.RawDB.Query(queryGet)
 
 	if err != nil {
@@ -64,7 +136,6 @@ func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Reques
 	}
 
 	var results []map[string]interface{}
-
 	for rowsColumn.Next() {
 		values := make([]interface{}, len(columns))
 		valuePtrs := make([]interface{}, len(columns))
@@ -92,6 +163,7 @@ func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Reques
 		})
 		return
 	}
+	log.Println("results:", results)
 
 	for _, r := range results {
 		recordForCSV := make([]string, 0, len(header))
@@ -105,6 +177,7 @@ func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Reques
 				recordForCSV = append(recordForCSV, fmt.Sprint(value))
 			}
 		}
+		log.Println("recordForCSV:", recordForCSV)
 		if err := writer.Write(recordForCSV); err != nil {
 			panic(err)
 		}
@@ -113,7 +186,6 @@ func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Reques
 	if err := writer.Error(); err != nil {
 		panic(err)
 	}
-
 	writer.Flush()
 	if err := writer.Error(); err != nil {
 		fmt.Println("Error flushing CSV writer:", err)
