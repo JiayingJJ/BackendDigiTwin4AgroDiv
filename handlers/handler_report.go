@@ -14,9 +14,10 @@ import (
 )
 
 func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Request) {
-	exceptInGeoData := []string{"user_id", "id", "created_at", "updated_at", "deleted_at"}
+	exceptInGeoData := []string{"user_id", "id", "created_at", "updated_at", "deleted_at", "data_status"}
 	type parameters struct {
 		NotSelectedColumns json.RawMessage `json:"not_selected_columns"`
+		AddGeoInfo         string          `json:"add_geo_info"`
 	}
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
@@ -67,22 +68,24 @@ func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Reques
 		log.Fatalf("Error while iterating rows: %s", err)
 	}
 
-	rowsGeoData, errRowsGeoData := cfg.RawDB.Query(
-		queryGetColumnNameForHeader,
-		"geo_data",
-		pq.Array(exceptInGeoData),
-	)
-	if errRowsGeoData != nil {
-		log.Fatalf("Error for get all the columns 3: %s", errRowsGeoData)
-	}
-	defer rowsGeoData.Close()
-	for rowsGeoData.Next() {
-		var colName string
-		if err := rowsGeoData.Scan(&colName); err != nil {
-			log.Fatalf("Error for get all the columns 4: %s", err)
-
+	if params.AddGeoInfo == "geo_data" {
+		rowsGeoData, errRowsGeoData := cfg.RawDB.Query(
+			queryGetColumnNameForHeader,
+			"geo_data",
+			pq.Array(exceptInGeoData),
+		)
+		if errRowsGeoData != nil {
+			log.Fatalf("Error for get all the columns 3: %s", errRowsGeoData)
 		}
-		header = append(header, colName)
+		defer rowsGeoData.Close()
+		for rowsGeoData.Next() {
+			var colName string
+			if err := rowsGeoData.Scan(&colName); err != nil {
+				log.Fatalf("Error for get all the columns 4: %s", err)
+
+			}
+			header = append(header, colName)
+		}
 	}
 	log.Println("header:", header)
 	writer.Write(header)
@@ -99,24 +102,31 @@ func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Reques
 `
 
 	var columnsGetNotShowColumnGeoData sql.NullString
+	var queryGet string
 
-	errGetNotShowColumn := cfg.RawDB.QueryRow(
-		queryGetNotShowColumn,
-		"geo",
-		"geo_data",
-		pq.Array(exceptInGeoData),
-	).Scan(&columnsGetNotShowColumnGeoData)
+	if params.AddGeoInfo == "geo_data" {
+		errGetNotShowColumn := cfg.RawDB.QueryRow(
+			queryGetNotShowColumn,
+			"geo",
+			"geo_data",
+			pq.Array(exceptInGeoData),
+		).Scan(&columnsGetNotShowColumnGeoData)
 
-	if err != nil {
-		log.Println("Error for get all the columns 5:", err)
-		return
+		if err != nil {
+			log.Println("Error for get all the columns 5:", err)
+			return
+		}
+		log.Println("errGetNotShowColumn:", errGetNotShowColumn)
+
+		queryGet = fmt.Sprintf(
+			"SELECT u.*, %s FROM %s AS u JOIN geo_data AS geo ON u.geo_data_id = geo.id",
+			columnsGetNotShowColumnGeoData.String,
+			tableName)
+	} else {
+		queryGet = fmt.Sprintf(
+			"SELECT * FROM %s",
+			tableName)
 	}
-	log.Println("errGetNotShowColumn:", errGetNotShowColumn)
-
-	queryGet := fmt.Sprintf(
-		"SELECT u.*, %s FROM %s AS u JOIN geo_data AS geo ON u.geo_data_id = geo.id",
-		columnsGetNotShowColumnGeoData.String,
-		tableName)
 	rowsColumn, err := cfg.RawDB.Query(queryGet)
 
 	if err != nil {
