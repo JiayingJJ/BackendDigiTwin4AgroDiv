@@ -119,7 +119,7 @@ func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Reques
 		log.Println("errGetNotShowColumn:", errGetNotShowColumn)
 
 		queryGet = fmt.Sprintf(
-			"SELECT u.*, %s FROM %s AS u JOIN geo_data AS geo ON u.geo_data_id = geo.id",
+			"SELECT u.*, %s FROM %s AS u LEFT JOIN geo_data AS geo ON u.geo_data_id = geo.id",
 			columnsGetNotShowColumnGeoData.String,
 			tableName)
 	} else {
