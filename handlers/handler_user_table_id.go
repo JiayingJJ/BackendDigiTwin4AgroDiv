@@ -167,11 +167,11 @@ func updateValueInUserTable(tableName string, userColumns json.RawMessage, colum
 	if err != nil {
 		log.Fatalf("Fehler beim Parsen des verschachtelten 'columns'-Arrays: %v", err)
 	}
-	values = append(values, columnId)
 	placeholders := make([]string, len(values))
 	for i := range placeholders {
 		placeholders[i] = fmt.Sprintf("$%d", i+1)
 	}
+	values = append(values, columnId)
 	query := fmt.Sprintf(
 		"UPDATE %s SET (%s) = (%s) WHERE id = $%d",
 		tableName,
