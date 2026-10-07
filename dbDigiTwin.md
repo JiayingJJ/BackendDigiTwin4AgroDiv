@@ -38,6 +38,7 @@ erDiagram
         text name
         uuid creator_id FK
         jsonb members
+        text description
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -47,13 +48,17 @@ erDiagram
     USER_TABLE_ID {
         uuid id PK
         uuid user_id FK
+        uuid geo_data_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
         text data_status
     }
     %% Relationships
-    USERS ||--}o USER_TABLES : "owner 1:n"
-    PROJECTS o|--}o USER_TABLES : "has 0,1:n"
-
+    USERS ||--o{ USER_TABLES : "owner 1:n"
+    USERS ||--o{ GEO_DATA : "owner 1:n"
+    USERS ||--o{ PROJECTS : "create 1:n"
+    USERS ||--o{ USER_TABLE_ID : "owner 1:n"
+    USER_TABLE_ID o{--o| GEO_DATA : "owner 1:n"
+    PROJECTS |o--o{ USER_TABLES : "has 0..n"
 ```
