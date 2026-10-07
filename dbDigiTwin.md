@@ -1,4 +1,4 @@
-``` mermaid
+```mermaid
 erDiagram
     USERS {
         uuid id PK
