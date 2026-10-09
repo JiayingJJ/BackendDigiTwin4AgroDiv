@@ -54,6 +54,17 @@ type UserTableParams struct {
 	DeletedAt      sql.NullTime
 	DataStatus     string
 }
+type ProjectsParams struct {
+	ID          uuid.UUID
+	Name        string
+	CreatorID   uuid.UUID
+	Members     pqtype.NullRawMessage
+	Description sql.NullString
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	DeletedAt   sql.NullTime
+	DataStatus  string
+}
 
 // user_tables get database name
 type UserTablesdbUserTables struct {

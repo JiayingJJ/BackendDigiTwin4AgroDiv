@@ -24,6 +24,7 @@ type GeoDataWithTableId struct {
 }
 type Data struct {
 	User        []UserParams         `json:"user"`
+	Projects    []ProjectsParams     `json:"projects"`
 	UserTables  []UserTableParams    `json:"user_tables"`
 	Columns     []string             `json:"columns"`
 	UserColumns []UserColumn         `json:"user_columns"`
@@ -50,6 +51,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 	var userColumnNames []string
 	var userCols []UserColumn
 	var geoData []GeoDataWithTableId
+	var projects []ProjectsParams
 	var query string
 
 	user_id := chi.URLParam(r, "user_id")
@@ -71,6 +73,36 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 		DataStatus: user_data.DataStatus,
 	})
 
+	// GetAllProjectsWithUserId
+	projects_data, err := cfg.DB.GetProjectsWithUserId(r.Context(), userIdUUID)
+	for _, p := range projects_data {
+		projects = append(projects, ProjectsParams{
+			ID:          p.ID,
+			Name:        p.Name,
+			CreatorID:   p.CreatorID,
+			Members:     p.Members,
+			Description: p.Description,
+			CreatedAt:   p.CreatedAt,
+			UpdatedAt:   p.UpdatedAt,
+			DeletedAt:   p.DeletedAt,
+			DataStatus:  p.DataStatus,
+		})
+	}
+	// GetAllProjectsWithSharedFromAUser
+	projects_data_shared, err := cfg.DB.GetAllProjectsWithSharedFromAUser(r.Context(), user_id)
+	for _, p := range projects_data_shared {
+		projects = append(projects, ProjectsParams{
+			ID:          p.ID,
+			Name:        p.Name,
+			CreatorID:   p.CreatorID,
+			Members:     p.Members,
+			Description: p.Description,
+			CreatedAt:   p.CreatedAt,
+			UpdatedAt:   p.UpdatedAt,
+			DeletedAt:   p.DeletedAt,
+			DataStatus:  p.DataStatus,
+		})
+	}
 	// Get All Tables from a UserId
 	user_tables_data, err := cfg.DB.GetUserTablesWithUserId(r.Context(), userIdUUID)
 	if err != nil {
@@ -83,7 +115,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 		userTables = append(userTables, UserTableParams{
 			ID:             t.ID,
 			UserID:         t.UserID,
-			ProjectID: 		t.ProjectID,
+			ProjectID:      t.ProjectID,
 			TableName:      t.TableName,
 			ColumnsInTable: t.ColumnsInTable,
 			CreatedAt:      t.CreatedAt,
@@ -169,7 +201,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 			}
 			result = append(result, row)
 
-			log.Println("result: ", result)
+			// log.Println("result: ", result)
 		}
 		userCols = append(userCols, UserColumn{
 			Name:   ucName,
@@ -180,6 +212,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 
 	data := Data{
 		User:        user,
+		Projects:    projects,
 		UserTables:  userTables,
 		Columns:     userColumnNames,
 		UserColumns: userCols,
@@ -252,9 +285,9 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 			status = "merged"
 		}
 		exists, errForExist := cfg.existsIdInDatabase("user_tables", idUUID)
-		log.Println("data exist: ", exists)
+		// log.Println("data exist: ", exists)
 		log.Println("data errForExist: ", errForExist)
-		log.Println("data ColumnsInTable: ", exists)
+		// log.Println("data ColumnsInTable: ", exists)
 
 		if !exists {
 			user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
@@ -278,7 +311,8 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 				DeletedAt:      user_table.DeletedAt,
 				DataStatus:     user_table.DataStatus,
 			})
-			log.Println("data user_table: ", user_table)
+			// log.Println("data user_table: ", user_table)
+
 		} else {
 
 			columnsRaw := pqtype.NullRawMessage{
