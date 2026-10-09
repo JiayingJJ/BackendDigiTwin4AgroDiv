@@ -35,9 +35,13 @@ type InsertResponse struct {
 	UserTableID string    `json:"user_table_id"`
 }
 type UserParams struct {
-	ID    uuid.UUID
-	Name  string
-	Email string
+	ID         uuid.UUID
+	Name       string
+	Email      string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+	DeletedAt  sql.NullTime
+	DataStatus string
 }
 type UserTableParams struct {
 	ID             uuid.UUID
@@ -126,30 +130,30 @@ func databaseProjectsToProjects(dbProject []database.Project) []ProjectsdbProjec
 	out := make([]ProjectsdbProjects, 0, len(dbProject))
 	for _, db := range dbProject {
 		out = append(out, ProjectsdbProjects{
-			ID:         db.ID,
-			CreatorID:  db.CreatorID,
-			Name:       db.Name,
-			Members:    db.Members,
+			ID:          db.ID,
+			CreatorID:   db.CreatorID,
+			Name:        db.Name,
+			Members:     db.Members,
 			Description: db.Description,
-			CreatedAt:  db.CreatedAt,
-			UpdatedAt:  db.UpdatedAt,
-			DeletedAt:  db.DeletedAt,
-			DataStatus: db.DataStatus,
+			CreatedAt:   db.CreatedAt,
+			UpdatedAt:   db.UpdatedAt,
+			DeletedAt:   db.DeletedAt,
+			DataStatus:  db.DataStatus,
 		})
 	}
 	return out
 }
 func databaseProjectToProject(dbProject database.Project) ProjectsdbProjects {
 	data := ProjectsdbProjects{
-		ID:         dbProject.ID,
-		CreatorID:  dbProject.CreatorID,
-		Name:       dbProject.Name,
-		Members:    dbProject.Members,
+		ID:          dbProject.ID,
+		CreatorID:   dbProject.CreatorID,
+		Name:        dbProject.Name,
+		Members:     dbProject.Members,
 		Description: dbProject.Description,
-		CreatedAt:  dbProject.CreatedAt,
-		UpdatedAt:  dbProject.UpdatedAt,
-		DeletedAt:  dbProject.DeletedAt,
-		DataStatus: dbProject.DataStatus,
+		CreatedAt:   dbProject.CreatedAt,
+		UpdatedAt:   dbProject.UpdatedAt,
+		DeletedAt:   dbProject.DeletedAt,
+		DataStatus:  dbProject.DataStatus,
 	}
 	return data
 }
