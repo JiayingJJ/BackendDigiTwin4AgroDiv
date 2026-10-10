@@ -155,12 +155,12 @@ func updateValueInUserTable(tableName string, userColumns json.RawMessage, colum
 	var values []interface{}
 	for _, col := range columns {
 		names = append(names, col.Name)
-	if col.Value == "" {
-		values = append(values, "NULL")
+		if col.Value == "" {
+			values = append(values, "NULL")
 
-	}else{
-		values = append(values, convertValue(col.Value))
-	}
+		} else {
+			values = append(values, convertValue(col.Value))
+		}
 	}
 	for i := range values {
 		if values[i] == "NULL" {
@@ -390,9 +390,10 @@ func (cfg *ApiConfig) HandlerGetAllTableData(w http.ResponseWriter, r *http.Requ
 }
 func (cfg *ApiConfig) HandlerDeleteUserTableIdWithId(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		ID        uuid.UUID `json:"id"`
-		TableID   uuid.UUID `json:"table_id"`
-		DeletedAt time.Time `json:"deleted_at"`
+		ID         uuid.UUID `json:"id"`
+		TableID    uuid.UUID `json:"table_id"`
+		DeletedAt  time.Time `json:"deleted_at"`
+		DataStatus string    `json:"data_status"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
