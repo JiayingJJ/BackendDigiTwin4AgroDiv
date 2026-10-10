@@ -57,3 +57,20 @@ SET properties = jsonb_set(
     data_status = $3
 WHERE id = $4
 RETURNING *;
+-- name: RemoveColumnInGeoDataProperties :one
+UPDATE geo_data AS g
+SET properties = COALESCE(
+        (
+            SELECT jsonb_agg(elem)
+            FROM jsonb_array_elements(
+                    COALESCE(g.properties, '[]'::jsonb)
+                ) AS t(elem)
+            WHERE elem->>'column_id' IS NULL
+                OR elem->>'column_id' <> sqlc.arg(column_id)::uuid::text
+        ),
+        '[]'::jsonb
+    ),
+    updated_at = sqlc.arg(updated_at),
+    data_status = sqlc.arg(data_status)
+WHERE g.id = sqlc.arg(geo_data_id)
+RETURNING *;

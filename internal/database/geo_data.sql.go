@@ -178,6 +178,54 @@ func (q *Queries) GetGeoDataWithUserId(ctx context.Context, userID uuid.UUID) ([
 	return items, nil
 }
 
+const removeColumnInGeoDataProperties = `-- name: RemoveColumnInGeoDataProperties :one
+UPDATE geo_data AS g
+SET properties = COALESCE(
+        (
+            SELECT jsonb_agg(elem)
+            FROM jsonb_array_elements(
+                    COALESCE(g.properties, '[]'::jsonb)
+                ) AS t(elem)
+            WHERE elem->>'column_id' IS NULL
+                OR elem->>'column_id' <> $1::uuid::text
+        ),
+        '[]'::jsonb
+    ),
+    updated_at = $2,
+    data_status = $3
+WHERE g.id = $4
+RETURNING id, user_id, properties, color, geometry_data, created_at, updated_at, deleted_at, data_status
+`
+
+type RemoveColumnInGeoDataPropertiesParams struct {
+	ColumnID   uuid.UUID
+	UpdatedAt  time.Time
+	DataStatus string
+	GeoDataID  uuid.UUID
+}
+
+func (q *Queries) RemoveColumnInGeoDataProperties(ctx context.Context, arg RemoveColumnInGeoDataPropertiesParams) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, removeColumnInGeoDataProperties,
+		arg.ColumnID,
+		arg.UpdatedAt,
+		arg.DataStatus,
+		arg.GeoDataID,
+	)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Properties,
+		&i.Color,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const updateGeoDataColor = `-- name: UpdateGeoDataColor :one
 UPDATE geo_data
 SET color = $1,

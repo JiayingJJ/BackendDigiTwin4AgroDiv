@@ -242,8 +242,7 @@ func (q *Queries) GetProjectsWithUserId(ctx context.Context, creatorID uuid.UUID
 
 const removeMemeberWithUserId = `-- name: RemoveMemeberWithUserId :one
 UPDATE projects
-SET
-    members = COALESCE(
+SET members = COALESCE(
         (
             SELECT jsonb_agg(member)
             FROM jsonb_array_elements(projects.members) AS member
