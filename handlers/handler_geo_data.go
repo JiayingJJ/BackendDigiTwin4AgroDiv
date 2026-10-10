@@ -24,7 +24,7 @@ func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 
 func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		UserID       uuid.UUID   `json:"user_id"`
+		UserID       uuid.UUID       `json:"user_id"`
 		Color        string          `json:"color"`
 		Properties   json.RawMessage `json:"properties"`
 		GeometryData json.RawMessage `json:"geometry_data"`
@@ -215,4 +215,29 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.R
 	})
 	log.Printf("geo_data_properties: %s", geo_data_properties)
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data_properties))
+}
+func (cfg *ApiConfig) HandlerRemoveColumnInGeoDataProperties(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		ColumnId   uuid.UUID `json:"column_id"`
+		GeoDataId  uuid.UUID `json:"geo_data_id"`
+		TableID    uuid.UUID `json:"table_id"`
+		DeletedAt  time.Time `json:"deleted_at"`
+		DataStatus string    `json:"data_status"`
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	params := parameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	geo_data, err := cfg.DB.RemoveColumnInGeoDataProperties(r.Context(), database.RemoveColumnInGeoDataPropertiesParams{
+		ColumnID:   params.ColumnId,
+		UpdatedAt:  params.DeletedAt,
+		DataStatus: params.DataStatus,
+		GeoDataID:  params.GeoDataId,
+	})
+	log.Println("geo_data: ", geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
