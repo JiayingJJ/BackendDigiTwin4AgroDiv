@@ -12,6 +12,14 @@ import (
 	"time"
 )
 
+// HandlerGetAllGeoData godoc
+// @Summary Get all geo data
+// @Description Get all geo data
+// @Tags geodata
+// @Accept json
+// @Success      200   {array}  GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata [get]
 func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Request) {
 	geo_data, err := cfg.DB.GetAllGeoData(r.Context())
 	if err != nil {
@@ -143,6 +151,15 @@ func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.
 	})
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
+
+// HandlerGetGeoDataWithUserId godoc
+// @Summary Get geo data with user id
+// @Description Get geo data with user id
+// @Tags geodata
+// @Accept json
+// @Success      200   {array}  GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/user/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetGeoDataWithUserId(w http.ResponseWriter, r *http.Request) {
 	userId := chi.URLParam(r, "user_id")
 	if userId == "" {
@@ -213,7 +230,6 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.R
 		DataStatus: params.DataStatus,
 		ID:         params.ID,
 	})
-	log.Printf("geo_data_properties: %s", geo_data_properties)
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data_properties))
 }
 func (cfg *ApiConfig) HandlerRemoveColumnInGeoDataProperties(w http.ResponseWriter, r *http.Request) {

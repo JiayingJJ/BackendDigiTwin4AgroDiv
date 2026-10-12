@@ -181,7 +181,17 @@ type GeoDatadbGeoData struct {
 	DeletedAt    sql.NullTime          `json:"deleted_at"`
 	DataStatus   string                `json:"data_status"`
 }
-
+type GeoDatadbGeoDataSwagger struct {
+	ID           uuid.UUID             `json:"id"`
+	UserID       uuid.UUID             `json:"user_id"`
+	Properties   []byte `json:"properties"`
+	Color        string        `json:"color"`
+	GeometryData []byte `json:"geometry_data"`
+	CreatedAt    time.Time             `json:"created_at"`
+	UpdatedAt    time.Time             `json:"updated_at"`
+	DeletedAt    *time.Time          `json:"deleted_at"`
+	DataStatus   string                `json:"data_status"`
+}
 func databaseGeoDataToGeoData(dbGeoData []database.GeoDatum) []GeoDatadbGeoData {
 	out := make([]GeoDatadbGeoData, 0, len(dbGeoData))
 	for _, db := range dbGeoData {
