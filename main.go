@@ -99,6 +99,7 @@ func main() {
 	v1Router.Put("/geodata/update/properties", apiCfg.HandlerUpdateGeoDataProperties)
 	v1Router.Put("/geodata/update/color", apiCfg.HandlerUpdateGeoDataColor)
 	v1Router.Put("/geodata/properties/remove", apiCfg.HandlerRemoveColumnInGeoDataProperties)
+
 	v1Router.Get("/projects", apiCfg.HandlerGetAllProjects)
 	v1Router.Post("/projects/project", apiCfg.HandlerCreateProjects)
 	v1Router.Delete("/projects/remove/project/{id}", apiCfg.HandlerDeleteProjectWithId)
@@ -107,15 +108,13 @@ func main() {
 	v1Router.Put("/projects/project/setDataStatus", apiCfg.HandlerUpdateProjectStatus)
 	v1Router.Put("/projects/project/members", apiCfg.HandlerUpdateProjectMembers)
 	v1Router.Put("/projects/project/remove/member", apiCfg.HandlerRemoveMemberWithUserId)
-
 	v1Router.Get("/projects/all/{user_id}", apiCfg.HandlerGetAllProjectsWithSharedFromAUser)
 	v1Router.Post("/projects/project/update/info", apiCfg.HandlerUpdateProjectInfo)
 
 	v1Router.Get("/api/data/{user_id}", apiCfg.HandlerGetInfosWithUserId)
-
 	v1Router.Post("/api/update/data", apiCfg.HandlerUpdateData)
 
-	v1Router.Post("/api/update/{user_id}/{file_name}", apiCfg.HandlerUpdateFile)
+	v1Router.Post("/api/upload/{user_id}/{file_name}", apiCfg.HandlerUpdateFile)
 	v1Router.Post("/api/download", apiCfg.HandlerGetFile)
 
 

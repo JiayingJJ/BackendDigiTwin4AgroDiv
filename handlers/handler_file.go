@@ -11,6 +11,16 @@ import (
 	"github.com/go-chi/chi"
 )
 
+// HandlerUpdateFile godoc
+// @Summary Upload file
+// @Description Upload a file
+// @Tags api
+// @Accept json
+// @Produce      json
+// @Param upload body object true "Upload Daten" SchemaExmaple({})
+// @Success      200 "/uploads/userId/filename"
+// @Failure      500 "upload failed"
+// @Router       /api/upload/{user_id}/{file_name} [post]
 func (cfg *ApiConfig) HandlerUpdateFile(w http.ResponseWriter, r *http.Request) {
 	maxUploadSize := 100 << 20
 	r.Body = http.MaxBytesReader(w, r.Body, int64(maxUploadSize))
@@ -46,7 +56,16 @@ func (cfg *ApiConfig) HandlerUpdateFile(w http.ResponseWriter, r *http.Request) 
 	log.Printf("destPath: %s", destPath)
 	respondWithJson(w, http.StatusOK, destPath)
 }
-
+// HandlerGetFile godoc
+// @Summary Download file
+// @Description Download a file
+// @Tags api
+// @Accept json
+// @Produce      json
+// @Param upload body object true "Upload Daten" SchemaExmaple({"filename": "xxx"})
+// @Success      200 
+// @Failure      500 
+// @Router       /api/download [post]
 func (cfg *ApiConfig) HandlerGetFile(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		FileName string `json:"file_name"`
