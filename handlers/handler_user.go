@@ -16,7 +16,7 @@ import (
 // @Tags         users
 // @Produce      json
 // @Success      200  {array}   UserdbUserSwagger
-// @Failure      500  {object}  map[string]string
+// @Failure      500  
 // @Router       /users [get]
 func (cfg *ApiConfig) HandlerGetAllUsers(w http.ResponseWriter, r *http.Request) {
 
@@ -106,7 +106,7 @@ func (cfg *ApiConfig) HandlerGetUserWithEmail(w http.ResponseWriter, r *http.Req
 // @Tags         users
 // @Produce      json
 // @Success      200  {object}   UserdbUserSwagger
-// @Failure      500  {object}  map[string]string
+// @Failure      500  
 // @Router       /user/id/{id} [get]
 func (cfg *ApiConfig) HandlerGetUserWithId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
@@ -129,8 +129,9 @@ func (cfg *ApiConfig) HandlerGetUserWithId(w http.ResponseWriter, r *http.Reques
 // @Description  Returns the user information.
 // @Tags         users
 // @Produce      json
+// @Param users body object true "updata statue" SchemaExmaple({"id": "uuid", "data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
 // @Success      200  {object}   UserdbUserSwagger
-// @Failure      500  {object}  map[string]string
+// @Failure      500  
 // @Router       /user/setDataStatus [put]
 func (cfg *ApiConfig) HandlerUpdateUserStatus(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
