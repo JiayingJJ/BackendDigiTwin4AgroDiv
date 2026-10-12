@@ -12,7 +12,16 @@ import (
 	"net/http"
 	"strings"
 )
-
+// HandlerGetDataReport godoc
+// @Summary Download data
+// @Description Download data in csv
+// @Tags report
+// @Accept json
+// @Produce      json
+// @Param report body object true "Report Daten" SchemaExmaple({"add_geo_info": "geo_data", "not_selected_columns": ["columnName1", "columnName2"]})
+// @Success      200
+// @Failure      500
+// @Router       /report/{user_table_id} [post]
 func (cfg *ApiConfig) HandlerGetDataReport(w http.ResponseWriter, r *http.Request) {
 	exceptInGeoData := []string{"user_id", "id", "created_at", "updated_at", "deleted_at", "data_status"}
 	type parameters struct {
