@@ -60,6 +60,15 @@ func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Reque
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
 
+// HandlerDeleteProjectWithId godoc
+// @Summary      Delete a project with id
+// @Description  Delete a project with id
+// @Tags         projects
+// @Produce      json
+// @Param        projects  body object  true  "Project data"  SchemaExample({"deleted_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200  {object}   ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router      /projects/remove/project/{id} [delete]
 func (cfg *ApiConfig) HandlerDeleteProjectWithId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	idUUID, errUUID := uuid.Parse(id)
@@ -89,6 +98,14 @@ func (cfg *ApiConfig) HandlerDeleteProjectWithId(w http.ResponseWriter, r *http.
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
 
+// HandlerGetAllProjects godoc
+// @Summary      Get all project
+// @Description  Get all project
+// @Tags         projects
+// @Produce      json
+// @Success      200  {array}   ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router      /projects [get]
 func (cfg *ApiConfig) HandlerGetAllProjects(w http.ResponseWriter, r *http.Request) {
 
 	projects, err := cfg.DB.GetAllProjects(r.Context())
@@ -99,6 +116,15 @@ func (cfg *ApiConfig) HandlerGetAllProjects(w http.ResponseWriter, r *http.Reque
 	}
 	respondWithJson(w, http.StatusOK, databaseProjectsToProjects(projects))
 }
+
+// HandlerGetProjectWithId godoc
+// @Summary      Get a project with project id
+// @Description  Get a project with project id
+// @Tags         projects
+// @Produce      json
+// @Success      200  {object}   ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router      /projects/project/{id} [get]
 func (cfg *ApiConfig) HandlerGetProjectWithId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 
@@ -116,6 +142,14 @@ func (cfg *ApiConfig) HandlerGetProjectWithId(w http.ResponseWriter, r *http.Req
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
 
+// HandlerGetProjectWithCreatorId godoc
+// @Summary      Get projects with same creator
+// @Description  Get projects with creator id
+// @Tags         projects
+// @Produce      json
+// @Success      200  {array}   ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router      /projects/{creator_id} [get]
 func (cfg *ApiConfig) HandlerGetProjectWithCreatorId(w http.ResponseWriter, r *http.Request) {
 	creator_id := chi.URLParam(r, "creator_id")
 
@@ -133,6 +167,15 @@ func (cfg *ApiConfig) HandlerGetProjectWithCreatorId(w http.ResponseWriter, r *h
 	respondWithJson(w, http.StatusOK, databaseProjectsToProjects(projects))
 }
 
+// HandlerUpdateProjectStatus godoc
+// @Summary      Update project object status
+// @Description  Update project object status with project id
+// @Tags         projects
+// @Produce      json
+// @Param        project  body object  true  "Project data"  SchemaExample({"id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200  {object}  ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router      /projects/project/setDataStatus [put]
 func (cfg *ApiConfig) HandlerUpdateProjectStatus(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		ID         uuid.UUID `json:"id"`
@@ -154,6 +197,16 @@ func (cfg *ApiConfig) HandlerUpdateProjectStatus(w http.ResponseWriter, r *http.
 	log.Println("updated project: ", project)
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
+
+// HandlerUpdateProjectMembers godoc
+// @Summary      Add a member in a project
+// @Description  Add a member in a project with user id
+// @Tags         projects
+// @Produce      json
+// @Param        project  body object  true  "Project and member Daten"  SchemaExample({"members": [{"id1", "id2"}], "id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200  {object}  ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router       /projects/project/members [put]
 func (cfg *ApiConfig) HandlerUpdateProjectMembers(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Members    json.RawMessage `json:"members"`
@@ -179,6 +232,14 @@ func (cfg *ApiConfig) HandlerUpdateProjectMembers(w http.ResponseWriter, r *http
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
 
+// HandlerGetAllProjectsWithSharedFromAUser godoc
+// @Summary      Get projects shared by the others
+// @Description  Get projects shared by the others with user id, the user id is as a elem in projects.members
+// @Tags         projects
+// @Produce      json
+// @Success      200  {array}   ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router      /projects/all/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetAllProjectsWithSharedFromAUser(w http.ResponseWriter, r *http.Request) {
 	user_id := chi.URLParam(r, "user_id")
 	log.Println("user_id: ", user_id)
@@ -197,6 +258,18 @@ func (cfg *ApiConfig) HandlerGetAllProjectsWithSharedFromAUser(w http.ResponseWr
 	}
 	respondWithJson(w, http.StatusOK, databaseProjectsToProjects(projects))
 }
+
+// v1Router.Post("/projects/project/update/info", apiCfg.HandlerUpdateProjectInfo)
+// HandlerUpdateProjectInfo godoc
+// @Summary      Update info for a project
+// @Description  Update info for a project
+// @Tags         projects
+// @Accept       json
+// @Produce      json
+// @Param        project  body      object  true  "Project data"  SchemaExample({"id": "uuid", "name": "project_name", "description": "description of project", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Success      200   {object}  ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router       /projects/project/update/info [post]
 func (cfg *ApiConfig) HandlerUpdateProjectInfo(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		ID          uuid.UUID `json:"id"`
@@ -224,6 +297,16 @@ func (cfg *ApiConfig) HandlerUpdateProjectInfo(w http.ResponseWriter, r *http.Re
 	log.Println("updated project: ", project)
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
+
+// HandlerRemoveMemberWithUserId godoc
+// @Summary      Remove a member from a project
+// @Description  Remove a member from a project use user id
+// @Tags         projects
+// @Produce      json
+// @Param        project  body object  true  "Project and member Daten"  SchemaExample({"member_id": "uuid", "project_id": "uuid", "updated_at": "2026-07-19 12:21:10.561"})
+// @Success      200  {object}  ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router       /projects/project/remove/member [put]
 func (cfg *ApiConfig) HandlerRemoveMemberWithUserId(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		MemberId  string    `json:"member_id"`
