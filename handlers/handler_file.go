@@ -19,7 +19,7 @@ import (
 // @Produce      json
 // @Param upload body object true "Upload Daten" SchemaExmaple({})
 // @Success      200 "/uploads/userId/filename"
-// @Failure      500 "upload failed"
+// @Failure      500 "Upload failed"
 // @Router       /api/upload/{user_id}/{file_name} [post]
 func (cfg *ApiConfig) HandlerUpdateFile(w http.ResponseWriter, r *http.Request) {
 	maxUploadSize := 100 << 20
