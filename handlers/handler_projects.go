@@ -53,6 +53,8 @@ func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Reque
 // @Summary      Delete a project with id
 // @Description  Delete a project with id
 // @Tags         projects
+// @Accept json
+// @Param projects body DeleteParameters true "updata statue" SchemaExmaple({"data_status": "pending", "deleted_at":"2026-07-19 12:21:10.561"})
 // @Success      200  {object}   ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router      /projects/remove/project/{id} [delete]
