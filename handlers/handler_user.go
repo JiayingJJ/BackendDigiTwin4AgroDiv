@@ -7,7 +7,6 @@ import (
 	"github.com/google/uuid"
 	"log"
 	"net/http"
-	"time"
 )
 
 // HandlerGetAllUsers godoc
@@ -33,21 +32,13 @@ func (cfg *ApiConfig) HandlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 // @Tags         users
 // @Accept       json
 // @Produce      json
-// @Param        users  body  CreateUserParametersSwagger true  "User Daten"  SchemaExample({"name": "Mustermann", "email": "max@example.com", "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Param        users  body  CreateUserParameters true  "User Daten"  SchemaExample({"name": "Mustermann", "email": "max@example.com", "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
 // @Success      200   {object}  UserdbUserSwagger
 // @Failure      500
 // @Router       /user [post]
 func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		Name       string    `json:"name"`
-		Email      string    `json:"email"`
-		CreatedAt  time.Time `json:"created_at"`
-		UpdatedAt  time.Time `json:"updated_at"`
-		DataStatus string    `json:"data_status"`
-	}
-
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := CreateUserParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -126,18 +117,13 @@ func (cfg *ApiConfig) HandlerGetUserWithId(w http.ResponseWriter, r *http.Reques
 // @Description  Returns the user information.
 // @Tags         users
 // @Produce      json
-// @Param users body UpdateStatusParametersSwagger true "updata statue" SchemaExmaple({"id": "uuid", "data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
+// @Param users body UpdateStatusParameters true "updata statue" SchemaExmaple({"id": "uuid", "data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
 // @Success      200  {object}   UserdbUserSwagger
 // @Failure      500
 // @Router       /user/setDataStatus [put]
 func (cfg *ApiConfig) HandlerUpdateUserStatus(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		ID         uuid.UUID `json:"id"`
-		DataStatus string    `json:"data_status"`
-		UpdatedAt  time.Time `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UpdateStatusParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")

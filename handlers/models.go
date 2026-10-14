@@ -274,6 +274,13 @@ func databaseUserToUser(dbUsers database.User) UserdbUser {
 	return data
 }
 
+type CreateUserParameters struct {
+	Name       string    `json:"name"`
+	Email      string    `json:"email"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	DataStatus string    `json:"data_status"`
+}
 type UpdateStatusParameters struct {
 	ID         uuid.UUID `json:"id"`
 	DataStatus string    `json:"data_status"`

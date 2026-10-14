@@ -24,19 +24,16 @@ type UserdbUserSwagger struct {
 	DeletedAt  *time.Time `json:"deletedAt"`
 	DataStatus string     `json:"data_status"`
 }
-type CreateUserParametersSwagger struct {
-	Name       string    `json:"name"`
-	Email      string    `json:"email"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
-	DataStatus string    `json:"data_status"`
-}
 
-// xxx.status
-type UpdateStatusParametersSwagger struct {
-	ID         uuid.UUID `json:"id"`
-	DataStatus string    `json:"data_status"`
-	UpdatedAt  time.Time `json:"updated_at"`
+// projects
+type CreateProjectsParametersSwagger struct {
+	Name        string    `json:"name"`
+	CreatorID   uuid.UUID `json:"creator_id"`
+	Members     []byte    `json:"members"`
+	Description string    `json:"description"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
+	DataStatus  string    `json:"data_status"`
 }
 type ProjectsdbProjectsSwagger struct {
 	ID          uuid.UUID  `json:"id"`
@@ -49,10 +46,12 @@ type ProjectsdbProjectsSwagger struct {
 	DeletedAt   *time.Time `json:"deleted_at"`
 	DataStatus  string     `json:"data_status"`
 }
-type ParametersRemoveMember struct {
-	MemberId  string    `json:"member_id"`
-	ProjectId uuid.UUID `json:"project_id"`
-	UpdatedAt time.Time `json:"updated_at"`
+
+type UpdateProjectMembersParametersSwagger struct {
+	Members    []byte    `json:"members"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	DataStatus string    `json:"data_status"`
+	ID         uuid.UUID `json:"id"`
 }
 
 type GeoDatadbGeoDataSwagger struct {
