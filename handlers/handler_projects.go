@@ -18,23 +18,13 @@ import (
 // @Tags projects
 // @Accept json
 // @Produce      json
-// @Param project body object true "Project Daten" SchemaExmaple({"name": "Test Project", "creator_id": "uuid", "members": ["uuid1", "uuid2"], "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Param project body CreateProjectsParametersSwagger true "Project Daten" SchemaExmaple({"name": "Test Project", "creator_id": "uuid", "members": ["uuid1", "uuid2"], "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
 // @Success      200   {object}  ProjectsdbProjectsSwagger
-// @Failure      500   {object}  map[string]string
+// @Failure      500
 // @Router       /projects/project [post]
 func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		Name        string          `json:"name"`
-		CreatorID   uuid.UUID       `json:"creator_id"`
-		Members     json.RawMessage `json:"members"`
-		Description string          `json:"description"`
-		CreatedAt   time.Time       `json:"created_at"`
-		UpdatedAt   time.Time       `json:"updated_at"`
-		DataStatus  string          `json:"data_status"`
-	}
-
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := CreateProjectsParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -64,8 +54,6 @@ func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Reque
 // @Summary      Delete a project with id
 // @Description  Delete a project with id
 // @Tags         projects
-// @Produce      json
-// @Param        projects  body object  true  "Project data"  SchemaExample({"deleted_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
 // @Success      200  {object}   ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router      /projects/remove/project/{id} [delete]
@@ -78,12 +66,8 @@ func (cfg *ApiConfig) HandlerDeleteProjectWithId(w http.ResponseWriter, r *http.
 		return
 	}
 
-	type parameters struct {
-		DeletedAt  time.Time `json:"deleted_at"`
-		DataStatus string    `json:"data_status"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := DeleteParameters{}
 	err := decoder.Decode(&params)
 	ns := sql.NullTime{Time: params.DeletedAt, Valid: true}
 	if err != nil {
@@ -102,12 +86,10 @@ func (cfg *ApiConfig) HandlerDeleteProjectWithId(w http.ResponseWriter, r *http.
 // @Summary      Get all project
 // @Description  Get all project
 // @Tags         projects
-// @Produce      json
 // @Success      200  {array}   ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router      /projects [get]
 func (cfg *ApiConfig) HandlerGetAllProjects(w http.ResponseWriter, r *http.Request) {
-
 	projects, err := cfg.DB.GetAllProjects(r.Context())
 	if err != nil {
 		log.Println(err)
@@ -121,7 +103,6 @@ func (cfg *ApiConfig) HandlerGetAllProjects(w http.ResponseWriter, r *http.Reque
 // @Summary      Get a project with project id
 // @Description  Get a project with project id
 // @Tags         projects
-// @Produce      json
 // @Success      200  {object}   ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router      /projects/project/{id} [get]
@@ -146,7 +127,6 @@ func (cfg *ApiConfig) HandlerGetProjectWithId(w http.ResponseWriter, r *http.Req
 // @Summary      Get projects with same creator
 // @Description  Get projects with creator id
 // @Tags         projects
-// @Produce      json
 // @Success      200  {array}   ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router      /projects/{creator_id} [get]
@@ -172,18 +152,13 @@ func (cfg *ApiConfig) HandlerGetProjectWithCreatorId(w http.ResponseWriter, r *h
 // @Description  Update project object status with project id
 // @Tags         projects
 // @Produce      json
-// @Param        project  body object  true  "Project data"  SchemaExample({"id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Param        project  body UpdateStatusParameters  true  "Project data"  SchemaExample({"id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
 // @Success      200  {object}  ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router      /projects/project/setDataStatus [put]
 func (cfg *ApiConfig) HandlerUpdateProjectStatus(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		ID         uuid.UUID `json:"id"`
-		DataStatus string    `json:"data_status"`
-		UpdatedAt  time.Time `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UpdateStatusParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -203,19 +178,13 @@ func (cfg *ApiConfig) HandlerUpdateProjectStatus(w http.ResponseWriter, r *http.
 // @Description  Add a member in a project with user id
 // @Tags         projects
 // @Produce      json
-// @Param        project  body object  true  "Project and member Daten"  SchemaExample({"members": [{"id1", "id2"}], "id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Param        project  body UpdateProjectMembersParametersSwagger  true  "Project and member Daten"  SchemaExample({"members": [{"id1", "id2"}], "id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
 // @Success      200  {object}  ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router       /projects/project/members [put]
 func (cfg *ApiConfig) HandlerUpdateProjectMembers(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		Members    json.RawMessage `json:"members"`
-		UpdatedAt  time.Time       `json:"updated_at"`
-		DataStatus string          `json:"data_status"`
-		ID         uuid.UUID       `json:"id"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UpdateProjectMembersParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -236,7 +205,6 @@ func (cfg *ApiConfig) HandlerUpdateProjectMembers(w http.ResponseWriter, r *http
 // @Summary      Get projects shared by the others
 // @Description  Get projects shared by the others with user id, the user id is as a elem in projects.members
 // @Tags         projects
-// @Produce      json
 // @Success      200  {array}   ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router      /projects/all/{user_id} [get]
@@ -266,20 +234,13 @@ func (cfg *ApiConfig) HandlerGetAllProjectsWithSharedFromAUser(w http.ResponseWr
 // @Tags         projects
 // @Accept       json
 // @Produce      json
-// @Param        project  body      object  true  "Project data"  SchemaExample({"id": "uuid", "name": "project_name", "description": "description of project", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Param        project  body  UpdateProjectInfoParameters  true  "Project data"  SchemaExample({"id": "uuid", "name": "project_name", "description": "description of project", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
 // @Success      200   {object}  ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router       /projects/project/update/info [post]
 func (cfg *ApiConfig) HandlerUpdateProjectInfo(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		ID          uuid.UUID `json:"id"`
-		Name        string    `json:"name"`
-		Description string    `json:"description"`
-		DataStatus  string    `json:"data_status"`
-		UpdatedAt   time.Time `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UpdateProjectInfoParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -303,18 +264,13 @@ func (cfg *ApiConfig) HandlerUpdateProjectInfo(w http.ResponseWriter, r *http.Re
 // @Description  Remove a member from a project use user id
 // @Tags         projects
 // @Produce      json
-// @Param        project  body object  true  "Project and member Daten"  SchemaExample({"member_id": "uuid", "project_id": "uuid", "updated_at": "2026-07-19 12:21:10.561"})
+// @Param        project  body ParametersRemoveMember  true  "Project and member Daten"  SchemaExample({"member_id": "uuid", "project_id": "uuid", "updated_at": "2026-07-19 12:21:10.561"})
 // @Success      200  {object}  ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router       /projects/project/remove/member [put]
 func (cfg *ApiConfig) HandlerRemoveMemberWithUserId(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		MemberId  string    `json:"member_id"`
-		ProjectId uuid.UUID `json:"project_id"`
-		UpdatedAt time.Time `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := ParametersRemoveMember{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")

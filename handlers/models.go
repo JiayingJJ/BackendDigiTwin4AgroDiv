@@ -156,6 +156,40 @@ func databaseProjectToProject(dbProject database.Project) ProjectsdbProjects {
 	return data
 }
 
+type CreateProjectsParameters struct {
+	Name        string          `json:"name"`
+	CreatorID   uuid.UUID       `json:"creator_id"`
+	Members     json.RawMessage `json:"members"`
+	Description string          `json:"description"`
+	CreatedAt   time.Time       `json:"created_at"`
+	UpdatedAt   time.Time       `json:"updated_at"`
+	DataStatus  string          `json:"data_status"`
+}
+
+type UpdateProjectMembersParameters struct {
+	Members    json.RawMessage `json:"members"`
+	UpdatedAt  time.Time       `json:"updated_at"`
+	DataStatus string          `json:"data_status"`
+	ID         uuid.UUID       `json:"id"`
+}
+
+type UpdateProjectInfoParameters struct {
+	ID          uuid.UUID `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	DataStatus  string    `json:"data_status"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+type ParametersRemoveMember struct {
+	MemberId  string    `json:"member_id"`
+	ProjectId uuid.UUID `json:"project_id"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+type DeleteParameters struct {
+	DeletedAt  time.Time `json:"deleted_at"`
+	DataStatus string    `json:"data_status"`
+}
+
 // geo_data get database name
 type GeoDatadbGeoData struct {
 	ID           uuid.UUID             `json:"id"`
@@ -238,4 +272,10 @@ func databaseUserToUser(dbUsers database.User) UserdbUser {
 		DataStatus: dbUsers.DataStatus,
 	}
 	return data
+}
+
+type UpdateStatusParameters struct {
+	ID         uuid.UUID `json:"id"`
+	DataStatus string    `json:"data_status"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
