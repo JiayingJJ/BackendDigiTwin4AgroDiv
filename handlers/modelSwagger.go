@@ -9,6 +9,12 @@ import (
 	"time"
 )
 
+// report
+type GetDataReportParametersSwagger struct {
+	NotSelectedColumns []byte `json:"not_selected_columns"`
+	AddGeoInfo         string `json:"add_geo_info"`
+}
+
 // users
 type UserdbUserSwagger struct {
 	ID         uuid.UUID  `json:"id"`

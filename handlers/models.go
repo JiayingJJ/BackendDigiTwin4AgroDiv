@@ -293,3 +293,9 @@ type UpdateStatusParameters struct {
 type GetFileParameters struct {
 	FileName string `json:"file_name"`
 }
+
+// report
+type GetDataReportParameters struct {
+		NotSelectedColumns json.RawMessage `json:"not_selected_columns"`
+		AddGeoInfo         string          `json:"add_geo_info"`
+	}
