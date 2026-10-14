@@ -238,7 +238,7 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.R
 		DataStatus: params.DataStatus,
 		ID:         params.ID,
 	})
-	log.Printf("geo_data: %s", geo_data)
+	log.Println("geo_data: ", geo_data)
 	geo_data_properties, err := cfg.DB.UpdateGeoDataColorInProperties(r.Context(), database.UpdateGeoDataColorInPropertiesParams{
 		Column1:    params.Color,
 		UpdatedAt:  params.UpdatedAt,
