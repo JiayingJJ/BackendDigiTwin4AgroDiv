@@ -112,7 +112,6 @@ func databaseUserTableToUserTable(dbUserTable database.UserTable) UserTablesdbUs
 }
 
 // projects get database name
-
 type ProjectsdbProjects struct {
 	ID          uuid.UUID             `json:"id"`
 	Name        string                `json:"name"`
@@ -123,18 +122,6 @@ type ProjectsdbProjects struct {
 	UpdatedAt   time.Time             `json:"updated_at"`
 	DeletedAt   sql.NullTime          `json:"deleted_at"`
 	DataStatus  string                `json:"data_status"`
-}
-
-type ProjectsdbProjectsSwagger struct {
-	ID          uuid.UUID  `json:"id"`
-	Name        string     `json:"name"`
-	CreatorID   uuid.UUID  `json:"creator_id"`
-	Members     []byte     `json:"members"`
-	Description string     `json:"description"`
-	CreatedAt   time.Time  `json:"created_at"`
-	UpdatedAt   time.Time  `json:"updated_at"`
-	DeletedAt   *time.Time `json:"deleted_at"`
-	DataStatus  string     `json:"data_status"`
 }
 
 func databaseProjectsToProjects(dbProject []database.Project) []ProjectsdbProjects {
@@ -181,17 +168,7 @@ type GeoDatadbGeoData struct {
 	DeletedAt    sql.NullTime          `json:"deleted_at"`
 	DataStatus   string                `json:"data_status"`
 }
-type GeoDatadbGeoDataSwagger struct {
-	ID           uuid.UUID             `json:"id"`
-	UserID       uuid.UUID             `json:"user_id"`
-	Properties   []byte `json:"properties"`
-	Color        string        `json:"color"`
-	GeometryData []byte `json:"geometry_data"`
-	CreatedAt    time.Time             `json:"created_at"`
-	UpdatedAt    time.Time             `json:"updated_at"`
-	DeletedAt    *time.Time          `json:"deleted_at"`
-	DataStatus   string                `json:"data_status"`
-}
+
 func databaseGeoDataToGeoData(dbGeoData []database.GeoDatum) []GeoDatadbGeoData {
 	out := make([]GeoDatadbGeoData, 0, len(dbGeoData))
 	for _, db := range dbGeoData {
@@ -224,6 +201,7 @@ func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 	return data
 }
 
+// user get database name
 type UserdbUser struct {
 	ID         uuid.UUID    `json:"id"`
 	Name       string       `json:"name"`
@@ -232,16 +210,6 @@ type UserdbUser struct {
 	UpdatedAt  time.Time    `json:"updated_at"`
 	DeletedAt  sql.NullTime `json:"deleted_at"`
 	DataStatus string       `json:"data_status"`
-}
-
-type UserdbUserSwagger struct {
-	ID         uuid.UUID  `json:"id"`
-	Name       string     `json:"name"`
-	Email      string     `json:"email"`
-	CreatedAt  time.Time  `json:"created_at"`
-	UpdatedAt  time.Time  `json:"updated_at"`
-	DeletedAt  *time.Time `json:"deletedAt"`
-	DataStatus string     `json:"data_status"`
 }
 
 func databaseUsersToUsers(dbUsers []database.User) []UserdbUser {
