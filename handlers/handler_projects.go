@@ -228,7 +228,6 @@ func (cfg *ApiConfig) HandlerGetAllProjectsWithSharedFromAUser(w http.ResponseWr
 	respondWithJson(w, http.StatusOK, databaseProjectsToProjects(projects))
 }
 
-// v1Router.Post("/projects/project/update/info", apiCfg.HandlerUpdateProjectInfo)
 // HandlerUpdateProjectInfo godoc
 // @Summary      Update info for a project
 // @Description  Update info for a project

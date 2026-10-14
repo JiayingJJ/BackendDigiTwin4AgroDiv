@@ -534,7 +534,6 @@ func (cfg *ApiConfig) HandlerUpdateUserTableStatus(w http.ResponseWriter, r *htt
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 
-// v1Router.Get("/usertables/project/{project_id}", apiCfg.HandlerGetUserTablesWithProjectId)
 // HandlerGetUserTablesWithProjectId godoc
 // @Summary      Retrieve all user_tables with project id
 // @Description  Returns all user_tables with same project id
@@ -593,7 +592,6 @@ func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 
-// v1Router.Delete("/usertable/table/project/setnull", apiCfg.HandlerRemoveProjectInUserTable)
 // HandlerRemoveProjectInUserTable godoc
 // @Summary      Remove project id in user_tables
 // @Description  Returns the user_tables information.
