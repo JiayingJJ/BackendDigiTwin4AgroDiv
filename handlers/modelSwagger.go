@@ -55,6 +55,7 @@ type UpdateProjectMembersParametersSwagger struct {
 	ID         uuid.UUID `json:"id"`
 }
 
+// geodata
 type GeoDatadbGeoDataSwagger struct {
 	ID           uuid.UUID  `json:"id"`
 	UserID       uuid.UUID  `json:"user_id"`
@@ -65,4 +66,10 @@ type GeoDatadbGeoDataSwagger struct {
 	UpdatedAt    time.Time  `json:"updated_at"`
 	DeletedAt    *time.Time `json:"deleted_at"`
 	DataStatus   string     `json:"data_status"`
+}
+type UpdateGeoDataPropertiesParametersSwagger struct {
+	Properties []byte    `json:"properties"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	DataStatus string    `json:"data_status"`
+	ID         uuid.UUID `json:"id"`
 }

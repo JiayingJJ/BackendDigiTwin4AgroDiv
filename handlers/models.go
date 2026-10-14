@@ -185,10 +185,6 @@ type ParametersRemoveMember struct {
 	ProjectId uuid.UUID `json:"project_id"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
-type DeleteParameters struct {
-	DeletedAt  time.Time `json:"deleted_at"`
-	DataStatus string    `json:"data_status"`
-}
 
 // geo_data get database name
 type GeoDatadbGeoData struct {
@@ -233,6 +229,36 @@ func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 		DataStatus:   dbGeoData.DataStatus,
 	}
 	return data
+}
+
+type InsertGeoDataParameters struct {
+	UserID       uuid.UUID       `json:"user_id"`
+	Color        string          `json:"color"`
+	Properties   json.RawMessage `json:"properties"`
+	GeometryData json.RawMessage `json:"geometry_data"`
+	CreatedAt    time.Time       `json:"created_at"`
+	UpdatedAt    time.Time       `json:"updated_at"`
+	DataStatus   string          `json:"data_status"`
+}
+
+type UpdateGeoDataPropertiesParameters struct {
+	Properties json.RawMessage `json:"properties"`
+	UpdatedAt  time.Time       `json:"updated_at"`
+	DataStatus string          `json:"data_status"`
+	ID         uuid.UUID       `json:"id"`
+}
+type UpdateGeoDataColorParameters struct {
+	Color      string    `json:"color"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	DataStatus string    `json:"data_status"`
+	ID         uuid.UUID `json:"id"`
+}
+type RemoveColumnInGeoDataPropertiesParameters struct {
+	ColumnId   uuid.UUID `json:"column_id"`
+	GeoDataId  uuid.UUID `json:"geo_data_id"`
+	TableID    uuid.UUID `json:"table_id"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	DataStatus string    `json:"data_status"`
 }
 
 // user get database name
@@ -282,13 +308,6 @@ type CreateUserParameters struct {
 	DataStatus string    `json:"data_status"`
 }
 
-// status
-type UpdateStatusParameters struct {
-	ID         uuid.UUID `json:"id"`
-	DataStatus string    `json:"data_status"`
-	UpdatedAt  time.Time `json:"updated_at"`
-}
-
 // api
 type GetFileParameters struct {
 	FileName string `json:"file_name"`
@@ -296,6 +315,17 @@ type GetFileParameters struct {
 
 // report
 type GetDataReportParameters struct {
-		NotSelectedColumns json.RawMessage `json:"not_selected_columns"`
-		AddGeoInfo         string          `json:"add_geo_info"`
-	}
+	NotSelectedColumns json.RawMessage `json:"not_selected_columns"`
+	AddGeoInfo         string          `json:"add_geo_info"`
+}
+
+// 
+type UpdateStatusParameters struct {
+	ID         uuid.UUID `json:"id"`
+	DataStatus string    `json:"data_status"`
+	UpdatedAt  time.Time `json:"updated_at"`
+}
+type DeleteParameters struct {
+	DeletedAt  time.Time `json:"deleted_at"`
+	DataStatus string    `json:"data_status"`
+}

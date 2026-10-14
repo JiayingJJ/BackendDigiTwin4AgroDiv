@@ -9,14 +9,12 @@ import (
 	"github.com/sqlc-dev/pqtype"
 	"log"
 	"net/http"
-	"time"
 )
 
 // HandlerGetAllGeoData godoc
 // @Summary Get all geo data
 // @Description Get all geo data
 // @Tags geodata
-// @Accept json
 // @Success      200   {array}  GeoDatadbGeoDataSwagger
 // @Failure      500
 // @Router       /geodata [get]
@@ -30,19 +28,19 @@ func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
 }
 
+// HandlerInsertGeoData godoc
+// @Summary      Create geodata
+// @Description  Creates a new geodata.
+// @Tags         geodata
+// @Accept       json
+// @Produce      json
+// @Param        geodata  body  GeoDatadbGeoDataSwagger  true  "User Daten"  SchemaExample({"user_id": "uuid", "color": "#xxxx", "properties": [{}], "geometry_data": {"type": "Polygon", "coordinates": []}, "created_at": "2026-07-19 12:21:10.659","updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Success      200   {object}  GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata [post]
 func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		UserID       uuid.UUID       `json:"user_id"`
-		Color        string          `json:"color"`
-		Properties   json.RawMessage `json:"properties"`
-		GeometryData json.RawMessage `json:"geometry_data"`
-		CreatedAt    time.Time       `json:"created_at"`
-		UpdatedAt    time.Time       `json:"updated_at"`
-		DataStatus   string          `json:"data_status"`
-	}
-
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := InsertGeoDataParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters for create geo data")
@@ -102,14 +100,18 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 
+// HandlerUpdateGeoDataStatus godoc
+// @Summary      Update geodata object status
+// @Description  Returns the geodata information.
+// @Tags         geodata
+// @Produce      json
+// @Param geodata body UpdateStatusParameters true "updata statue" SchemaExmaple({"id": "uuid", "data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
+// @Success      200  {object}   GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/setDataStatus [put]
 func (cfg *ApiConfig) HandlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		ID         uuid.UUID `json:"id"`
-		DataStatus string    `json:"data_status"`
-		UpdatedAt  time.Time `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UpdateStatusParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -123,6 +125,16 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataStatus(w http.ResponseWriter, r *http.
 	})
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
+
+// HandlerDeleteGeoDataWithId godoc
+// @Summary Delete geo data with id
+// @Description Delete geo data with id
+// @Tags geodata
+// @Accept json
+// @Param geodata body DeleteParameters true "updata statue" SchemaExmaple({"data_status": "pending", "deleted_at":"2026-07-19 12:21:10.561"})
+// @Success      200   {object}  GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/remove/{id} [delete]
 func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	idUUID, errUUID := uuid.Parse(id)
@@ -131,13 +143,8 @@ func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get geo_data with id")
 		return
 	}
-
-	type parameters struct {
-		DeletedAt  time.Time `json:"deleted_at"`
-		DataStatus string    `json:"data_status"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := DeleteParameters{}
 	err := decoder.Decode(&params)
 	ns := sql.NullTime{Time: params.DeletedAt, Valid: true}
 	if err != nil {
@@ -156,7 +163,6 @@ func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.
 // @Summary Get geo data with user id
 // @Description Get geo data with user id
 // @Tags geodata
-// @Accept json
 // @Success      200   {array}  GeoDatadbGeoDataSwagger
 // @Failure      500
 // @Router       /geodata/user/{user_id} [get]
@@ -177,15 +183,19 @@ func (cfg *ApiConfig) HandlerGetGeoDataWithUserId(w http.ResponseWriter, r *http
 	geo_data, err := cfg.DB.GetGeoDataWithUserId(r.Context(), parsed)
 	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
 }
+
+// HandlerUpdateGeoDataProperties godoc
+// @Summary      Update properties
+// @Description  Update properties
+// @Tags         geodata
+// @Produce      json
+// @Param geodata body UpdateGeoDataPropertiesParametersSwagger true "updata statue" SchemaExmaple({"properties": [{"id": "uuid", "table_id": "uuid", "column_id": "uuid"}], "id": "uuid", data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
+// @Success      200  {object}   GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/update/properties [put]
 func (cfg *ApiConfig) HandlerUpdateGeoDataProperties(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		Properties json.RawMessage `json:"properties"`
-		UpdatedAt  time.Time       `json:"updated_at"`
-		DataStatus string          `json:"data_status"`
-		ID         uuid.UUID       `json:"id"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UpdateGeoDataPropertiesParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -201,15 +211,20 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataProperties(w http.ResponseWriter, r *h
 	})
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
+
+// HandlerUpdateGeoDataColor godoc
+// @Summary      Update color
+// @Description  Update color with geo_data.id
+// @Tags         geodata
+// @Produce      json
+// @Param geodata body UpdateGeoDataColorParameters true "updata statue" SchemaExmaple({"color": "#xxxx", "id": "uuid", data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
+// @Success      200  {object}   GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/update/color [put]
 func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		Color      string    `json:"color"`
-		UpdatedAt  time.Time `json:"updated_at"`
-		DataStatus string    `json:"data_status"`
-		ID         uuid.UUID `json:"id"`
-	}
+
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UpdateGeoDataColorParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -232,17 +247,20 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.R
 	})
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data_properties))
 }
+
+// HandlerRemoveColumnInGeoDataProperties godoc
+// @Summary      Remove a column element
+// @Description  Remove a column element in geodata.properties with column_id
+// @Tags         geodata
+// @Produce      json
+// @Param geodata body RemoveColumnInGeoDataPropertiesParameters true "updata statue" SchemaExmaple({"column_id": "uuid", "geo_data_id": "uuid", "table_id": "uuid", data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
+// @Success      200  {object}   GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/properties/remove [put]
 func (cfg *ApiConfig) HandlerRemoveColumnInGeoDataProperties(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		ColumnId   uuid.UUID `json:"column_id"`
-		GeoDataId  uuid.UUID `json:"geo_data_id"`
-		TableID    uuid.UUID `json:"table_id"`
-		DeletedAt  time.Time `json:"deleted_at"`
-		DataStatus string    `json:"data_status"`
-	}
 
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := RemoveColumnInGeoDataPropertiesParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -250,7 +268,7 @@ func (cfg *ApiConfig) HandlerRemoveColumnInGeoDataProperties(w http.ResponseWrit
 	}
 	geo_data, err := cfg.DB.RemoveColumnInGeoDataProperties(r.Context(), database.RemoveColumnInGeoDataPropertiesParams{
 		ColumnID:   params.ColumnId,
-		UpdatedAt:  params.DeletedAt,
+		UpdatedAt:  params.UpdatedAt,
 		DataStatus: params.DataStatus,
 		GeoDataID:  params.GeoDataId,
 	})
