@@ -9,11 +9,6 @@ import (
 	"time"
 )
 
-// api
-type GetFileParametersSwagger struct {
-	FileName string `json:"file_name"`
-}
-
 // users
 type UserdbUserSwagger struct {
 	ID         uuid.UUID  `json:"id"`

@@ -281,8 +281,15 @@ type CreateUserParameters struct {
 	UpdatedAt  time.Time `json:"updated_at"`
 	DataStatus string    `json:"data_status"`
 }
+
+// status
 type UpdateStatusParameters struct {
 	ID         uuid.UUID `json:"id"`
 	DataStatus string    `json:"data_status"`
 	UpdatedAt  time.Time `json:"updated_at"`
+}
+
+// api
+type GetFileParameters struct {
+	FileName string `json:"file_name"`
 }

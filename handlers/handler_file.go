@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	// "time"
 	"encoding/json"
 	"github.com/go-chi/chi"
 )
@@ -59,16 +58,13 @@ func (cfg *ApiConfig) HandlerUpdateFile(w http.ResponseWriter, r *http.Request) 
 // @Tags api
 // @Accept json
 // @Produce      json
-// @Param upload body GetFileParametersSwagger true "Upload Daten" SchemaExmaple({"filename": "xxx"})
+// @Param upload body GetFileParameters true "Upload Daten" SchemaExmaple({"filename": "xxx"})
 // @Success      200 
 // @Failure      500 
 // @Router       /api/download [post]
 func (cfg *ApiConfig) HandlerGetFile(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		FileName string `json:"file_name"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := GetFileParameters{}
 	errDecoder := decoder.Decode(&params)
 	if errDecoder != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
