@@ -8,9 +8,35 @@ import (
 	// "github.com/sqlc-dev/pqtype"
 	"time"
 )
+
 // api
 type GetFileParametersSwagger struct {
 	FileName string `json:"file_name"`
+}
+
+// users
+type UserdbUserSwagger struct {
+	ID         uuid.UUID  `json:"id"`
+	Name       string     `json:"name"`
+	Email      string     `json:"email"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
+	DeletedAt  *time.Time `json:"deletedAt"`
+	DataStatus string     `json:"data_status"`
+}
+type CreateUserParametersSwagger struct {
+	Name       string    `json:"name"`
+	Email      string    `json:"email"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	DataStatus string    `json:"data_status"`
+}
+
+// xxx.status
+type UpdateStatusParametersSwagger struct {
+	ID         uuid.UUID `json:"id"`
+	DataStatus string    `json:"data_status"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 type ProjectsdbProjectsSwagger struct {
 	ID          uuid.UUID  `json:"id"`
@@ -39,13 +65,4 @@ type GeoDatadbGeoDataSwagger struct {
 	UpdatedAt    time.Time  `json:"updated_at"`
 	DeletedAt    *time.Time `json:"deleted_at"`
 	DataStatus   string     `json:"data_status"`
-}
-type UserdbUserSwagger struct {
-	ID         uuid.UUID  `json:"id"`
-	Name       string     `json:"name"`
-	Email      string     `json:"email"`
-	CreatedAt  time.Time  `json:"created_at"`
-	UpdatedAt  time.Time  `json:"updated_at"`
-	DeletedAt  *time.Time `json:"deletedAt"`
-	DataStatus string     `json:"data_status"`
 }

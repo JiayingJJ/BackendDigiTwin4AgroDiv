@@ -14,12 +14,10 @@ import (
 // @Summary      Retrieve all users
 // @Description  Returns all users
 // @Tags         users
-// @Produce      json
 // @Success      200  {array}   UserdbUserSwagger
 // @Failure      500
 // @Router       /users [get]
 func (cfg *ApiConfig) HandlerGetAllUsers(w http.ResponseWriter, r *http.Request) {
-
 	users_data, err := cfg.DB.GetAllUsers(r.Context())
 	if err != nil {
 		log.Println(err)
@@ -35,9 +33,9 @@ func (cfg *ApiConfig) HandlerGetAllUsers(w http.ResponseWriter, r *http.Request)
 // @Tags         users
 // @Accept       json
 // @Produce      json
-// @Param        users  body  object  true  "User Daten"  SchemaExample({"name": "Mustermann", "email": "max@example.com", "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Param        users  body  CreateUserParametersSwagger true  "User Daten"  SchemaExample({"name": "Mustermann", "email": "max@example.com", "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
 // @Success      200   {object}  UserdbUserSwagger
-// @Failure      500   {object}  map[string]string
+// @Failure      500
 // @Router       /user [post]
 func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
@@ -79,7 +77,6 @@ func (cfg *ApiConfig) HandlerCreateUser(w http.ResponseWriter, r *http.Request) 
 // @Summary      Get user with Email
 // @Description  Returns the user information.
 // @Tags         users
-// @Produce      json
 // @Success      200  {object}   UserdbUserSwagger
 // @Failure      500  {object}  map[string]string
 // @Router       /user/email/{email} [get]
@@ -104,7 +101,6 @@ func (cfg *ApiConfig) HandlerGetUserWithEmail(w http.ResponseWriter, r *http.Req
 // @Summary      Get user with id
 // @Description  Returns the user information.
 // @Tags         users
-// @Produce      json
 // @Success      200  {object}   UserdbUserSwagger
 // @Failure      500
 // @Router       /user/id/{id} [get]
@@ -130,7 +126,7 @@ func (cfg *ApiConfig) HandlerGetUserWithId(w http.ResponseWriter, r *http.Reques
 // @Description  Returns the user information.
 // @Tags         users
 // @Produce      json
-// @Param users body object true "updata statue" SchemaExmaple({"id": "uuid", "data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
+// @Param users body UpdateStatusParametersSwagger true "updata statue" SchemaExmaple({"id": "uuid", "data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
 // @Success      200  {object}   UserdbUserSwagger
 // @Failure      500
 // @Router       /user/setDataStatus [put]
