@@ -9,7 +9,6 @@ import (
 	"github.com/sqlc-dev/pqtype"
 	"log"
 	"net/http"
-	"time"
 )
 
 // HandlerCreateProjects godoc
