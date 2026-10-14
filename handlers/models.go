@@ -3,10 +3,11 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"time"
+
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
-	"time"
 )
 
 type ApiConfig struct {
@@ -340,6 +341,17 @@ type CreateUserParameters struct {
 // api
 type GetFileParameters struct {
 	FileName string `json:"file_name"`
+}
+type SQLiteDatabases struct {
+	User        []UserParams         `json:"user"`
+	Projects    []ProjectsParams     `json:"projects"`
+	UserTables  []UserTableParams    `json:"user_tables"`
+	Columns     []string             `json:"columns"`
+	UserColumns []UserColumn         `json:"user_columns"`
+	GeoData     []GeoDataWithTableId `json:"geo_data"`
+}
+type UpdateDataFromOPFSParameters struct {
+	OPFSInfo json.RawMessage `json:"opfs_info"`
 }
 
 // report

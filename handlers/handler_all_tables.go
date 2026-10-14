@@ -3,14 +3,14 @@ package handlers
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
-	"github.com/go-chi/chi"
-	"github.com/google/uuid"
-	"github.com/sqlc-dev/pqtype"
 	"log"
 	"net/http"
 	"strings"
 	"time"
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
+	"github.com/go-chi/chi"
+	"github.com/google/uuid"
+	"github.com/sqlc-dev/pqtype"
 )
 
 type UserColumn struct {
@@ -21,14 +21,6 @@ type UserColumn struct {
 type GeoDataWithTableId struct {
 	TableId string             `json:"table_id"`
 	DataGeo []GeoDatadbGeoData `json:"data_geo"`
-}
-type Data struct {
-	User        []UserParams         `json:"user"`
-	Projects    []ProjectsParams     `json:"projects"`
-	UserTables  []UserTableParams    `json:"user_tables"`
-	Columns     []string             `json:"columns"`
-	UserColumns []UserColumn         `json:"user_columns"`
-	GeoData     []GeoDataWithTableId `json:"geo_data"`
 }
 
 func (cfg *ApiConfig) existsIdInDatabase(tableName string, id uuid.UUID) (bool, error) {
@@ -45,6 +37,14 @@ func (cfg *ApiConfig) existsIdInDatabase(tableName string, id uuid.UUID) (bool, 
 	}
 	return exists, nil
 }
+
+// HandlerGetInfosWithUserId godoc
+// @Summary      Get all databases with user id
+// @Description  Get all info
+// @Tags         api
+// @Success      200  {object} SQLiteDatabasesSwagger
+// @Failure      500
+// @Router      /api/data/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.Request) {
 	var user []UserParams
 	var userTables []UserTableParams
@@ -210,7 +210,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 
 	}
 
-	data := Data{
+	data := SQLiteDatabases{
 		User:        user,
 		Projects:    projects,
 		UserTables:  userTables,
@@ -220,14 +220,21 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 	}
 	respondWithJson(w, http.StatusOK, data)
 }
+
+// HandlerUpdateData godoc
+// @Summary      Update data from opfs
+// @Description  Update data from opfs
+// @Tags         api
+// @Accept       json
+// @Produce      json
+// @Param        api  body  UpdateDataFromOPFSParametersSwagger  true  "Project data"  SchemaExample({"opfs_info": [{}]})
+// @Success      200   {object}  ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router      /api/update/data [post]
 func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) {
 	var userTables []UserTableParams
-
-	type parameters struct {
-		OPFSInfo json.RawMessage `json:"opfs_info"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UpdateDataFromOPFSParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -341,7 +348,7 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 			log.Println("data user_table for updata: ", user_table)
 		}
 	}
-	data := Data{
+	data := SQLiteDatabases{
 		UserTables: userTables,
 	}
 	respondWithJson(w, http.StatusOK, data)

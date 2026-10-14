@@ -73,6 +73,10 @@ type UpdateGeoDataPropertiesParametersSwagger struct {
 	DataStatus string    `json:"data_status"`
 	ID         uuid.UUID `json:"id"`
 }
+type GeoDataWithTableIdSwagger struct {
+	TableId string                    `json:"table_id"`
+	DataGeo []GeoDatadbGeoDataSwagger `json:"data_geo"`
+}
 
 // usertables
 type UserTablesdbUserTablesSwagger struct {
@@ -109,4 +113,17 @@ type ProjectIdInUserTableParametersSwagger struct {
 	ProjectID  string    `json:"project_id"`
 	DataStatus string    `json:"data_status"`
 	UpdatedAt  time.Time `json:"updated_at"`
+}
+
+// api
+type SQLiteDatabasesSwagger struct {
+	User        []UserdbUserSwagger             `json:"user"`
+	Projects    []ProjectsdbProjectsSwagger     `json:"projects"`
+	UserTables  []UserTablesdbUserTablesSwagger `json:"user_tables"`
+	Columns     []string                        `json:"columns"`
+	UserColumns []UserColumn                    `json:"user_columns"`
+	GeoData     []GeoDataWithTableIdSwagger     `json:"geo_data"`
+}
+type UpdateDataFromOPFSParametersSwagger struct {
+	OPFSInfo []byte `json:"opfs_info"`
 }
