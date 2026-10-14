@@ -73,3 +73,40 @@ type UpdateGeoDataPropertiesParametersSwagger struct {
 	DataStatus string    `json:"data_status"`
 	ID         uuid.UUID `json:"id"`
 }
+
+// usertables
+type UserTablesdbUserTablesSwagger struct {
+	ID             uuid.UUID  `json:"id"`
+	UserID         uuid.UUID  `json:"user_id"`
+	TableName      string     `json:"table_name"`
+	ProjectID      string     `json:"project_id"`
+	ColumnsInTable []byte     `json:"columns_in_table"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+	DeletedAt      *time.Time `json:"deleted_at"`
+	DataStatus     string     `json:"data_status"`
+}
+type CreateUserTableParametersSwagger struct {
+	UserID     uuid.UUID `json:"user_id"`
+	TableName  string    `json:"table_name"`
+	ProjectId  string    `json:"project_id"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	DataStatus string    `json:"data_status"`
+}
+
+type UserColumnParametersSwagger struct {
+	ColumnsInTable []byte    `json:"columns_in_table"`
+	UpdatedAt      time.Time `json:"updated_at"`
+	DataStatus     string    `json:"data_status"`
+}
+type UserTableIdColumnParametersSwagger struct {
+	ColumnsInTable []byte    `json:"columns_in_table"`
+	UpdatedAt      time.Time `json:"updated_at"`
+}
+type ProjectIdInUserTableParametersSwagger struct {
+	ID         uuid.UUID `json:"id"`
+	ProjectID  string    `json:"project_id"`
+	DataStatus string    `json:"data_status"`
+	UpdatedAt  time.Time `json:"updated_at"`
+}

@@ -4,15 +4,14 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
-	"github.com/go-chi/chi"
-	"github.com/google/uuid"
-	"github.com/sqlc-dev/pqtype"
 	"log"
 	"net/http"
 	"regexp"
 	"strings"
-	"time"
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
+	"github.com/go-chi/chi"
+	"github.com/google/uuid"
+	"github.com/sqlc-dev/pqtype"
 )
 
 func mapToSQLType(jsonType string) string {
@@ -86,7 +85,7 @@ func (cfg *ApiConfig) addNewColumn(tableName string, userColumns json.RawMessage
 	if len(userColumns) > 0 && string(userColumns) != "null" {
 		err := json.Unmarshal(userColumns, &columns)
 		if err != nil {
-			log.Fatalf("Error parsing the columns: %w", err)
+			log.Fatalln("Error parsing the columns: ", err)
 		}
 	}
 	log.Println("columns after ummarshal: ", columns)
@@ -215,8 +214,15 @@ func createTable(tableName string, userColumns json.RawMessage, tableId uuid.UUI
 	fmt.Printf("Executing: %s\n", query)
 	return query
 }
-func (cfg *ApiConfig) HandlerGetUserTables(w http.ResponseWriter, r *http.Request) {
 
+// HandlerGetUserTables godoc
+// @Summary      Retrieve all user_tables
+// @Description  Returns all user_tables
+// @Tags         usertables
+// @Success      200  {array}   UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertables [get]
+func (cfg *ApiConfig) HandlerGetUserTables(w http.ResponseWriter, r *http.Request) {
 	user_tables_data, err := cfg.DB.GetAllUserTables(r.Context())
 	if err != nil {
 		log.Println(err)
@@ -225,18 +231,20 @@ func (cfg *ApiConfig) HandlerGetUserTables(w http.ResponseWriter, r *http.Reques
 	}
 	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_data))
 }
-func (cfg *ApiConfig) HandlerCreateUserTable(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		UserID     uuid.UUID     `json:"user_id"`
-		TableName  string        `json:"table_name"`
-		ProjectId  uuid.NullUUID `json:"project_id"`
-		CreatedAt  time.Time     `json:"created_at"`
-		UpdatedAt  time.Time     `json:"updated_at"`
-		DataStatus string        `json:"data_status"`
-	}
 
+// HandlerCreateUserTable godoc
+// @Summary      Create usertable
+// @Description  Creates a new usertable.
+// @Tags         usertables
+// @Accept       json
+// @Produce      json
+// @Param        usertables  body  CreateUserTableParametersSwagger true  "usertables Daten"  SchemaExample({"user_id": "uuid", "project_id": "uuid", "table_name": "name of table", "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Success      200   {object}  UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertable [post]
+func (cfg *ApiConfig) HandlerCreateUserTable(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := CreateUserTableParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -256,6 +264,14 @@ func (cfg *ApiConfig) HandlerCreateUserTable(w http.ResponseWriter, r *http.Requ
 	log.Println(params)
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
+
+// HandlerGetUserTablesWithUserId godoc
+// @Summary      Get user_tables with user id
+// @Description  Returns all user_tables with the user id
+// @Tags         usertables
+// @Success      200  {array}   UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertables/user/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
 	user_id := chi.URLParam(r, "user_id")
 
@@ -272,18 +288,24 @@ func (cfg *ApiConfig) HandlerGetUserTablesWithUserId(w http.ResponseWriter, r *h
 	}
 	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_data))
 }
+
+// HandlerPostUserColumns godoc
+// @Summary      Create columns for usertable
+// @Description  Create columns for usertable.
+// @Tags         usertables
+// @Accept       json
+// @Produce      json
+// @Param        usertables  body  UserColumnParametersSwagger true  "usertables Daten"  SchemaExample({"columns_in_table": [], "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200   {object}  UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertable/addColumn/{tableId} [post]
 func (cfg *ApiConfig) HandlerPostUserColumns(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "tableId")
 	tableID, errTableID := uuid.Parse(id)
 	log.Println("errTableID: ", errTableID)
 
-	type parameters struct {
-		ColumnsInTable json.RawMessage `json:"columns_in_table"`
-		UpdatedAt      time.Time       `json:"updated_at"`
-		DataStatus     string          `json:"data_status"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UserColumnParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -319,17 +341,21 @@ func (cfg *ApiConfig) HandlerPostUserColumns(w http.ResponseWriter, r *http.Requ
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 
+// HandlerPutNewUserColumns godoc
+// @Summary      Add new columns in user_table_id
+// @Description  Returns the user_table_id information.
+// @Tags         usertable_id
+// @Produce      json
+// @Param usertable_id body UserTableIdColumnParametersSwagger true "updata statue" SchemaExample({"columns_in_table": [], "updated_at": "2026-07-19 12:21:10.561"})
+// @Success      200
+// @Failure      500
+// @Router       /usertable/addColumn/{tableId} [put]
 func (cfg *ApiConfig) HandlerPutNewUserColumns(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "tableId")
 	tableID, errTableID := uuid.Parse(id)
 	log.Println("errTableID: ", errTableID)
-
-	type parameters struct {
-		ColumnsInTable json.RawMessage `json:"columns_in_table"`
-		UpdatedAt      string          `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UserTableIdColumnParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -347,17 +373,22 @@ func (cfg *ApiConfig) HandlerPutNewUserColumns(w http.ResponseWriter, r *http.Re
 	respondWithJson(w, http.StatusOK, tableName)
 }
 
+// HandlerUpdateUserColumns godoc
+// @Summary      Update columns in user_table_id
+// @Description  Returns the user_table_id information.
+// @Tags         usertable_id
+// @Produce      json
+// @Param usertable_id body UserTableIdColumnParametersSwagger true "updata statue" SchemaExample({"columns_in_table": [], "updated_at": "2026-07-19 12:21:10.561"})
+// @Success      200
+// @Failure      500
+// @Router       /usertable/updateColumn/{tableId} [put]
 func (cfg *ApiConfig) HandlerUpdateUserColumns(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "tableId")
 	tableID, errTableID := uuid.Parse(id)
 	log.Println("errTableID: ", errTableID)
 
-	type parameters struct {
-		ColumnsInTable json.RawMessage `json:"columns_in_table"`
-		UpdatedAt      string          `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UserTableIdColumnParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -376,17 +407,24 @@ func (cfg *ApiConfig) HandlerUpdateUserColumns(w http.ResponseWriter, r *http.Re
 	}
 	respondWithJson(w, http.StatusOK, tableName)
 }
+
+// HandlerRemoveUserColumns godoc
+// @Summary      Remove a column in user_table_id
+// @Description  Remove a column in user_table_id
+// @Tags         usertable_id
+// @Accept json
+// @Param usertable_id body UserTableIdColumnParametersSwagger true "remove statue" SchemaExample({"columns_in_table": [], "updated_at": "2026-07-19 12:21:10.561"})
+// @Success      200
+// @Failure      500
+// @Router      /usertable/removeColumn/{tableId} [delete]
+
 func (cfg *ApiConfig) HandlerRemoveUserColumns(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "tableId")
 	tableID, errTableID := uuid.Parse(id)
 	log.Println("errTableID: ", errTableID)
 
-	type parameters struct {
-		ColumnsInTable json.RawMessage `json:"columns_in_table"`
-		UpdatedAt      string          `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UserTableIdColumnParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -405,7 +443,15 @@ func (cfg *ApiConfig) HandlerRemoveUserColumns(w http.ResponseWriter, r *http.Re
 	}
 	respondWithJson(w, http.StatusOK, tableName)
 }
-func (cfg *ApiConfig) HandlerGetColumnsWithTableId(w http.ResponseWriter, r *http.Request) {
+
+// HandlerGetUserTablesWithId godoc
+// @Summary      Get user_tables with id
+// @Description  Returns user_tables with id
+// @Tags         usertables
+// @Success      200  {object}   UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertable/{table_id}/columns [get]
+func (cfg *ApiConfig) HandlerGetUserTablesWithId(w http.ResponseWriter, r *http.Request) {
 	table_id := chi.URLParam(r, "table_id")
 
 	tableUUID, err := uuid.Parse(table_id)
@@ -416,14 +462,25 @@ func (cfg *ApiConfig) HandlerGetColumnsWithTableId(w http.ResponseWriter, r *htt
 		return
 	}
 
-	table_columns_data, err := cfg.DB.GetColumnsInfoWithTableId(r.Context(), tableUUID)
+	table_columns_data, err := cfg.DB.GetUserTablesWithId(r.Context(), tableUUID)
 	if err != nil {
 		log.Println(err)
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get table_columns_data")
 		return
 	}
-	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(table_columns_data))
+	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(table_columns_data))
 }
+
+// HandlerDeleteTableWithId godoc
+// @Summary      Delete user_tables with id
+// @Description  Delete user_tables with id
+// @Tags         usertables
+// @Accept       json
+// @Produce      json
+// @Param        usertables  body  DeleteParameters true  "usertables Daten"  SchemaExample({"deleted_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200   {object}  UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertable/{table_id} [delete]
 func (cfg *ApiConfig) HandlerDeleteTableWithId(w http.ResponseWriter, r *http.Request) {
 	table_id := chi.URLParam(r, "table_id")
 	tableUUID, errUUID := uuid.Parse(table_id)
@@ -433,12 +490,8 @@ func (cfg *ApiConfig) HandlerDeleteTableWithId(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	type parameters struct {
-		DeletedAt  time.Time `json:"deleted_at"`
-		DataStatus string    `json:"data_status"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := DeleteParameters{}
 	err := decoder.Decode(&params)
 	ns := sql.NullTime{Time: params.DeletedAt, Valid: true}
 	if err != nil {
@@ -453,14 +506,18 @@ func (cfg *ApiConfig) HandlerDeleteTableWithId(w http.ResponseWriter, r *http.Re
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 
+// HandlerUpdateUserTableStatus godoc
+// @Summary     Update user_tables object status
+// @Description  Returns the user_tables information.
+// @Tags         usertables
+// @Produce      json
+// @Param usertables body UpdateStatusParameters true "usertables statue" SchemaExample({"id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200  {object}  UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertable/table/setDataStatus [put]
 func (cfg *ApiConfig) HandlerUpdateUserTableStatus(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		ID         uuid.UUID `json:"id"`
-		DataStatus string    `json:"data_status"`
-		UpdatedAt  time.Time `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := UpdateStatusParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -476,6 +533,15 @@ func (cfg *ApiConfig) HandlerUpdateUserTableStatus(w http.ResponseWriter, r *htt
 	log.Println("updated user_table: ", user_table)
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
+
+// v1Router.Get("/usertables/project/{project_id}", apiCfg.HandlerGetUserTablesWithProjectId)
+// HandlerGetUserTablesWithProjectId godoc
+// @Summary      Retrieve all user_tables with project id
+// @Description  Returns all user_tables with same project id
+// @Tags         usertables
+// @Success      200  {array}   UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertables/project/{project_id} [get]
 func (cfg *ApiConfig) HandlerGetUserTablesWithProjectId(w http.ResponseWriter, r *http.Request) {
 	project_id := chi.URLParam(r, "project_id")
 
@@ -498,15 +564,19 @@ func (cfg *ApiConfig) HandlerGetUserTablesWithProjectId(w http.ResponseWriter, r
 	}
 	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_data))
 }
+
+// HandlerProjectIdInUserTable godoc
+// @Summary     Update project id in usertables
+// @Description  Returns the user_tables information.
+// @Tags         usertables
+// @Produce      json
+// @Param usertables body ProjectIdInUserTableParametersSwagger true "usertables statue" SchemaExample({"id": "uuid", "project_id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200  {object}  UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router      /usertable/table/project [put]
 func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		ID         uuid.UUID     `json:"id"`
-		ProjectID  uuid.NullUUID `json:"project_id"`
-		DataStatus string        `json:"data_status"`
-		UpdatedAt  time.Time     `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := ProjectIdInUserTableParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
@@ -523,14 +593,20 @@ func (cfg *ApiConfig) HandlerProjectIdInUserTable(w http.ResponseWriter, r *http
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 
+// v1Router.Delete("/usertable/table/project/setnull", apiCfg.HandlerRemoveProjectInUserTable)
+// HandlerRemoveProjectInUserTable godoc
+// @Summary      Remove project id in user_tables
+// @Description  Returns the user_tables information.
+// @Tags         usertables
+// @Accept       json
+// @Produce      json
+// @Param        usertables  body  RemoveProjectInUserTableParameters true  "usertables Daten"  SchemaExample({"id": "uuid", "deleted_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200   {object}  UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertable/table/project/setnull [delete]
 func (cfg *ApiConfig) HandlerRemoveProjectInUserTable(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		ID         uuid.UUID `json:"id"`
-		DataStatus string    `json:"data_status"`
-		UpdatedAt  time.Time `json:"updated_at"`
-	}
 	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
+	params := RemoveProjectInUserTableParameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")

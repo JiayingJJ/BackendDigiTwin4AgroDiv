@@ -111,6 +111,35 @@ func databaseUserTableToUserTable(dbUserTable database.UserTable) UserTablesdbUs
 	return data
 }
 
+type CreateUserTableParameters struct {
+	UserID     uuid.UUID     `json:"user_id"`
+	TableName  string        `json:"table_name"`
+	ProjectId  uuid.NullUUID `json:"project_id"`
+	CreatedAt  time.Time     `json:"created_at"`
+	UpdatedAt  time.Time     `json:"updated_at"`
+	DataStatus string        `json:"data_status"`
+}
+type UserColumnParameters struct {
+	ColumnsInTable json.RawMessage `json:"columns_in_table"`
+	UpdatedAt      time.Time       `json:"updated_at"`
+	DataStatus     string          `json:"data_status"`
+}
+type UserTableIdColumnParameters struct {
+	ColumnsInTable json.RawMessage `json:"columns_in_table"`
+	UpdatedAt      time.Time       `json:"updated_at"`
+}
+type ProjectIdInUserTableParameters struct {
+	ID         uuid.UUID     `json:"id"`
+	ProjectID  uuid.NullUUID `json:"project_id"`
+	DataStatus string        `json:"data_status"`
+	UpdatedAt  time.Time     `json:"updated_at"`
+}
+type RemoveProjectInUserTableParameters struct {
+	ID         uuid.UUID `json:"id"`
+	DataStatus string    `json:"data_status"`
+	UpdatedAt  time.Time `json:"updated_at"`
+}
+
 // projects get database name
 type ProjectsdbProjects struct {
 	ID          uuid.UUID             `json:"id"`
@@ -319,7 +348,6 @@ type GetDataReportParameters struct {
 	AddGeoInfo         string          `json:"add_geo_info"`
 }
 
-// 
 type UpdateStatusParameters struct {
 	ID         uuid.UUID `json:"id"`
 	DataStatus string    `json:"data_status"`
