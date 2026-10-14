@@ -15,9 +15,6 @@ import (
 // @Summary Upload file
 // @Description Upload a file
 // @Tags api
-// @Accept json
-// @Produce      json
-// @Param upload body object true "Upload Daten" SchemaExmaple({})
 // @Success      200 "/uploads/userId/filename"
 // @Failure      500 "Upload failed"
 // @Router       /api/upload/{user_id}/{file_name} [post]
@@ -62,7 +59,7 @@ func (cfg *ApiConfig) HandlerUpdateFile(w http.ResponseWriter, r *http.Request) 
 // @Tags api
 // @Accept json
 // @Produce      json
-// @Param upload body object true "Upload Daten" SchemaExmaple({"filename": "xxx"})
+// @Param upload body GetFileParametersSwagger true "Upload Daten" SchemaExmaple({"filename": "xxx"})
 // @Success      200 
 // @Failure      500 
 // @Router       /api/download [post]
