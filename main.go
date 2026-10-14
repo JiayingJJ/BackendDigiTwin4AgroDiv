@@ -72,7 +72,7 @@ func main() {
 	// ein existierende column löschen
 	v1Router.Delete("/usertable/removeColumn/{tableId}", apiCfg.HandlerRemoveUserColumns)
 
-	v1Router.Get("/usertable/{table_id}/columns", apiCfg.HandlerGetColumnsWithTableId)
+	v1Router.Get("/usertable/{table_id}/columns", apiCfg.HandlerGetUserTablesWithId)
 
 	v1Router.Post("/usertable/columns/addValue", apiCfg.HandlerInsertValueInUserTableWithId)
 	v1Router.Post("/usertable/columns/updateValue", apiCfg.HandlerUpdateValueInUserTableWithId)
@@ -83,7 +83,7 @@ func main() {
 	v1Router.Put("/usertable/table/project", apiCfg.HandlerProjectIdInUserTable)
 	v1Router.Delete("/usertable/table/project/setnull", apiCfg.HandlerRemoveProjectInUserTable)
 
-	v1Router.Post("/usertable/delete/{table_id}", apiCfg.HandlerDeleteTableWithId)
+	v1Router.Delete("/usertable/{table_id}", apiCfg.HandlerDeleteTableWithId)
 
 	v1Router.Get("/usertable/{table_id}/column/{id}", apiCfg.HandlerGetTableDataWithId)
 	v1Router.Get("/usertable/{table_id}/column", apiCfg.HandlerGetAllTableData)
