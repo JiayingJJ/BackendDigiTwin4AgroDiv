@@ -216,43 +216,27 @@ func (q *Queries) GetAllUserTablesWithProjectId(ctx context.Context, projectID u
 	return items, nil
 }
 
-const getColumnsInfoWithTableId = `-- name: GetColumnsInfoWithTableId :many
+const getUserTablesWithId = `-- name: GetUserTablesWithId :one
 SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 FROM user_tables
 WHERE id = $1
 `
 
-func (q *Queries) GetColumnsInfoWithTableId(ctx context.Context, id uuid.UUID) ([]UserTable, error) {
-	rows, err := q.db.QueryContext(ctx, getColumnsInfoWithTableId, id)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []UserTable
-	for rows.Next() {
-		var i UserTable
-		if err := rows.Scan(
-			&i.ID,
-			&i.UserID,
-			&i.TableName,
-			&i.ProjectID,
-			&i.ColumnsInTable,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.DeletedAt,
-			&i.DataStatus,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+func (q *Queries) GetUserTablesWithId(ctx context.Context, id uuid.UUID) (UserTable, error) {
+	row := q.db.QueryRowContext(ctx, getUserTablesWithId, id)
+	var i UserTable
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TableName,
+		&i.ProjectID,
+		&i.ColumnsInTable,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
 }
 
 const getUserTablesWithUserId = `-- name: GetUserTablesWithUserId :many

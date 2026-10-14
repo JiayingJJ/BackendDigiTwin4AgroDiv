@@ -19,7 +19,7 @@ RETURNING *;
 SELECT *
 FROM user_tables
 WHERE user_id = $1;
--- name: GetColumnsInfoWithTableId :many
+-- name: GetUserTablesWithId :one
 SELECT *
 FROM user_tables
 WHERE id = $1;
