@@ -369,3 +369,34 @@ type DeleteParameters struct {
 	DeletedAt  time.Time `json:"deleted_at"`
 	DataStatus string    `json:"data_status"`
 }
+
+// user_table_id
+type InsertValueInUserTableIdParameters struct {
+	TableID uuid.UUID       `json:"table_id"`
+	Columns json.RawMessage `json:"columns"`
+}
+type UpdateValueInUserTableIdParameters struct {
+	TableID  uuid.UUID       `json:"table_id"`
+	ColumnId string          `json:"column_id"`
+	Columns  json.RawMessage `json:"columns"`
+}
+
+type UserTableIdUpdateStatusParameters struct {
+	ID         uuid.UUID `json:"id"`
+	TableID    uuid.UUID `json:"table_id"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	DataStatus string    `json:"data_status"`
+}
+type DeleteUserTableIdParameters struct {
+	ID         uuid.UUID `json:"id"`
+	TableID    uuid.UUID `json:"table_id"`
+	DeletedAt  time.Time `json:"deleted_at"`
+	DataStatus string    `json:"data_status"`
+}
+type UpdateGeoDataIdInUserTableIdParameters struct {
+	TableID    uuid.UUID `json:"table_id"`
+	GeoDataId  uuid.UUID `json:"geo_data_id"`
+	ColumnId   uuid.UUID `json:"column_id"`
+	DataStatus string    `json:"data_status"`
+	UpdatedAt  time.Time `json:"updated_at"`
+}

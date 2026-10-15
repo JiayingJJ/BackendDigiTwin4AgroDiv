@@ -127,3 +127,15 @@ type SQLiteDatabasesSwagger struct {
 type UpdateDataFromOPFSParametersSwagger struct {
 	OPFSInfo []byte `json:"opfs_info"`
 }
+
+// user_table_id
+type InsertValueInUserTableIdParametersSwagger struct {
+	TableID uuid.UUID `json:"table_id"`
+	Columns []byte    `json:"columns"`
+}
+
+type UpdateValueInUserTableIdParametersSwagger struct {
+	TableID  uuid.UUID `json:"table_id"`
+	ColumnId string    `json:"column_id"`
+	Columns  []byte    `json:"columns"`
+}
