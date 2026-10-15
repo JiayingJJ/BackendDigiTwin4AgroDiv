@@ -50,7 +50,6 @@ func main() {
 		MaxAge:           300,
 	}))
 	v1Router := chi.NewRouter()
-	// http://localhost:9090/swagger/index.html#/
 	router.Get("/swagger/*", httpSwagger.WrapHandler)
 
 	v1Router.Get("/healthz", handlers.HandlerReadiness)
