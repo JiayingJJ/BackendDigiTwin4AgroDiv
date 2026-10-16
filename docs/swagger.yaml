@@ -1,0 +1,1272 @@
+basePath: /
+definitions:
+  handlers.CreateProjectsParametersSwagger:
+    properties:
+      created_at:
+        type: string
+      creator_id:
+        type: string
+      data_status:
+        type: string
+      description:
+        type: string
+      members:
+        items:
+          type: integer
+        type: array
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.CreateUserParameters:
+    properties:
+      created_at:
+        type: string
+      data_status:
+        type: string
+      email:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.CreateUserTableParametersSwagger:
+    properties:
+      created_at:
+        type: string
+      data_status:
+        type: string
+      project_id:
+        type: string
+      table_name:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  handlers.DeleteParameters:
+    properties:
+      data_status:
+        type: string
+      deleted_at:
+        type: string
+    type: object
+  handlers.GeoDataWithTableIdSwagger:
+    properties:
+      data_geo:
+        items:
+          $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        type: array
+      table_id:
+        type: string
+    type: object
+  handlers.GeoDatadbGeoDataSwagger:
+    properties:
+      color:
+        type: string
+      created_at:
+        type: string
+      data_status:
+        type: string
+      deleted_at:
+        type: string
+      geometry_data:
+        items:
+          type: integer
+        type: array
+      id:
+        type: string
+      properties:
+        items:
+          type: integer
+        type: array
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  handlers.GetDataReportParametersSwagger:
+    properties:
+      add_geo_info:
+        type: string
+      not_selected_columns:
+        items:
+          type: integer
+        type: array
+    type: object
+  handlers.GetFileParameters:
+    properties:
+      file_name:
+        type: string
+    type: object
+  handlers.InsertValueInUserTableIdParametersSwagger:
+    properties:
+      columns:
+        items:
+          type: integer
+        type: array
+      table_id:
+        type: string
+    type: object
+  handlers.ParametersRemoveMember:
+    properties:
+      member_id:
+        type: string
+      project_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.ProjectIdInUserTableParametersSwagger:
+    properties:
+      data_status:
+        type: string
+      id:
+        type: string
+      project_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.ProjectsdbProjectsSwagger:
+    properties:
+      created_at:
+        type: string
+      creator_id:
+        type: string
+      data_status:
+        type: string
+      deleted_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      members:
+        items:
+          type: integer
+        type: array
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.RemoveColumnInGeoDataPropertiesParameters:
+    properties:
+      column_id:
+        type: string
+      data_status:
+        type: string
+      geo_data_id:
+        type: string
+      table_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.RemoveProjectInUserTableParameters:
+    properties:
+      data_status:
+        type: string
+      id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.SQLiteDatabasesSwagger:
+    properties:
+      columns:
+        items:
+          type: string
+        type: array
+      geo_data:
+        items:
+          $ref: '#/definitions/handlers.GeoDataWithTableIdSwagger'
+        type: array
+      projects:
+        items:
+          $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        type: array
+      user:
+        items:
+          $ref: '#/definitions/handlers.UserdbUserSwagger'
+        type: array
+      user_columns:
+        items:
+          $ref: '#/definitions/handlers.UserColumn'
+        type: array
+      user_tables:
+        items:
+          $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+        type: array
+    type: object
+  handlers.UpdateDataFromOPFSParametersSwagger:
+    properties:
+      opfs_info:
+        items:
+          type: integer
+        type: array
+    type: object
+  handlers.UpdateGeoDataColorParameters:
+    properties:
+      color:
+        type: string
+      data_status:
+        type: string
+      id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.UpdateGeoDataIdInUserTableIdParameters:
+    properties:
+      column_id:
+        type: string
+      data_status:
+        type: string
+      geo_data_id:
+        type: string
+      table_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.UpdateGeoDataPropertiesParametersSwagger:
+    properties:
+      data_status:
+        type: string
+      id:
+        type: string
+      properties:
+        items:
+          type: integer
+        type: array
+      updated_at:
+        type: string
+    type: object
+  handlers.UpdateProjectInfoParameters:
+    properties:
+      data_status:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.UpdateProjectMembersParametersSwagger:
+    properties:
+      data_status:
+        type: string
+      id:
+        type: string
+      members:
+        items:
+          type: integer
+        type: array
+      updated_at:
+        type: string
+    type: object
+  handlers.UpdateStatusParameters:
+    properties:
+      data_status:
+        type: string
+      id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.UpdateValueInUserTableIdParametersSwagger:
+    properties:
+      column_id:
+        type: string
+      columns:
+        items:
+          type: integer
+        type: array
+      table_id:
+        type: string
+    type: object
+  handlers.UserColumn:
+    properties:
+      name:
+        type: string
+      result:
+        items:
+          additionalProperties: true
+          type: object
+        type: array
+    type: object
+  handlers.UserColumnParametersSwagger:
+    properties:
+      columns_in_table:
+        items:
+          type: integer
+        type: array
+      data_status:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.UserTableIdColumnParametersSwagger:
+    properties:
+      columns_in_table:
+        items:
+          type: integer
+        type: array
+      updated_at:
+        type: string
+    type: object
+  handlers.UserTableIdUpdateStatusParameters:
+    properties:
+      data_status:
+        type: string
+      id:
+        type: string
+      table_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.UserTablesdbUserTablesSwagger:
+    properties:
+      columns_in_table:
+        items:
+          type: integer
+        type: array
+      created_at:
+        type: string
+      data_status:
+        type: string
+      deleted_at:
+        type: string
+      id:
+        type: string
+      project_id:
+        type: string
+      table_name:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  handlers.UserdbUserSwagger:
+    properties:
+      created_at:
+        type: string
+      data_status:
+        type: string
+      deletedAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+host: localhost:9090
+info:
+  contact: {}
+  description: API Beschreibung
+  title: BEDigiTwin4AgroDiv API
+  version: "1.0"
+paths:
+  /api/data/{user_id}:
+    get:
+      description: Get all info
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.SQLiteDatabasesSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Get all databases with user id
+      tags:
+      - api
+  /api/download:
+    post:
+      consumes:
+      - application/json
+      description: Download a file
+      parameters:
+      - description: Upload Daten
+        in: body
+        name: upload
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.GetFileParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Download file
+      tags:
+      - api
+  /api/update/data:
+    post:
+      consumes:
+      - application/json
+      description: Update data from opfs
+      parameters:
+      - description: Project data
+        in: body
+        name: api
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateDataFromOPFSParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update data from opfs
+      tags:
+      - api
+  /api/upload/{user_id}/{file_name}:
+    post:
+      description: Upload a file
+      responses:
+        "200":
+          description: /uploads/userId/filename
+        "500":
+          description: Upload failed
+      summary: Upload file
+      tags:
+      - api
+  /geodata:
+    get:
+      description: Get all geo data
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Get all geo data
+      tags:
+      - geodata
+    post:
+      consumes:
+      - application/json
+      description: Creates a new geodata.
+      parameters:
+      - description: User Daten
+        in: body
+        name: geodata
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Create geodata
+      tags:
+      - geodata
+  /geodata/properties/remove:
+    put:
+      description: Remove a column element in geodata.properties with column_id
+      parameters:
+      - description: updata statue
+        in: body
+        name: geodata
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.RemoveColumnInGeoDataPropertiesParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Remove a column element
+      tags:
+      - geodata
+  /geodata/remove/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete geo data with id
+      parameters:
+      - description: updata statue
+        in: body
+        name: geodata
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.DeleteParameters'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Delete geo data with id
+      tags:
+      - geodata
+  /geodata/setDataStatus:
+    put:
+      description: Returns the geodata information.
+      parameters:
+      - description: updata statue
+        in: body
+        name: geodata
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateStatusParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update geodata object status
+      tags:
+      - geodata
+  /geodata/update/color:
+    put:
+      description: Update color with geo_data.id
+      parameters:
+      - description: updata statue
+        in: body
+        name: geodata
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateGeoDataColorParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update color
+      tags:
+      - geodata
+  /geodata/update/properties:
+    put:
+      description: Update properties
+      parameters:
+      - description: updata statue
+        in: body
+        name: geodata
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateGeoDataPropertiesParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update properties
+      tags:
+      - geodata
+  /geodata/user/{user_id}:
+    get:
+      description: Get geo data with user id
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Get geo data with user id
+      tags:
+      - geodata
+  /projects:
+    get:
+      description: Get all project
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Get all project
+      tags:
+      - projects
+  /projects/{creator_id}:
+    get:
+      description: Get projects with creator id
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Get projects with same creator
+      tags:
+      - projects
+  /projects/all/{user_id}:
+    get:
+      description: Get projects shared by the others with user id, the user id is
+        as a elem in projects.members
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Get projects shared by the others
+      tags:
+      - projects
+  /projects/project:
+    post:
+      consumes:
+      - application/json
+      description: Create a new project
+      parameters:
+      - description: Project Daten
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateProjectsParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Create Project
+      tags:
+      - projects
+  /projects/project/{id}:
+    get:
+      description: Get a project with project id
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Get a project with project id
+      tags:
+      - projects
+  /projects/project/members:
+    put:
+      description: Add a member in a project with user id
+      parameters:
+      - description: Project and member Daten
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateProjectMembersParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Add a member in a project
+      tags:
+      - projects
+  /projects/project/remove/member:
+    put:
+      description: Remove a member from a project use user id
+      parameters:
+      - description: Project and member Daten
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.ParametersRemoveMember'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Remove a member from a project
+      tags:
+      - projects
+  /projects/project/setDataStatus:
+    put:
+      description: Update project object status with project id
+      parameters:
+      - description: Project data
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateStatusParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update project object status
+      tags:
+      - projects
+  /projects/project/update/info:
+    post:
+      consumes:
+      - application/json
+      description: Update info for a project
+      parameters:
+      - description: Project data
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateProjectInfoParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update info for a project
+      tags:
+      - projects
+  /projects/remove/project/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a project with id
+      parameters:
+      - description: updata statue
+        in: body
+        name: projects
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.DeleteParameters'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Delete a project with id
+      tags:
+      - projects
+  /report/{user_table_id}:
+    post:
+      consumes:
+      - application/json
+      description: Download data in csv
+      parameters:
+      - description: Report Daten
+        in: body
+        name: report
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.GetDataReportParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Download data
+      tags:
+      - report
+  /user:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new user.
+      parameters:
+      - description: User Daten
+        in: body
+        name: users
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateUserParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserdbUserSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Create User
+      tags:
+      - users
+  /user/email/{email}:
+    get:
+      description: Returns the user information.
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserdbUserSwagger'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get user with Email
+      tags:
+      - users
+  /user/id/{id}:
+    get:
+      description: Returns the user information.
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserdbUserSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Get user with id
+      tags:
+      - users
+  /user/setDataStatus:
+    put:
+      description: Returns the user information.
+      parameters:
+      - description: updata statue
+        in: body
+        name: users
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateStatusParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserdbUserSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update user object status
+      tags:
+      - users
+  /users:
+    get:
+      description: Returns all users
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.UserdbUserSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Retrieve all users
+      tags:
+      - users
+  /usertable:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new usertable.
+      parameters:
+      - description: usertables Daten
+        in: body
+        name: usertables
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateUserTableParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Create usertable
+      tags:
+      - usertables
+  /usertable/{table_id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete user_tables with id
+      parameters:
+      - description: usertables Daten
+        in: body
+        name: usertables
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.DeleteParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Delete user_tables with id
+      tags:
+      - usertables
+  /usertable/{table_id}/column:
+    get:
+      description: Get all data in usertable_id with id
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Get all data in usertable_id with id
+      tags:
+      - usertable_id
+  /usertable/{table_id}/column/{id}:
+    get:
+      description: Get usertable_id with id
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Get usertable_id with id
+      tags:
+      - usertable_id
+  /usertable/{table_id}/column/geodata:
+    post:
+      consumes:
+      - application/json
+      description: Update geo_data_id in user_table_id
+      parameters:
+      - description: Project Daten
+        in: body
+        name: usertable_id
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateGeoDataIdInUserTableIdParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Update geo_data_id in user_table_id
+      tags:
+      - usertable_id
+  /usertable/{table_id}/columns:
+    get:
+      description: Returns user_tables with id
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Get user_tables with id
+      tags:
+      - usertables
+  /usertable/addColumn/{tableId}:
+    post:
+      consumes:
+      - application/json
+      description: Create columns for usertable.
+      parameters:
+      - description: usertables Daten
+        in: body
+        name: usertables
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UserColumnParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Create columns for usertable
+      tags:
+      - usertables
+    put:
+      description: Returns the user_table_id information.
+      parameters:
+      - description: updata statue
+        in: body
+        name: usertable_id
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UserTableIdColumnParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Add new columns in user_table_id
+      tags:
+      - usertable_id
+  /usertable/column/setDataStatus:
+    put:
+      description: Update user_table_id object status with id and user_tables id
+      parameters:
+      - description: Project data
+        in: body
+        name: usertable_id
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UserTableIdUpdateStatusParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update user_table_id object status
+      tags:
+      - usertable_id
+  /usertable/columns/addValue:
+    post:
+      consumes:
+      - application/json
+      description: Insert value in user_table_id
+      parameters:
+      - description: Project Daten
+        in: body
+        name: usertable_id
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.InsertValueInUserTableIdParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Insert value in user_table_id
+      tags:
+      - usertable_id
+  /usertable/columns/updateValue:
+    post:
+      consumes:
+      - application/json
+      description: Update value in user_table_id
+      parameters:
+      - description: Project Daten
+        in: body
+        name: usertable_id
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateValueInUserTableIdParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Update value in user_table_id
+      tags:
+      - usertable_id
+  /usertable/table/project:
+    put:
+      description: Returns the user_tables information.
+      parameters:
+      - description: usertables statue
+        in: body
+        name: usertables
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.ProjectIdInUserTableParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update project id in usertables
+      tags:
+      - usertables
+  /usertable/table/project/setnull:
+    delete:
+      consumes:
+      - application/json
+      description: Returns the user_tables information.
+      parameters:
+      - description: usertables Daten
+        in: body
+        name: usertables
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.RemoveProjectInUserTableParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Remove project id in user_tables
+      tags:
+      - usertables
+  /usertable/table/setDataStatus:
+    put:
+      description: Returns the user_tables information.
+      parameters:
+      - description: usertables statue
+        in: body
+        name: usertables
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateStatusParameters'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update user_tables object status
+      tags:
+      - usertables
+  /usertable/updateColumn/{tableId}:
+    put:
+      description: Returns the user_table_id information.
+      parameters:
+      - description: updata statue
+        in: body
+        name: usertable_id
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UserTableIdColumnParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Update columns in user_table_id
+      tags:
+      - usertable_id
+  /usertables:
+    get:
+      description: Returns all user_tables
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Retrieve all user_tables
+      tags:
+      - usertables
+  /usertables/project/{project_id}:
+    get:
+      description: Returns all user_tables with same project id
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Retrieve all user_tables with project id
+      tags:
+      - usertables
+  /usertables/user/{user_id}:
+    get:
+      description: Returns all user_tables with the user id
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Get user_tables with user id
+      tags:
+      - usertables
+swagger: "2.0"
