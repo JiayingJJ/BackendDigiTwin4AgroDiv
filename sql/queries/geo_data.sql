@@ -7,13 +7,14 @@ INSERT INTO geo_data (
         user_id,
         properties,
         color,
+        project_id,
         geometry_data,
         created_at,
         updated_at,
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 RETURNING *;
 -- name: UpdateGeoDataStatus :one
 UPDATE geo_data
@@ -31,6 +32,10 @@ RETURNING *;
 SELECT *
 FROM geo_data
 WHERE user_id = $1;
+-- name: GetGeoDataWithId :many
+SELECT *
+FROM geo_data
+WHERE id = $1;
 -- name: UpdateGeoDataProperties :one
 UPDATE geo_data
 SET properties = COALESCE(properties, '[]'::jsonb) || jsonb_build_array($1::jsonb),

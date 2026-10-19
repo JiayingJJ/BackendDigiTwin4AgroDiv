@@ -34,7 +34,7 @@ func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 // @Tags         geodata
 // @Accept       json
 // @Produce      json
-// @Param        geodata  body  GeoDatadbGeoDataSwagger  true  "User Daten"  SchemaExample({"user_id": "uuid", "color": "#xxxx", "properties": [{}], "geometry_data": {"type": "Polygon", "coordinates": []}, "created_at": "2026-07-19 12:21:10.659","updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Param        geodata  body  GeoDatadbGeoDataSwagger  true  "User Daten"  SchemaExample({"user_id": "uuid", "project_id": "uuid", "color": "#xxxx", "properties": [{}], "geometry_data": {"type": "Polygon", "coordinates": []}, "created_at": "2026-07-19 12:21:10.659","updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
 // @Success      200   {object}  GeoDatadbGeoDataSwagger
 // @Failure      500
 // @Router       /geodata [post]
@@ -90,6 +90,7 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
 		ID:           newGeoDataId,
 		UserID:       params.UserID,
+		ProjectID: params.ProjectID,
 		Properties:   nullRawMsgProperties,
 		Color:        nsColor,
 		GeometryData: nullRawMsgGeometryData,
@@ -258,7 +259,6 @@ func (cfg *ApiConfig) HandlerUpdateGeoDataColor(w http.ResponseWriter, r *http.R
 // @Failure      500
 // @Router       /geodata/properties/remove [put]
 func (cfg *ApiConfig) HandlerRemoveColumnInGeoDataProperties(w http.ResponseWriter, r *http.Request) {
-
 	decoder := json.NewDecoder(r.Body)
 	params := RemoveColumnInGeoDataPropertiesParameters{}
 	err := decoder.Decode(&params)
@@ -274,4 +274,18 @@ func (cfg *ApiConfig) HandlerRemoveColumnInGeoDataProperties(w http.ResponseWrit
 	})
 	log.Println("geo_data: ", geo_data)
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
+}
+	// v1Router.Get("/geodata/{geo_id}", apiCfg.HandlerGetGeoDataWithId)
+func (cfg *ApiConfig) HandlerGetGeoDataWithId(w http.ResponseWriter, r *http.Request) {
+	geoId := chi.URLParam(r, "geo_id")
+	if geoId == "" {
+		respondWithError(w, http.StatusBadRequest, "geoId is required")
+		return
+	}
+	parsed, err := uuid.Parse(geoId)
+	if err != nil {
+		return
+	}
+	geo_data, err := cfg.DB.GetGeoDataWithId(r.Context(), parsed)
+	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
 }

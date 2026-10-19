@@ -92,6 +92,7 @@ func main() {
 	v1Router.Get("/geodata", apiCfg.HandlerGetAllGeoData)
 	v1Router.Post("/geodata", apiCfg.HandlerInsertGeoData)
 	v1Router.Get("/geodata/user/{user_id}", apiCfg.HandlerGetGeoDataWithUserId)
+	v1Router.Get("/geodata/{geo_id}", apiCfg.HandlerGetGeoDataWithId)
 
 	v1Router.Put("/geodata/setDataStatus", apiCfg.HandlerUpdateGeoDataStatus)
 	v1Router.Delete("/geodata/remove/{id}", apiCfg.HandlerDeleteGeoDataWithId)

@@ -61,6 +61,7 @@ type GeoDatadbGeoDataSwagger struct {
 	UserID       uuid.UUID  `json:"user_id"`
 	Properties   []byte     `json:"properties"`
 	Color        string     `json:"color"`
+	ProjectID    uuid.NullUUID `json:"project_id"`
 	GeometryData []byte     `json:"geometry_data"`
 	CreatedAt    time.Time  `json:"created_at"`
 	UpdatedAt    time.Time  `json:"updated_at"`

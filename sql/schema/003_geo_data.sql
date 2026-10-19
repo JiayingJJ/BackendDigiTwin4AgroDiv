@@ -4,6 +4,7 @@ CREATE TABLE geo_data (
     user_id UUID NOT NULL REFERENCES users(id),
     properties JSONB,
     color TEXT,
+    project_id UUID REFERENCES projects(id),
     geometry_data JSONB,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL,

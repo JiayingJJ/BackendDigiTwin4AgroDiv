@@ -220,6 +220,7 @@ type ParametersRemoveMember struct {
 type GeoDatadbGeoData struct {
 	ID           uuid.UUID             `json:"id"`
 	UserID       uuid.UUID             `json:"user_id"`
+	ProjectID    uuid.NullUUID             `json:"project_id"`
 	Properties   pqtype.NullRawMessage `json:"properties"`
 	Color        sql.NullString        `json:"color"`
 	GeometryData pqtype.NullRawMessage `json:"geometry_data"`
@@ -235,6 +236,7 @@ func databaseGeoDataToGeoData(dbGeoData []database.GeoDatum) []GeoDatadbGeoData 
 		out = append(out, GeoDatadbGeoData{
 			ID:           db.ID,
 			UserID:       db.UserID,
+			ProjectID: db.ProjectID,
 			Properties:   db.Properties,
 			Color:        db.Color,
 			GeometryData: db.GeometryData,
@@ -250,6 +252,7 @@ func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 	data := GeoDatadbGeoData{
 		ID:           dbGeoData.ID,
 		UserID:       dbGeoData.UserID,
+		ProjectID: dbGeoData.ProjectID,
 		Properties:   dbGeoData.Properties,
 		Color:        dbGeoData.Color,
 		GeometryData: dbGeoData.GeometryData,
@@ -263,6 +266,7 @@ func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 
 type InsertGeoDataParameters struct {
 	UserID       uuid.UUID       `json:"user_id"`
+	ProjectID       uuid.NullUUID       `json:"project_id"`
 	Color        string          `json:"color"`
 	Properties   json.RawMessage `json:"properties"`
 	GeometryData json.RawMessage `json:"geometry_data"`

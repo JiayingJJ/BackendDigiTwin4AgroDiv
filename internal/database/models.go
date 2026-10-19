@@ -17,6 +17,7 @@ type GeoDatum struct {
 	UserID       uuid.UUID
 	Properties   pqtype.NullRawMessage
 	Color        sql.NullString
+	ProjectID    uuid.NullUUID
 	GeometryData pqtype.NullRawMessage
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
