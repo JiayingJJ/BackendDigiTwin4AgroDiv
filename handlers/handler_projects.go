@@ -17,7 +17,7 @@ import (
 // @Tags projects
 // @Accept json
 // @Produce      json
-// @Param project body CreateProjectsParametersSwagger true "Project Daten" SchemaExmaple({"name": "Test Project", "creator_id": "uuid", "members": ["uuid1", "uuid2"], "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Param project body CreateProjectsParametersSwagger true "Project Daten" SchemaExmaple({"name": "Test Project", "geo_ids": ["uuid1"], "creator_id": "uuid", "members": ["uuid1", "uuid2"], "created_at": "2026-07-19 12:21:10.561", "updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
 // @Success      200   {object}  ProjectsdbProjectsSwagger
 // @Failure      500
 // @Router       /projects/project [post]
@@ -33,6 +33,10 @@ func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Reque
 		RawMessage: params.Members,
 		Valid:      params.Members != nil,
 	}
+	nullRawMsgGeoIds := pqtype.NullRawMessage{
+		RawMessage: params.GeoIds,
+		Valid:      params.GeoIds != nil,
+	}
 	nsDescription := sql.NullString{String: params.Description, Valid: true}
 
 	project, err := cfg.DB.CreateProject(r.Context(), database.CreateProjectParams{
@@ -40,6 +44,7 @@ func (cfg *ApiConfig) HandlerCreateProjects(w http.ResponseWriter, r *http.Reque
 		Name:        params.Name,
 		CreatorID:   params.CreatorID,
 		Members:     nullRawMsgMembers,
+		GeoIds:      nullRawMsgGeoIds,
 		Description: nsDescription,
 		CreatedAt:   params.CreatedAt,
 		UpdatedAt:   params.UpdatedAt,
@@ -282,5 +287,45 @@ func (cfg *ApiConfig) HandlerRemoveMemberWithUserId(w http.ResponseWriter, r *ht
 		Column1:   params.MemberId,
 	})
 	log.Println("updated project remove member: ", project)
+	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}
+
+// v1Router.Put("/projects/project/geoids", apiCfg.HandlerUpdateProjectGeoIds)
+
+func (cfg *ApiConfig) HandlerUpdateProjectGeoIds(w http.ResponseWriter, r *http.Request) {
+	decoder := json.NewDecoder(r.Body)
+	params := UpdateProjectGeoIdsParameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	log.Printf("params.Properties: %s", string(params.GeoIds))
+
+	project, err := cfg.DB.UpdateGeoDataIds(r.Context(), database.UpdateGeoDataIdsParams{
+		Column1:    params.GeoIds,
+		UpdatedAt:  params.UpdatedAt,
+		DataStatus: params.DataStatus,
+		ID:         params.ID,
+	})
+	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}
+
+// v1Router.Put("/projects/project/remove/geoid", apiCfg.HandlerRemoveGeoIdsWithGeoDataId)
+
+func (cfg *ApiConfig) HandlerRemoveGeoIdsWithGeoDataId(w http.ResponseWriter, r *http.Request) {
+	decoder := json.NewDecoder(r.Body)
+	params := ParametersRemoveGeoId{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	project, err := cfg.DB.RemoveGeoDataWithGeoDataId(r.Context(), database.RemoveGeoDataWithGeoDataIdParams{
+		Column3:   params.ProjectId,
+		UpdatedAt: params.UpdatedAt,
+		Column1:   params.GeoId,
+	})
+	log.Println("updated project remove geo_id: ", project)
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }

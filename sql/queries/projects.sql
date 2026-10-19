@@ -7,13 +7,14 @@ INSERT INTO projects (
         name,
         creator_id,
         members,
+        geo_ids,
         description,
         created_at,
         updated_at,
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 RETURNING *;
 -- name: GetProjectsWithUserId :many
 SELECT *
@@ -61,6 +62,26 @@ SET members = COALESCE(
             SELECT jsonb_agg(member)
             FROM jsonb_array_elements(projects.members) AS member
             WHERE member <> to_jsonb($1::text)
+        ),
+        '[]'::jsonb
+    ),
+    updated_at = $2
+WHERE id = $3::uuid
+RETURNING *;
+-- name: UpdateGeoDataIds :one
+UPDATE projects
+SET geo_ids = COALESCE(geo_ids, '[]'::jsonb) || jsonb_build_array($1::jsonb),
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
+RETURNING *;
+-- name: RemoveGeoDataWithGeoDataId :one
+UPDATE projects
+SET geo_ids = COALESCE(
+        (
+            SELECT jsonb_agg(geo_id)
+            FROM jsonb_array_elements(projects.geo_ids) AS geo_id
+            WHERE geo_id <> to_jsonb($1::text)
         ),
         '[]'::jsonb
     ),

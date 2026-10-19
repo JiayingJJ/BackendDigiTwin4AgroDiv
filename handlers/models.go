@@ -60,6 +60,7 @@ type ProjectsParams struct {
 	Name        string
 	CreatorID   uuid.UUID
 	Members     pqtype.NullRawMessage
+	GeoIds      pqtype.NullRawMessage
 	Description sql.NullString
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -147,6 +148,7 @@ type ProjectsdbProjects struct {
 	Name        string                `json:"name"`
 	CreatorID   uuid.UUID             `json:"creator_id"`
 	Members     pqtype.NullRawMessage `json:"members"`
+	GeoIds      pqtype.NullRawMessage `json:"geo_ids"`
 	Description sql.NullString        `json:"description"`
 	CreatedAt   time.Time             `json:"created_at"`
 	UpdatedAt   time.Time             `json:"updated_at"`
@@ -162,6 +164,7 @@ func databaseProjectsToProjects(dbProject []database.Project) []ProjectsdbProjec
 			CreatorID:   db.CreatorID,
 			Name:        db.Name,
 			Members:     db.Members,
+			GeoIds:      db.GeoIds,
 			Description: db.Description,
 			CreatedAt:   db.CreatedAt,
 			UpdatedAt:   db.UpdatedAt,
@@ -177,6 +180,7 @@ func databaseProjectToProject(dbProject database.Project) ProjectsdbProjects {
 		CreatorID:   dbProject.CreatorID,
 		Name:        dbProject.Name,
 		Members:     dbProject.Members,
+		GeoIds:      dbProject.GeoIds,
 		Description: dbProject.Description,
 		CreatedAt:   dbProject.CreatedAt,
 		UpdatedAt:   dbProject.UpdatedAt,
@@ -190,6 +194,7 @@ type CreateProjectsParameters struct {
 	Name        string          `json:"name"`
 	CreatorID   uuid.UUID       `json:"creator_id"`
 	Members     json.RawMessage `json:"members"`
+	GeoIds      json.RawMessage `json:"geo_ids"`
 	Description string          `json:"description"`
 	CreatedAt   time.Time       `json:"created_at"`
 	UpdatedAt   time.Time       `json:"updated_at"`
@@ -203,6 +208,12 @@ type UpdateProjectMembersParameters struct {
 	ID         uuid.UUID       `json:"id"`
 }
 
+type UpdateProjectGeoIdsParameters struct {
+	GeoIds     json.RawMessage `json:"geo_ids"`
+	UpdatedAt  time.Time       `json:"updated_at"`
+	DataStatus string          `json:"data_status"`
+	ID         uuid.UUID       `json:"id"`
+}
 type UpdateProjectInfoParameters struct {
 	ID          uuid.UUID `json:"id"`
 	Name        string    `json:"name"`
@@ -215,12 +226,17 @@ type ParametersRemoveMember struct {
 	ProjectId uuid.UUID `json:"project_id"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
+type ParametersRemoveGeoId struct {
+	GeoId     string    `json:"geo_id"`
+	ProjectId uuid.UUID `json:"project_id"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
 
 // geo_data get database name
 type GeoDatadbGeoData struct {
 	ID           uuid.UUID             `json:"id"`
 	UserID       uuid.UUID             `json:"user_id"`
-	ProjectID    uuid.NullUUID             `json:"project_id"`
+	ProjectID    uuid.NullUUID         `json:"project_id"`
 	Properties   pqtype.NullRawMessage `json:"properties"`
 	Color        sql.NullString        `json:"color"`
 	GeometryData pqtype.NullRawMessage `json:"geometry_data"`
@@ -236,7 +252,7 @@ func databaseGeoDataToGeoData(dbGeoData []database.GeoDatum) []GeoDatadbGeoData 
 		out = append(out, GeoDatadbGeoData{
 			ID:           db.ID,
 			UserID:       db.UserID,
-			ProjectID: db.ProjectID,
+			ProjectID:    db.ProjectID,
 			Properties:   db.Properties,
 			Color:        db.Color,
 			GeometryData: db.GeometryData,
@@ -252,7 +268,7 @@ func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 	data := GeoDatadbGeoData{
 		ID:           dbGeoData.ID,
 		UserID:       dbGeoData.UserID,
-		ProjectID: dbGeoData.ProjectID,
+		ProjectID:    dbGeoData.ProjectID,
 		Properties:   dbGeoData.Properties,
 		Color:        dbGeoData.Color,
 		GeometryData: dbGeoData.GeometryData,
@@ -266,7 +282,7 @@ func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 
 type InsertGeoDataParameters struct {
 	UserID       uuid.UUID       `json:"user_id"`
-	ProjectID       uuid.NullUUID       `json:"project_id"`
+	ProjectID    uuid.NullUUID   `json:"project_id"`
 	Color        string          `json:"color"`
 	Properties   json.RawMessage `json:"properties"`
 	GeometryData json.RawMessage `json:"geometry_data"`

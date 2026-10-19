@@ -21,14 +21,15 @@ INSERT INTO projects (
         name,
         creator_id,
         members,
+        geo_ids,
         description,
         created_at,
         updated_at,
         deleted_at,
         data_status
     )
-VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
-RETURNING id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 `
 
 type CreateProjectParams struct {
@@ -36,6 +37,7 @@ type CreateProjectParams struct {
 	Name        string
 	CreatorID   uuid.UUID
 	Members     pqtype.NullRawMessage
+	GeoIds      pqtype.NullRawMessage
 	Description sql.NullString
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -49,6 +51,7 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 		arg.Name,
 		arg.CreatorID,
 		arg.Members,
+		arg.GeoIds,
 		arg.Description,
 		arg.CreatedAt,
 		arg.UpdatedAt,
@@ -61,6 +64,7 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 		&i.Name,
 		&i.CreatorID,
 		&i.Members,
+		&i.GeoIds,
 		&i.Description,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -75,7 +79,7 @@ UPDATE projects
 SET deleted_at = $1,
     data_status = $2
 WHERE id = $3
-RETURNING id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 `
 
 type DeleteAProjectWithIdParams struct {
@@ -92,6 +96,7 @@ func (q *Queries) DeleteAProjectWithId(ctx context.Context, arg DeleteAProjectWi
 		&i.Name,
 		&i.CreatorID,
 		&i.Members,
+		&i.GeoIds,
 		&i.Description,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -102,7 +107,7 @@ func (q *Queries) DeleteAProjectWithId(ctx context.Context, arg DeleteAProjectWi
 }
 
 const getAllProjects = `-- name: GetAllProjects :many
-SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+SELECT id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 FROM projects
 `
 
@@ -120,6 +125,7 @@ func (q *Queries) GetAllProjects(ctx context.Context) ([]Project, error) {
 			&i.Name,
 			&i.CreatorID,
 			&i.Members,
+			&i.GeoIds,
 			&i.Description,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -140,7 +146,7 @@ func (q *Queries) GetAllProjects(ctx context.Context) ([]Project, error) {
 }
 
 const getAllProjectsWithSharedFromAUser = `-- name: GetAllProjectsWithSharedFromAUser :many
-SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+SELECT id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 FROM projects
 WHERE members @> jsonb_build_array($1::text)
 `
@@ -159,6 +165,7 @@ func (q *Queries) GetAllProjectsWithSharedFromAUser(ctx context.Context, dollar_
 			&i.Name,
 			&i.CreatorID,
 			&i.Members,
+			&i.GeoIds,
 			&i.Description,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -179,7 +186,7 @@ func (q *Queries) GetAllProjectsWithSharedFromAUser(ctx context.Context, dollar_
 }
 
 const getProjectsWithId = `-- name: GetProjectsWithId :one
-SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+SELECT id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 FROM projects
 WHERE id = $1
 `
@@ -192,6 +199,7 @@ func (q *Queries) GetProjectsWithId(ctx context.Context, id uuid.UUID) (Project,
 		&i.Name,
 		&i.CreatorID,
 		&i.Members,
+		&i.GeoIds,
 		&i.Description,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -202,7 +210,7 @@ func (q *Queries) GetProjectsWithId(ctx context.Context, id uuid.UUID) (Project,
 }
 
 const getProjectsWithUserId = `-- name: GetProjectsWithUserId :many
-SELECT id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+SELECT id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 FROM projects
 WHERE creator_id = $1
 `
@@ -221,6 +229,7 @@ func (q *Queries) GetProjectsWithUserId(ctx context.Context, creatorID uuid.UUID
 			&i.Name,
 			&i.CreatorID,
 			&i.Members,
+			&i.GeoIds,
 			&i.Description,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -240,6 +249,45 @@ func (q *Queries) GetProjectsWithUserId(ctx context.Context, creatorID uuid.UUID
 	return items, nil
 }
 
+const removeGeoDataWithGeoDataId = `-- name: RemoveGeoDataWithGeoDataId :one
+UPDATE projects
+SET geo_ids = COALESCE(
+        (
+            SELECT jsonb_agg(geo_id)
+            FROM jsonb_array_elements(projects.geo_ids) AS geo_id
+            WHERE geo_id <> to_jsonb($1::text)
+        ),
+        '[]'::jsonb
+    ),
+    updated_at = $2
+WHERE id = $3::uuid
+RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
+`
+
+type RemoveGeoDataWithGeoDataIdParams struct {
+	Column1   string
+	UpdatedAt time.Time
+	Column3   uuid.UUID
+}
+
+func (q *Queries) RemoveGeoDataWithGeoDataId(ctx context.Context, arg RemoveGeoDataWithGeoDataIdParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, removeGeoDataWithGeoDataId, arg.Column1, arg.UpdatedAt, arg.Column3)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.CreatorID,
+		&i.Members,
+		&i.GeoIds,
+		&i.Description,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const removeMemeberWithUserId = `-- name: RemoveMemeberWithUserId :one
 UPDATE projects
 SET members = COALESCE(
@@ -252,7 +300,7 @@ SET members = COALESCE(
     ),
     updated_at = $2
 WHERE id = $3::uuid
-RETURNING id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 `
 
 type RemoveMemeberWithUserIdParams struct {
@@ -269,6 +317,46 @@ func (q *Queries) RemoveMemeberWithUserId(ctx context.Context, arg RemoveMemeber
 		&i.Name,
 		&i.CreatorID,
 		&i.Members,
+		&i.GeoIds,
+		&i.Description,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
+const updateGeoDataIds = `-- name: UpdateGeoDataIds :one
+UPDATE projects
+SET geo_ids = COALESCE(geo_ids, '[]'::jsonb) || jsonb_build_array($1::jsonb),
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
+RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateGeoDataIdsParams struct {
+	Column1    json.RawMessage
+	UpdatedAt  time.Time
+	DataStatus string
+	ID         uuid.UUID
+}
+
+func (q *Queries) UpdateGeoDataIds(ctx context.Context, arg UpdateGeoDataIdsParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, updateGeoDataIds,
+		arg.Column1,
+		arg.UpdatedAt,
+		arg.DataStatus,
+		arg.ID,
+	)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.CreatorID,
+		&i.Members,
+		&i.GeoIds,
 		&i.Description,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -284,7 +372,7 @@ SET members = COALESCE(members, '[]'::jsonb) || jsonb_build_array($1::jsonb),
     updated_at = $2,
     data_status = $3
 WHERE id = $4
-RETURNING id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateMembersWithUserIdParams struct {
@@ -307,6 +395,7 @@ func (q *Queries) UpdateMembersWithUserId(ctx context.Context, arg UpdateMembers
 		&i.Name,
 		&i.CreatorID,
 		&i.Members,
+		&i.GeoIds,
 		&i.Description,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -323,7 +412,7 @@ SET name = $1,
     data_status = $3,
     updated_at = $4
 WHERE id = $5
-RETURNING id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateProjecInfoParams struct {
@@ -348,6 +437,7 @@ func (q *Queries) UpdateProjecInfo(ctx context.Context, arg UpdateProjecInfoPara
 		&i.Name,
 		&i.CreatorID,
 		&i.Members,
+		&i.GeoIds,
 		&i.Description,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -362,7 +452,7 @@ UPDATE projects
 SET data_status = $1,
     updated_at = $2
 WHERE id = $3
-RETURNING id, name, creator_id, members, description, created_at, updated_at, deleted_at, data_status
+RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateProjectStatusParams struct {
@@ -379,6 +469,7 @@ func (q *Queries) UpdateProjectStatus(ctx context.Context, arg UpdateProjectStat
 		&i.Name,
 		&i.CreatorID,
 		&i.Members,
+		&i.GeoIds,
 		&i.Description,
 		&i.CreatedAt,
 		&i.UpdatedAt,

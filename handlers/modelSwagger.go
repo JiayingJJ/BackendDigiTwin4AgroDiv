@@ -31,6 +31,7 @@ type CreateProjectsParametersSwagger struct {
 	Name        string    `json:"name"`
 	CreatorID   uuid.UUID `json:"creator_id"`
 	Members     []byte    `json:"members"`
+	GeoIds      []byte    `json:"geo_ids"`
 	Description string    `json:"description"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
@@ -41,6 +42,7 @@ type ProjectsdbProjectsSwagger struct {
 	Name        string     `json:"name"`
 	CreatorID   uuid.UUID  `json:"creator_id"`
 	Members     []byte     `json:"members"`
+	GeoIds      []byte     `json:"geo_ids"`
 	Description string     `json:"description"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
@@ -57,16 +59,16 @@ type UpdateProjectMembersParametersSwagger struct {
 
 // geodata
 type GeoDatadbGeoDataSwagger struct {
-	ID           uuid.UUID  `json:"id"`
-	UserID       uuid.UUID  `json:"user_id"`
-	Properties   []byte     `json:"properties"`
-	Color        string     `json:"color"`
+	ID           uuid.UUID     `json:"id"`
+	UserID       uuid.UUID     `json:"user_id"`
+	Properties   []byte        `json:"properties"`
+	Color        string        `json:"color"`
 	ProjectID    uuid.NullUUID `json:"project_id"`
-	GeometryData []byte     `json:"geometry_data"`
-	CreatedAt    time.Time  `json:"created_at"`
-	UpdatedAt    time.Time  `json:"updated_at"`
-	DeletedAt    *time.Time `json:"deleted_at"`
-	DataStatus   string     `json:"data_status"`
+	GeometryData []byte        `json:"geometry_data"`
+	CreatedAt    time.Time     `json:"created_at"`
+	UpdatedAt    time.Time     `json:"updated_at"`
+	DeletedAt    *time.Time    `json:"deleted_at"`
+	DataStatus   string        `json:"data_status"`
 }
 type UpdateGeoDataPropertiesParametersSwagger struct {
 	Properties []byte    `json:"properties"`

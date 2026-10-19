@@ -30,6 +30,7 @@ type Project struct {
 	Name        string
 	CreatorID   uuid.UUID
 	Members     pqtype.NullRawMessage
+	GeoIds      pqtype.NullRawMessage
 	Description sql.NullString
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
