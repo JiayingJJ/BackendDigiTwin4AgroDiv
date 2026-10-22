@@ -7,7 +7,7 @@ INSERT INTO geo_data (
         user_id,
         properties,
         color,
-        project_id,
+        project_ids,
         geometry_data,
         created_at,
         updated_at,

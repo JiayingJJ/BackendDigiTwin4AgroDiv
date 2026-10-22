@@ -34,7 +34,7 @@ func (cfg *ApiConfig) HandlerGetAllGeoData(w http.ResponseWriter, r *http.Reques
 // @Tags         geodata
 // @Accept       json
 // @Produce      json
-// @Param        geodata  body  GeoDatadbGeoDataSwagger  true  "User Daten"  SchemaExample({"user_id": "uuid", "project_id": "uuid", "color": "#xxxx", "properties": [{}], "geometry_data": {"type": "Polygon", "coordinates": []}, "created_at": "2026-07-19 12:21:10.659","updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
+// @Param        geodata  body  GeoDatadbGeoDataSwagger  true  "User Daten"  SchemaExample({"user_id": "uuid", "project_ids": [{"uuid1"}], "color": "#xxxx", "properties": [{}], "geometry_data": {"type": "Polygon", "coordinates": []}, "created_at": "2026-07-19 12:21:10.659","updated_at": "2026-07-19 12:21:10.659", "data_status": "pending"})
 // @Success      200   {object}  GeoDatadbGeoDataSwagger
 // @Failure      500
 // @Router       /geodata [post]
@@ -67,6 +67,10 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 		RawMessage: params.Properties,
 		Valid:      valid,
 	}
+	nullRawMsgProjectIds := pqtype.NullRawMessage{
+		RawMessage: params.ProjectIds,
+		Valid:      valid,
+	}
 	newGeoDataId := uuid.New()
 	var m map[string]any
 	// if nullRawMsgProperties.Valid {
@@ -90,7 +94,7 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
 		ID:           newGeoDataId,
 		UserID:       params.UserID,
-		ProjectID: params.ProjectID,
+		ProjectIds: nullRawMsgProjectIds,
 		Properties:   nullRawMsgProperties,
 		Color:        nsColor,
 		GeometryData: nullRawMsgGeometryData,
