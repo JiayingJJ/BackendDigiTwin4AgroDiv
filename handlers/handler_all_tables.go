@@ -3,14 +3,14 @@ package handlers
 import (
 	"encoding/json"
 	"fmt"
-	"log"
-	"net/http"
-	"strings"
-	"time"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
+	"log"
+	"net/http"
+	"strings"
+	"time"
 )
 
 type UserColumn struct {
@@ -81,6 +81,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 			Name:        p.Name,
 			CreatorID:   p.CreatorID,
 			Members:     p.Members,
+			GeoIds:      p.GeoIds,
 			Description: p.Description,
 			CreatedAt:   p.CreatedAt,
 			UpdatedAt:   p.UpdatedAt,
@@ -96,6 +97,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 			Name:        p.Name,
 			CreatorID:   p.CreatorID,
 			Members:     p.Members,
+			GeoIds:      p.GeoIds,
 			Description: p.Description,
 			CreatedAt:   p.CreatedAt,
 			UpdatedAt:   p.UpdatedAt,
