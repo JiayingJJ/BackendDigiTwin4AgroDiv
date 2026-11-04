@@ -15,13 +15,52 @@ import (
 	"github.com/sqlc-dev/pqtype"
 )
 
+const addProjectIdInGeoData = `-- name: AddProjectIdInGeoData :one
+UPDATE geo_data
+SET project_ids = COALESCE(project_ids, '[]'::jsonb) || jsonb_build_array($1::jsonb),
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
+`
+
+type AddProjectIdInGeoDataParams struct {
+	Column1    json.RawMessage
+	UpdatedAt  time.Time
+	DataStatus string
+	ID         uuid.UUID
+}
+
+func (q *Queries) AddProjectIdInGeoData(ctx context.Context, arg AddProjectIdInGeoDataParams) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, addProjectIdInGeoData,
+		arg.Column1,
+		arg.UpdatedAt,
+		arg.DataStatus,
+		arg.ID,
+	)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Properties,
+		&i.Color,
+		&i.ProjectIds,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const createGeoData = `-- name: CreateGeoData :one
 INSERT INTO geo_data (
         id,
         user_id,
         properties,
         color,
-        project_id,
+        project_ids,
         geometry_data,
         created_at,
         updated_at,
@@ -29,7 +68,7 @@ INSERT INTO geo_data (
         data_status
     )
 VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-RETURNING id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type CreateGeoDataParams struct {
@@ -37,7 +76,7 @@ type CreateGeoDataParams struct {
 	UserID       uuid.UUID
 	Properties   pqtype.NullRawMessage
 	Color        sql.NullString
-	ProjectID    uuid.NullUUID
+	ProjectIds   pqtype.NullRawMessage
 	GeometryData pqtype.NullRawMessage
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
@@ -51,7 +90,7 @@ func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (G
 		arg.UserID,
 		arg.Properties,
 		arg.Color,
-		arg.ProjectID,
+		arg.ProjectIds,
 		arg.GeometryData,
 		arg.CreatedAt,
 		arg.UpdatedAt,
@@ -64,7 +103,7 @@ func (q *Queries) CreateGeoData(ctx context.Context, arg CreateGeoDataParams) (G
 		&i.UserID,
 		&i.Properties,
 		&i.Color,
-		&i.ProjectID,
+		&i.ProjectIds,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -79,7 +118,7 @@ UPDATE geo_data
 SET deleted_at = $1,
     data_status = $2
 WHERE id = $3
-RETURNING id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type DeleteGeoDataWithIdParams struct {
@@ -96,7 +135,7 @@ func (q *Queries) DeleteGeoDataWithId(ctx context.Context, arg DeleteGeoDataWith
 		&i.UserID,
 		&i.Properties,
 		&i.Color,
-		&i.ProjectID,
+		&i.ProjectIds,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -107,7 +146,7 @@ func (q *Queries) DeleteGeoDataWithId(ctx context.Context, arg DeleteGeoDataWith
 }
 
 const getAllGeoData = `-- name: GetAllGeoData :many
-SELECT id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 `
 
@@ -125,7 +164,7 @@ func (q *Queries) GetAllGeoData(ctx context.Context) ([]GeoDatum, error) {
 			&i.UserID,
 			&i.Properties,
 			&i.Color,
-			&i.ProjectID,
+			&i.ProjectIds,
 			&i.GeometryData,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -146,7 +185,7 @@ func (q *Queries) GetAllGeoData(ctx context.Context) ([]GeoDatum, error) {
 }
 
 const getGeoDataWithId = `-- name: GetGeoDataWithId :many
-SELECT id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 WHERE id = $1
 `
@@ -165,7 +204,7 @@ func (q *Queries) GetGeoDataWithId(ctx context.Context, id uuid.UUID) ([]GeoDatu
 			&i.UserID,
 			&i.Properties,
 			&i.Color,
-			&i.ProjectID,
+			&i.ProjectIds,
 			&i.GeometryData,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -186,7 +225,7 @@ func (q *Queries) GetGeoDataWithId(ctx context.Context, id uuid.UUID) ([]GeoDatu
 }
 
 const getGeoDataWithUserId = `-- name: GetGeoDataWithUserId :many
-SELECT id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+SELECT id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 WHERE user_id = $1
 `
@@ -205,7 +244,7 @@ func (q *Queries) GetGeoDataWithUserId(ctx context.Context, userID uuid.UUID) ([
 			&i.UserID,
 			&i.Properties,
 			&i.Color,
-			&i.ProjectID,
+			&i.ProjectIds,
 			&i.GeometryData,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -241,7 +280,7 @@ SET properties = COALESCE(
     updated_at = $2,
     data_status = $3
 WHERE g.id = $4
-RETURNING id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type RemoveColumnInGeoDataPropertiesParams struct {
@@ -264,7 +303,46 @@ func (q *Queries) RemoveColumnInGeoDataProperties(ctx context.Context, arg Remov
 		&i.UserID,
 		&i.Properties,
 		&i.Color,
-		&i.ProjectID,
+		&i.ProjectIds,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
+const removeProjectIdInGeoData = `-- name: RemoveProjectIdInGeoData :one
+UPDATE geo_data
+SET project_ids = COALESCE(
+        (
+            SELECT jsonb_agg(project_id)
+            FROM jsonb_array_elements(geo_data.project_ids) AS project_id
+            WHERE project_id <> to_jsonb($1::text)
+        ),
+        '[]'::jsonb
+    ),
+    updated_at = $2
+WHERE id = $3::uuid
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
+`
+
+type RemoveProjectIdInGeoDataParams struct {
+	Column1   string
+	UpdatedAt time.Time
+	Column3   uuid.UUID
+}
+
+func (q *Queries) RemoveProjectIdInGeoData(ctx context.Context, arg RemoveProjectIdInGeoDataParams) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, removeProjectIdInGeoData, arg.Column1, arg.UpdatedAt, arg.Column3)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Properties,
+		&i.Color,
+		&i.ProjectIds,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -280,7 +358,7 @@ SET color = $1,
     updated_at = $2,
     data_status = $3
 WHERE id = $4
-RETURNING id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateGeoDataColorParams struct {
@@ -303,7 +381,7 @@ func (q *Queries) UpdateGeoDataColor(ctx context.Context, arg UpdateGeoDataColor
 		&i.UserID,
 		&i.Properties,
 		&i.Color,
-		&i.ProjectID,
+		&i.ProjectIds,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -324,7 +402,7 @@ SET properties = jsonb_set(
     updated_at = $2,
     data_status = $3
 WHERE id = $4
-RETURNING id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateGeoDataColorInPropertiesParams struct {
@@ -347,7 +425,7 @@ func (q *Queries) UpdateGeoDataColorInProperties(ctx context.Context, arg Update
 		&i.UserID,
 		&i.Properties,
 		&i.Color,
-		&i.ProjectID,
+		&i.ProjectIds,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -363,7 +441,7 @@ SET properties = COALESCE(properties, '[]'::jsonb) || jsonb_build_array($1::json
     updated_at = $2,
     data_status = $3
 WHERE id = $4
-RETURNING id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateGeoDataPropertiesParams struct {
@@ -386,7 +464,7 @@ func (q *Queries) UpdateGeoDataProperties(ctx context.Context, arg UpdateGeoData
 		&i.UserID,
 		&i.Properties,
 		&i.Color,
-		&i.ProjectID,
+		&i.ProjectIds,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -401,7 +479,7 @@ UPDATE geo_data
 SET data_status = $1,
     updated_at = $2
 WHERE id = $3
-RETURNING id, user_id, properties, color, project_id, geometry_data, created_at, updated_at, deleted_at, data_status
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
 type UpdateGeoDataStatusParams struct {
@@ -418,7 +496,7 @@ func (q *Queries) UpdateGeoDataStatus(ctx context.Context, arg UpdateGeoDataStat
 		&i.UserID,
 		&i.Properties,
 		&i.Color,
-		&i.ProjectID,
+		&i.ProjectIds,
 		&i.GeometryData,
 		&i.CreatedAt,
 		&i.UpdatedAt,

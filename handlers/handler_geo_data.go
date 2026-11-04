@@ -94,7 +94,7 @@ func (cfg *ApiConfig) HandlerInsertGeoData(w http.ResponseWriter, r *http.Reques
 	geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
 		ID:           newGeoDataId,
 		UserID:       params.UserID,
-		ProjectIds: nullRawMsgProjectIds,
+		ProjectIds:   nullRawMsgProjectIds,
 		Properties:   nullRawMsgProperties,
 		Color:        nsColor,
 		GeometryData: nullRawMsgGeometryData,
@@ -279,7 +279,8 @@ func (cfg *ApiConfig) HandlerRemoveColumnInGeoDataProperties(w http.ResponseWrit
 	log.Println("geo_data: ", geo_data)
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
-	// v1Router.Get("/geodata/{geo_id}", apiCfg.HandlerGetGeoDataWithId)
+
+// v1Router.Get("/geodata/{geo_id}", apiCfg.HandlerGetGeoDataWithId)
 func (cfg *ApiConfig) HandlerGetGeoDataWithId(w http.ResponseWriter, r *http.Request) {
 	geoId := chi.URLParam(r, "geo_id")
 	if geoId == "" {
@@ -292,4 +293,43 @@ func (cfg *ApiConfig) HandlerGetGeoDataWithId(w http.ResponseWriter, r *http.Req
 	}
 	geo_data, err := cfg.DB.GetGeoDataWithId(r.Context(), parsed)
 	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
+}
+
+// v1Router.Put("/geodata/update/projectids", apiCfg.HandlerUpdateProjectIdsInGeoData)
+
+func (cfg *ApiConfig) HandlerUpdateProjectIdsInGeoData(w http.ResponseWriter, r *http.Request) {
+	decoder := json.NewDecoder(r.Body)
+	params := UpdateProjectIdsInGeoDataParameters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	log.Printf("params.Properties: %s", string(params.ProjectIds))
+
+	geo_data, err := cfg.DB.AddProjectIdInGeoData(r.Context(), database.AddProjectIdInGeoDataParams{
+		Column1:    params.ProjectIds,
+		UpdatedAt:  params.UpdatedAt,
+		DataStatus: params.DataStatus,
+		ID:         params.ID,
+	})
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
+}
+
+// v1Router.Put("/geodata/remove/projectid", apiCfg.HandlerRemoveProjectIdInGeoData)
+func (cfg *ApiConfig) HandlerRemoveProjectIdInGeoData(w http.ResponseWriter, r *http.Request) {
+	decoder := json.NewDecoder(r.Body)
+	params := ParametersRemoveGeoId{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
+		return
+	}
+	geo_data, err := cfg.DB.RemoveProjectIdInGeoData(r.Context(), database.RemoveProjectIdInGeoDataParams{
+		Column3:   params.ProjectId,
+		UpdatedAt: params.UpdatedAt,
+		Column1:   params.GeoId,
+	})
+	log.Println("updated geo_data remove project_id: ", geo_data)
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }

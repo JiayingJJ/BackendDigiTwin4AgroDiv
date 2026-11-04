@@ -79,3 +79,23 @@ SET properties = COALESCE(
     data_status = sqlc.arg(data_status)
 WHERE g.id = sqlc.arg(geo_data_id)
 RETURNING *;
+-- name: AddProjectIdInGeoData :one
+UPDATE geo_data
+SET project_ids = COALESCE(project_ids, '[]'::jsonb) || jsonb_build_array($1::jsonb),
+    updated_at = $2,
+    data_status = $3
+WHERE id = $4
+RETURNING *;
+-- name: RemoveProjectIdInGeoData :one
+UPDATE geo_data
+SET project_ids = COALESCE(
+        (
+            SELECT jsonb_agg(project_id)
+            FROM jsonb_array_elements(geo_data.project_ids) AS project_id
+            WHERE project_id <> to_jsonb($1::text)
+        ),
+        '[]'::jsonb
+    ),
+    updated_at = $2
+WHERE id = $3::uuid
+RETURNING *;

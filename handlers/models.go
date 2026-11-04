@@ -281,14 +281,14 @@ func databaseGeoDateToGeoDate(dbGeoData database.GeoDatum) GeoDatadbGeoData {
 }
 
 type InsertGeoDataParameters struct {
-	UserID       uuid.UUID             `json:"user_id"`
+	UserID       uuid.UUID       `json:"user_id"`
 	ProjectIds   json.RawMessage `json:"project_ids"`
-	Color        string                `json:"color"`
-	Properties   json.RawMessage       `json:"properties"`
-	GeometryData json.RawMessage       `json:"geometry_data"`
-	CreatedAt    time.Time             `json:"created_at"`
-	UpdatedAt    time.Time             `json:"updated_at"`
-	DataStatus   string                `json:"data_status"`
+	Color        string          `json:"color"`
+	Properties   json.RawMessage `json:"properties"`
+	GeometryData json.RawMessage `json:"geometry_data"`
+	CreatedAt    time.Time       `json:"created_at"`
+	UpdatedAt    time.Time       `json:"updated_at"`
+	DataStatus   string          `json:"data_status"`
 }
 
 type UpdateGeoDataPropertiesParameters struct {
@@ -309,6 +309,17 @@ type RemoveColumnInGeoDataPropertiesParameters struct {
 	TableID    uuid.UUID `json:"table_id"`
 	UpdatedAt  time.Time `json:"updated_at"`
 	DataStatus string    `json:"data_status"`
+}
+type UpdateProjectIdsInGeoDataParameters struct {
+	ProjectIds json.RawMessage `json:"project_ids"`
+	UpdatedAt  time.Time       `json:"updated_at"`
+	DataStatus string          `json:"data_status"`
+	ID         uuid.UUID       `json:"id"`
+}
+type ParametersRemoveProjectId struct {
+	GeoId     string    `json:"geo_id"`
+	ProjectId uuid.UUID `json:"project_id"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // user get database name
