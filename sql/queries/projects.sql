@@ -88,3 +88,7 @@ SET geo_ids = COALESCE(
     updated_at = $2
 WHERE id = $3::uuid
 RETURNING *;
+-- name: GetGeoDataInfoFromProjectsWithShared :many
+SELECT geo_ids
+FROM projects
+WHERE members @> jsonb_build_array($1::text);

@@ -3,12 +3,13 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
+	"net/http"
+
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
-	"log"
-	"net/http"
 )
 
 // HandlerGetAllGeoData godoc
@@ -332,4 +333,37 @@ func (cfg *ApiConfig) HandlerRemoveProjectIdInGeoData(w http.ResponseWriter, r *
 	})
 	log.Println("updated geo_data remove project_id: ", geo_data)
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
+}
+
+// v1Router.Get("/geodata/user/all/{user_id}", apiCfg.HandlerGetOwnedAndSharedGeoDataWithUserId)
+func (cfg *ApiConfig) HandlerGetOwnedAndSharedGeoDataWithUserId(w http.ResponseWriter, r *http.Request) {
+	userId := chi.URLParam(r, "user_id")
+	if userId == "" {
+		respondWithError(w, http.StatusBadRequest, "userId is required")
+		return
+	}
+	parsed, err := uuid.Parse(userId)
+	if err != nil {
+		return
+	}
+	geo_data_owned, err := cfg.DB.GetGeoDataWithUserId(r.Context(), parsed)
+	projects, err := cfg.DB.GetGeoDataInfoFromProjectsWithShared(r.Context(), userId)
+	var ids []string
+	var geo_data_all []database.GeoDatum
+	geo_data_all = append(geo_data_all, geo_data_owned...)
+	for _, project := range projects {
+		if err := json.Unmarshal(project.RawMessage, &ids); err != nil {
+			continue
+		}
+	}
+
+	for _, id := range ids {
+		idUuid, err := uuid.Parse(id)
+		if err != nil {
+			return
+		}
+		geo_data, err := cfg.DB.GetGeoDataWithId(r.Context(), idUuid)
+		geo_data_all = append(geo_data_all, geo_data...)
+	}
+	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data_all))
 }

@@ -185,6 +185,35 @@ func (q *Queries) GetAllProjectsWithSharedFromAUser(ctx context.Context, dollar_
 	return items, nil
 }
 
+const getGeoDataInfoFromProjectsWithShared = `-- name: GetGeoDataInfoFromProjectsWithShared :many
+SELECT geo_ids
+FROM projects
+WHERE members @> jsonb_build_array($1::text)
+`
+
+func (q *Queries) GetGeoDataInfoFromProjectsWithShared(ctx context.Context, dollar_1 string) ([]pqtype.NullRawMessage, error) {
+	rows, err := q.db.QueryContext(ctx, getGeoDataInfoFromProjectsWithShared, dollar_1)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []pqtype.NullRawMessage
+	for rows.Next() {
+		var geo_ids pqtype.NullRawMessage
+		if err := rows.Scan(&geo_ids); err != nil {
+			return nil, err
+		}
+		items = append(items, geo_ids)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getProjectsWithId = `-- name: GetProjectsWithId :one
 SELECT id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 FROM projects
