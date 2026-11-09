@@ -316,9 +316,10 @@ type UpdateProjectIdsInGeoDataParameters struct {
 	DataStatus string          `json:"data_status"`
 	ID         uuid.UUID       `json:"id"`
 }
+
 type ParametersRemoveProjectId struct {
-	GeoId     string    `json:"geo_id"`
-	ProjectId uuid.UUID `json:"project_id"`
+	GeoId     uuid.UUID `json:"geo_id"`
+	ProjectId string    `json:"project_id"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
 

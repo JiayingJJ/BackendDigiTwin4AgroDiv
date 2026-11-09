@@ -320,16 +320,16 @@ func (cfg *ApiConfig) HandlerUpdateProjectIdsInGeoData(w http.ResponseWriter, r 
 // v1Router.Put("/geodata/remove/projectid", apiCfg.HandlerRemoveProjectIdInGeoData)
 func (cfg *ApiConfig) HandlerRemoveProjectIdInGeoData(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
-	params := ParametersRemoveGeoId{}
+	params := ParametersRemoveProjectId{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
 	geo_data, err := cfg.DB.RemoveProjectIdInGeoData(r.Context(), database.RemoveProjectIdInGeoDataParams{
-		Column3:   params.ProjectId,
+		Column3:   params.GeoId,
 		UpdatedAt: params.UpdatedAt,
-		Column1:   params.GeoId,
+		Column1:   params.ProjectId,
 	})
 	log.Println("updated geo_data remove project_id: ", geo_data)
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
