@@ -92,3 +92,7 @@ RETURNING *;
 SELECT geo_ids
 FROM projects
 WHERE members @> jsonb_build_array($1::text);
+-- name: GetProjectIdsFromProjectsWithShared :many
+SELECT id
+FROM projects
+WHERE members @> jsonb_build_array($1::text);
