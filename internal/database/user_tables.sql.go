@@ -139,6 +139,50 @@ func (q *Queries) GetAllDataWithStatusInfo(ctx context.Context, dataStatus strin
 	return items, nil
 }
 
+const getAllSharedUserTablesWithProjectId = `-- name: GetAllSharedUserTablesWithProjectId :many
+SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
+FROM user_tables
+WHERE project_id = $1 AND user_id <> $2
+`
+
+type GetAllSharedUserTablesWithProjectIdParams struct {
+	ProjectID uuid.NullUUID
+	UserID    uuid.UUID
+}
+
+func (q *Queries) GetAllSharedUserTablesWithProjectId(ctx context.Context, arg GetAllSharedUserTablesWithProjectIdParams) ([]UserTable, error) {
+	rows, err := q.db.QueryContext(ctx, getAllSharedUserTablesWithProjectId, arg.ProjectID, arg.UserID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []UserTable
+	for rows.Next() {
+		var i UserTable
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.TableName,
+			&i.ProjectID,
+			&i.ColumnsInTable,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+			&i.DataStatus,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getAllUserTables = `-- name: GetAllUserTables :many
 SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 FROM user_tables
