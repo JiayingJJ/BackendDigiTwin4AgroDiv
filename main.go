@@ -88,6 +88,7 @@ func main() {
 	v1Router.Get("/usertable/{table_id}/column", apiCfg.HandlerGetAllTableData)
 	
 	v1Router.Post("/usertable/{table_id}/column/geodata", apiCfg.HandlerUpdateGeoDataIdInUserTableWithId)
+	v1Router.Get("/usertable/user/all/{user_id}", apiCfg.HandlerGetOwnedAndSharedUserTablesWithUserId)
 	
 	v1Router.Get("/geodata", apiCfg.HandlerGetAllGeoData)
 	v1Router.Post("/geodata", apiCfg.HandlerInsertGeoData)

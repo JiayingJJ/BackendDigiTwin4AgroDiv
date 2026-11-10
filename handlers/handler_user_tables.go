@@ -4,14 +4,14 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"log"
-	"net/http"
-	"regexp"
-	"strings"
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
+	"log"
+	"net/http"
+	"regexp"
+	"strings"
 )
 
 func mapToSQLType(jsonType string) string {
@@ -618,4 +618,39 @@ func (cfg *ApiConfig) HandlerRemoveProjectInUserTable(w http.ResponseWriter, r *
 	})
 	log.Println("updated user_table: ", user_table)
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
+}
+
+// v1Router.Get("/usertable/user/all/{user_id}", apiCfg.HandlerGetOwnedAndSharedUserTablesWithUserId)
+func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
+	var user_tables_all []database.UserTable
+	user_id := chi.URLParam(r, "user_id")
+	userIdUUID, err := uuid.Parse(user_id)
+	if user_id == "" {
+		http.Error(w, "invalid user_id: not a valid UUID", http.StatusBadRequest)
+		respondWithError(w, http.StatusBadRequest, "invalid user_id: not a valid UUID")
+		return
+	}
+
+	user_tables_data, err := cfg.DB.GetUserTablesWithUserId(r.Context(), userIdUUID)
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_tables_data")
+		return
+	}
+	user_tables_all = append(user_tables_all, user_tables_data...)
+	projects, err := cfg.DB.GetProjectIdsFromProjectsWithShared(r.Context(), user_id)
+	for _, project := range projects {
+		nullUUID := uuid.NullUUID{
+			UUID:  project,
+			Valid: true,
+		}
+		user_tables_data_shared, err := cfg.DB.GetAllSharedUserTablesWithProjectId(r.Context(), database.GetAllSharedUserTablesWithProjectIdParams{
+			ProjectID: nullUUID,
+			UserID:    userIdUUID})
+		if err != nil {
+			return
+		}
+		user_tables_all = append(user_tables_all, user_tables_data_shared...)
+	}
+	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_all))
 }
