@@ -64,3 +64,7 @@ SET project_id = NULL,
     updated_at = $2
 WHERE id = $3
 RETURNING *;
+-- name: GetAllSharedUserTablesWithProjectId :many
+SELECT *
+FROM user_tables
+WHERE project_id = $1 AND user_id <> $2;
