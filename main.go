@@ -112,10 +112,11 @@ func main() {
 	v1Router.Put("/projects/project/setDataStatus", apiCfg.HandlerUpdateProjectStatus)
 	v1Router.Put("/projects/project/members", apiCfg.HandlerUpdateProjectMembers)
 	v1Router.Put("/projects/project/remove/member", apiCfg.HandlerRemoveMemberWithUserId)
-	v1Router.Get("/projects/all/{user_id}", apiCfg.HandlerGetAllProjectsWithSharedFromAUser)
+	v1Router.Get("/projects/shared/{user_id}", apiCfg.HandlerGetAllProjectsWithSharedFromAUser)
 	v1Router.Post("/projects/project/update/info", apiCfg.HandlerUpdateProjectInfo)
 	v1Router.Put("/projects/project/geoids", apiCfg.HandlerUpdateProjectGeoIds)
 	v1Router.Put("/projects/project/remove/geoid", apiCfg.HandlerRemoveGeoIdsWithGeoDataId)
+	v1Router.Get("/projects/all/{user_id}", apiCfg.HandlerGetOwnedAndSharedProjectsWithUserId)
 
 	v1Router.Get("/api/data/{user_id}", apiCfg.HandlerGetInfosWithUserId)
 	v1Router.Post("/api/update/data", apiCfg.HandlerUpdateData)

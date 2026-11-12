@@ -213,7 +213,7 @@ func (cfg *ApiConfig) HandlerUpdateProjectMembers(w http.ResponseWriter, r *http
 // @Tags         projects
 // @Success      200  {array}   ProjectsdbProjectsSwagger
 // @Failure      500
-// @Router      /projects/all/{user_id} [get]
+// @Router      /projects/shared/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetAllProjectsWithSharedFromAUser(w http.ResponseWriter, r *http.Request) {
 	user_id := chi.URLParam(r, "user_id")
 	log.Println("user_id: ", user_id)
@@ -342,4 +342,37 @@ func (cfg *ApiConfig) HandlerRemoveGeoIdsWithGeoDataId(w http.ResponseWriter, r 
 	})
 	log.Println("updated project remove geo_id: ", project)
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
+}
+
+// HandlerGetOwnedAndSharedProjectsWithUserId godoc
+// @Summary      Get owned and shared projects with user id
+// @Description  Get owned and shared projects with user id
+// @Tags         projects
+// @Success      200  {array}   ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router      /projects/all/{user_id} [get]
+func (cfg *ApiConfig) HandlerGetOwnedAndSharedProjectsWithUserId(w http.ResponseWriter, r *http.Request) {
+	var projects_all []database.Project
+
+	user_id := chi.URLParam(r, "user_id")
+	log.Println("user_id: ", user_id)
+
+	if user_id == "" {
+		respondWithError(w, http.StatusBadRequest, "Id is required")
+		return
+	}
+	idUUID, err := uuid.Parse(user_id)
+
+	projects_owned, err := cfg.DB.GetProjectsWithUserId(r.Context(), idUUID)
+	projects_all = append(projects_all, projects_owned...)
+
+	projects_shared, err := cfg.DB.GetAllProjectsWithSharedFromAUser(r.Context(), user_id)
+	projects_all = append(projects_all, projects_shared...)
+
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get projects")
+		return
+	}
+	respondWithJson(w, http.StatusOK, databaseProjectsToProjects(projects_all))
 }
