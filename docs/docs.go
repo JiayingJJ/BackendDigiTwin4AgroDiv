@@ -973,10 +973,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.ProjectsdbProjectsSwagger"
-                        }
+                        "description": "OK"
                     },
                     "500": {
                         "description": "Internal Server Error"
@@ -1188,6 +1185,29 @@ const docTemplate = `{
                 }
             }
         },
+        "/usertable/user/all/{user_id}": {
+            "get": {
+                "description": "Returns all user_tables with user id, include created user_tables from this user and shared user_tables for this user",
+                "tags": [
+                    "usertables"
+                ],
+                "summary": "Retrieve all user_tables with user id",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/handlers.UserTablesdbUserTablesSwagger"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
         "/usertable/{table_id}": {
             "delete": {
                 "description": "Delete user_tables with id",
@@ -1381,6 +1401,37 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/usertablesid/remove": {
+            "delete": {
+                "description": "Delete a usertable_id with id",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "usertable_id"
+                ],
+                "summary": "Delete a usertable_id with id",
+                "parameters": [
+                    {
+                        "description": "updata statue",
+                        "name": "usertable_id",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.DeleteUserTableIdParameters"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -1398,6 +1449,12 @@ const docTemplate = `{
                 },
                 "description": {
                     "type": "string"
+                },
+                "geo_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
                 },
                 "members": {
                     "type": "array",
@@ -1467,6 +1524,23 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.DeleteUserTableIdParameters": {
+            "type": "object",
+            "properties": {
+                "data_status": {
+                    "type": "string"
+                },
+                "deleted_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "table_id": {
+                    "type": "string"
+                }
+            }
+        },
         "handlers.GeoDataWithTableIdSwagger": {
             "type": "object",
             "properties": {
@@ -1504,6 +1578,12 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "project_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
                 },
                 "properties": {
                     "type": "array",
@@ -1603,6 +1683,12 @@ const docTemplate = `{
                 },
                 "description": {
                     "type": "string"
+                },
+                "geo_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
                 },
                 "id": {
                     "type": "string"

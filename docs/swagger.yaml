@@ -10,6 +10,10 @@ definitions:
         type: string
       description:
         type: string
+      geo_ids:
+        items:
+          type: integer
+        type: array
       members:
         items:
           type: integer
@@ -54,6 +58,17 @@ definitions:
       deleted_at:
         type: string
     type: object
+  handlers.DeleteUserTableIdParameters:
+    properties:
+      data_status:
+        type: string
+      deleted_at:
+        type: string
+      id:
+        type: string
+      table_id:
+        type: string
+    type: object
   handlers.GeoDataWithTableIdSwagger:
     properties:
       data_geo:
@@ -79,6 +94,10 @@ definitions:
         type: array
       id:
         type: string
+      project_ids:
+        items:
+          type: integer
+        type: array
       properties:
         items:
           type: integer
@@ -143,6 +162,10 @@ definitions:
         type: string
       description:
         type: string
+      geo_ids:
+        items:
+          type: integer
+        type: array
       id:
         type: string
       members:
@@ -1085,8 +1108,6 @@ paths:
       responses:
         "200":
           description: OK
-          schema:
-            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
         "500":
           description: Internal Server Error
       summary: Update user_table_id object status
@@ -1224,6 +1245,22 @@ paths:
       summary: Update columns in user_table_id
       tags:
       - usertable_id
+  /usertable/user/all/{user_id}:
+    get:
+      description: Returns all user_tables with user id, include created user_tables
+        from this user and shared user_tables for this user
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Retrieve all user_tables with user id
+      tags:
+      - usertables
   /usertables:
     get:
       description: Returns all user_tables
@@ -1269,4 +1306,24 @@ paths:
       summary: Get user_tables with user id
       tags:
       - usertables
+  /usertablesid/remove:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a usertable_id with id
+      parameters:
+      - description: updata statue
+        in: body
+        name: usertable_id
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.DeleteUserTableIdParameters'
+      responses:
+        "200":
+          description: OK
+        "500":
+          description: Internal Server Error
+      summary: Delete a usertable_id with id
+      tags:
+      - usertable_id
 swagger: "2.0"

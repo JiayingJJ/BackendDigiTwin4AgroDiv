@@ -620,7 +620,13 @@ func (cfg *ApiConfig) HandlerRemoveProjectInUserTable(w http.ResponseWriter, r *
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
 
-// v1Router.Get("/usertable/user/all/{user_id}", apiCfg.HandlerGetOwnedAndSharedUserTablesWithUserId)
+// HandlerGetOwnedAndSharedUserTablesWithUserId godoc
+// @Summary      Retrieve all user_tables with user id
+// @Description  Returns all user_tables with user id, include created user_tables from this user and shared user_tables for this user
+// @Tags         usertables
+// @Success      200  {array}   UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertable/user/all/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
 	var user_tables_all []database.UserTable
 	user_id := chi.URLParam(r, "user_id")
