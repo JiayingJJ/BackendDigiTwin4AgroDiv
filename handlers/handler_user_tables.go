@@ -626,7 +626,7 @@ func (cfg *ApiConfig) HandlerRemoveProjectInUserTable(w http.ResponseWriter, r *
 // @Tags         usertables
 // @Success      200  {array}   UserTablesdbUserTablesSwagger
 // @Failure      500
-// @Router       /usertable/user/all/{user_id} [get]
+// @Router       /usertables/user/all/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
 	var user_tables_all []database.UserTable
 	user_id := chi.URLParam(r, "user_id")
