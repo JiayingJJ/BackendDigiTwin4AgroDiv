@@ -290,8 +290,15 @@ func (cfg *ApiConfig) HandlerRemoveMemberWithUserId(w http.ResponseWriter, r *ht
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
 
-// v1Router.Put("/projects/project/geoids", apiCfg.HandlerUpdateProjectGeoIds)
-
+// HandlerUpdateProjectGeoIds godoc
+// @Summary      Update geo_ids in a project
+// @Description  Update geo_ids in a project
+// @Tags         projects
+// @Produce      json
+// @Param        project  body UpdateProjectGeoIdsParametersSwagger  true  "Project and geoIds Daten"  SchemaExample({"geo_ids": [], "id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200  {object}  ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router       /projects/project/geoids [put]
 func (cfg *ApiConfig) HandlerUpdateProjectGeoIds(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 	params := UpdateProjectGeoIdsParameters{}
@@ -311,8 +318,15 @@ func (cfg *ApiConfig) HandlerUpdateProjectGeoIds(w http.ResponseWriter, r *http.
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
 
-// v1Router.Put("/projects/project/remove/geoid", apiCfg.HandlerRemoveGeoIdsWithGeoDataId)
-
+// HandlerRemoveGeoIdsWithGeoDataId godoc
+// @Summary      Remove a geo_id in a project
+// @Description  Remove a geo_id in a project
+// @Tags         projects
+// @Produce      json
+// @Param        project  body ParametersRemoveGeoId  true  "Project and geoId Daten"  SchemaExample({"geo_id": "uuid", "project_id": "uuid", "updated_at": "2026-07-19 12:21:10.561", "data_status": "pending"})
+// @Success      200  {object}  ProjectsdbProjectsSwagger
+// @Failure      500
+// @Router       /projects/project/remove/geoid [put]
 func (cfg *ApiConfig) HandlerRemoveGeoIdsWithGeoDataId(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 	params := ParametersRemoveGeoId{}

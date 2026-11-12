@@ -457,6 +457,40 @@ const docTemplate = `{
                 }
             }
         },
+        "/projects/project/geoids": {
+            "put": {
+                "description": "Update geo_ids in a project",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Update geo_ids in a project",
+                "parameters": [
+                    {
+                        "description": "Project and geoIds Daten",
+                        "name": "project",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.UpdateProjectGeoIdsParametersSwagger"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ProjectsdbProjectsSwagger"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
         "/projects/project/members": {
             "put": {
                 "description": "Add a member in a project with user id",
@@ -475,6 +509,40 @@ const docTemplate = `{
                         "required": true,
                         "schema": {
                             "$ref": "#/definitions/handlers.UpdateProjectMembersParametersSwagger"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ProjectsdbProjectsSwagger"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
+        "/projects/project/remove/geoid": {
+            "put": {
+                "description": "Remove a geo_id in a project",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Remove a geo_id in a project",
+                "parameters": [
+                    {
+                        "description": "Project and geoId Daten",
+                        "name": "project",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ParametersRemoveGeoId"
                         }
                     }
                 ],
@@ -1635,6 +1703,20 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.ParametersRemoveGeoId": {
+            "type": "object",
+            "properties": {
+                "geo_id": {
+                    "type": "string"
+                },
+                "project_id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
         "handlers.ParametersRemoveMember": {
             "type": "object",
             "properties": {
@@ -1844,6 +1926,26 @@ const docTemplate = `{
                     "items": {
                         "type": "integer"
                     }
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.UpdateProjectGeoIdsParametersSwagger": {
+            "type": "object",
+            "properties": {
+                "data_status": {
+                    "type": "string"
+                },
+                "geo_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "id": {
+                    "type": "string"
                 },
                 "updated_at": {
                     "type": "string"

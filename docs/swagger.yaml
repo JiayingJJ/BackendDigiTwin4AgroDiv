@@ -130,6 +130,15 @@ definitions:
       table_id:
         type: string
     type: object
+  handlers.ParametersRemoveGeoId:
+    properties:
+      geo_id:
+        type: string
+      project_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
   handlers.ParametersRemoveMember:
     properties:
       member_id:
@@ -267,6 +276,19 @@ definitions:
         items:
           type: integer
         type: array
+      updated_at:
+        type: string
+    type: object
+  handlers.UpdateProjectGeoIdsParametersSwagger:
+    properties:
+      data_status:
+        type: string
+      geo_ids:
+        items:
+          type: integer
+        type: array
+      id:
+        type: string
       updated_at:
         type: string
     type: object
@@ -720,6 +742,28 @@ paths:
       summary: Get a project with project id
       tags:
       - projects
+  /projects/project/geoids:
+    put:
+      description: Update geo_ids in a project
+      parameters:
+      - description: Project and geoIds Daten
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateProjectGeoIdsParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Update geo_ids in a project
+      tags:
+      - projects
   /projects/project/members:
     put:
       description: Add a member in a project with user id
@@ -740,6 +784,28 @@ paths:
         "500":
           description: Internal Server Error
       summary: Add a member in a project
+      tags:
+      - projects
+  /projects/project/remove/geoid:
+    put:
+      description: Remove a geo_id in a project
+      parameters:
+      - description: Project and geoId Daten
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.ParametersRemoveGeoId'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Remove a geo_id in a project
       tags:
       - projects
   /projects/project/remove/member:
