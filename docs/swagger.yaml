@@ -785,8 +785,7 @@ paths:
       - projects
   /projects/all/{user_id}:
     get:
-      description: Get projects shared by the others with user id, the user id is
-        as a elem in projects.members
+      description: Get owned and shared projects with user id
       responses:
         "200":
           description: OK
@@ -796,7 +795,7 @@ paths:
             type: array
         "500":
           description: Internal Server Error
-      summary: Get projects shared by the others
+      summary: Get owned and shared projects with user id
       tags:
       - projects
   /projects/project:
@@ -990,6 +989,22 @@ paths:
         "500":
           description: Internal Server Error
       summary: Delete a project with id
+      tags:
+      - projects
+  /projects/shared/{user_id}:
+    get:
+      description: Get projects shared by the others with user id, the user id is
+        as a elem in projects.members
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Get projects shared by the others
       tags:
       - projects
   /report/{user_table_id}:

@@ -510,11 +510,11 @@ const docTemplate = `{
         },
         "/projects/all/{user_id}": {
             "get": {
-                "description": "Get projects shared by the others with user id, the user id is as a elem in projects.members",
+                "description": "Get owned and shared projects with user id",
                 "tags": [
                     "projects"
                 ],
-                "summary": "Get projects shared by the others",
+                "summary": "Get owned and shared projects with user id",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -821,6 +821,29 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/handlers.ProjectsdbProjectsSwagger"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
+        "/projects/shared/{user_id}": {
+            "get": {
+                "description": "Get projects shared by the others with user id, the user id is as a elem in projects.members",
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Get projects shared by the others",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/handlers.ProjectsdbProjectsSwagger"
+                            }
                         }
                     },
                     "500": {
