@@ -28,6 +28,7 @@ erDiagram
         jsonb properties
         text color
         jsonb geometry_data
+        jsonb project_ids
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -39,6 +40,7 @@ erDiagram
         uuid creator_id FK
         jsonb members
         text description
+        jsonb geo_ids
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
