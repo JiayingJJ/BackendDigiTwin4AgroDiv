@@ -148,6 +148,15 @@ definitions:
       updated_at:
         type: string
     type: object
+  handlers.ParametersRemoveProjectId:
+    properties:
+      geo_id:
+        type: string
+      project_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
   handlers.ProjectIdInUserTableParametersSwagger:
     properties:
       data_status:
@@ -289,6 +298,19 @@ definitions:
         type: array
       id:
         type: string
+      updated_at:
+        type: string
+    type: object
+  handlers.UpdateProjectIdsInGeoDataParametersSwagger:
+    properties:
+      data_status:
+        type: string
+      id:
+        type: string
+      project_ids:
+        items:
+          type: integer
+        type: array
       updated_at:
         type: string
     type: object
@@ -534,6 +556,19 @@ paths:
       summary: Create geodata
       tags:
       - geodata
+  /geodata/{geo_id}:
+    get:
+      description: Get geo data with id
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Get geo data with id
+      tags:
+      - geodata
   /geodata/properties/remove:
     put:
       description: Remove a column element in geodata.properties with column_id
@@ -576,6 +611,28 @@ paths:
         "500":
           description: Internal Server Error
       summary: Delete geo data with id
+      tags:
+      - geodata
+  /geodata/remove/projectid:
+    put:
+      description: Remove a project in geo_data with project_id
+      parameters:
+      - description: add project in geo_data
+        in: body
+        name: geodata
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.ParametersRemoveProjectId'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Remove a project in geo_data
       tags:
       - geodata
   /geodata/setDataStatus:
@@ -622,6 +679,28 @@ paths:
       summary: Update color
       tags:
       - geodata
+  /geodata/update/projectids:
+    put:
+      description: Add a project in geo_data with project_id
+      parameters:
+      - description: add project in geo_data
+        in: body
+        name: geodata
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateProjectIdsInGeoDataParametersSwagger'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+        "500":
+          description: Internal Server Error
+      summary: Add a project in geo_data
+      tags:
+      - geodata
   /geodata/update/properties:
     put:
       description: Update properties
@@ -657,6 +736,21 @@ paths:
         "500":
           description: Internal Server Error
       summary: Get geo data with user id
+      tags:
+      - geodata
+  /geodata/user/all/{user_id}:
+    get:
+      description: Get created and shared geo data with user id
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.GeoDatadbGeoDataSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Get created and shared geo data with user id
       tags:
       - geodata
   /projects:

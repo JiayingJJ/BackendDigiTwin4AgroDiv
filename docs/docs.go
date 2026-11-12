@@ -215,6 +215,40 @@ const docTemplate = `{
                 }
             }
         },
+        "/geodata/remove/projectid": {
+            "put": {
+                "description": "Remove a project in geo_data with project_id",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "geodata"
+                ],
+                "summary": "Remove a project in geo_data",
+                "parameters": [
+                    {
+                        "description": "add project in geo_data",
+                        "name": "geodata",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.ParametersRemoveProjectId"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.GeoDatadbGeoDataSwagger"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
         "/geodata/remove/{id}": {
             "delete": {
                 "description": "Delete geo data with id",
@@ -317,6 +351,40 @@ const docTemplate = `{
                 }
             }
         },
+        "/geodata/update/projectids": {
+            "put": {
+                "description": "Add a project in geo_data with project_id",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "geodata"
+                ],
+                "summary": "Add a project in geo_data",
+                "parameters": [
+                    {
+                        "description": "add project in geo_data",
+                        "name": "geodata",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.UpdateProjectIdsInGeoDataParametersSwagger"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.GeoDatadbGeoDataSwagger"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
         "/geodata/update/properties": {
             "put": {
                 "description": "Update properties",
@@ -351,6 +419,29 @@ const docTemplate = `{
                 }
             }
         },
+        "/geodata/user/all/{user_id}": {
+            "get": {
+                "description": "Get created and shared geo data with user id",
+                "tags": [
+                    "geodata"
+                ],
+                "summary": "Get created and shared geo data with user id",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/handlers.GeoDatadbGeoDataSwagger"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
         "/geodata/user/{user_id}": {
             "get": {
                 "description": "Get geo data with user id",
@@ -366,6 +457,26 @@ const docTemplate = `{
                             "items": {
                                 "$ref": "#/definitions/handlers.GeoDatadbGeoDataSwagger"
                             }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
+        "/geodata/{geo_id}": {
+            "get": {
+                "description": "Get geo data with id",
+                "tags": [
+                    "geodata"
+                ],
+                "summary": "Get geo data with id",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.GeoDatadbGeoDataSwagger"
                         }
                     },
                     "500": {
@@ -1731,6 +1842,20 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.ParametersRemoveProjectId": {
+            "type": "object",
+            "properties": {
+                "geo_id": {
+                    "type": "string"
+                },
+                "project_id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
         "handlers.ProjectIdInUserTableParametersSwagger": {
             "type": "object",
             "properties": {
@@ -1946,6 +2071,26 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.UpdateProjectIdsInGeoDataParametersSwagger": {
+            "type": "object",
+            "properties": {
+                "data_status": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "project_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
                 },
                 "updated_at": {
                     "type": "string"

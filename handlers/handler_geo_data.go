@@ -281,7 +281,13 @@ func (cfg *ApiConfig) HandlerRemoveColumnInGeoDataProperties(w http.ResponseWrit
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 
-// v1Router.Get("/geodata/{geo_id}", apiCfg.HandlerGetGeoDataWithId)
+// HandlerGetGeoDataWithId godoc
+// @Summary Get geo data with id
+// @Description Get geo data with id
+// @Tags geodata
+// @Success      200   object  GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/{geo_id} [get]
 func (cfg *ApiConfig) HandlerGetGeoDataWithId(w http.ResponseWriter, r *http.Request) {
 	geoId := chi.URLParam(r, "geo_id")
 	if geoId == "" {
@@ -296,8 +302,15 @@ func (cfg *ApiConfig) HandlerGetGeoDataWithId(w http.ResponseWriter, r *http.Req
 	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
 }
 
-// v1Router.Put("/geodata/update/projectids", apiCfg.HandlerUpdateProjectIdsInGeoData)
-
+// HandlerUpdateProjectIdsInGeoData godoc
+// @Summary      Add a project in geo_data
+// @Description  Add a project in geo_data with project_id
+// @Tags         geodata
+// @Produce      json
+// @Param geodata body UpdateProjectIdsInGeoDataParametersSwagger true "add project in geo_data" SchemaExmaple({"project_ids": [], "id": "uuid", data_status": "pending", "updated_at":"2026-07-19 12:21:10.561"})
+// @Success      200  object   GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/update/projectids [put]
 func (cfg *ApiConfig) HandlerUpdateProjectIdsInGeoData(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 	params := UpdateProjectIdsInGeoDataParameters{}
@@ -317,7 +330,15 @@ func (cfg *ApiConfig) HandlerUpdateProjectIdsInGeoData(w http.ResponseWriter, r 
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 
-// v1Router.Put("/geodata/remove/projectid", apiCfg.HandlerRemoveProjectIdInGeoData)
+// HandlerRemoveProjectIdInGeoData godoc
+// @Summary      Remove a project in geo_data
+// @Description  Remove a project in geo_data with project_id
+// @Tags         geodata
+// @Produce      json
+// @Param geodata body ParametersRemoveProjectId true "add project in geo_data" SchemaExmaple({"project_id": [], "geo_id": "uuid", "updated_at":"2026-07-19 12:21:10.561"})
+// @Success      200  {object}   GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/remove/projectid [put]
 func (cfg *ApiConfig) HandlerRemoveProjectIdInGeoData(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 	params := ParametersRemoveProjectId{}
@@ -335,7 +356,13 @@ func (cfg *ApiConfig) HandlerRemoveProjectIdInGeoData(w http.ResponseWriter, r *
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 
-// v1Router.Get("/geodata/user/all/{user_id}", apiCfg.HandlerGetOwnedAndSharedGeoDataWithUserId)
+// HandlerGetOwnedAndSharedGeoDataWithUserId godoc
+// @Summary Get created and shared geo data with user id
+// @Description Get created and shared geo data with user id
+// @Tags geodata
+// @Success      200   {array}  GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/user/all/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetOwnedAndSharedGeoDataWithUserId(w http.ResponseWriter, r *http.Request) {
 	userId := chi.URLParam(r, "user_id")
 	if userId == "" {

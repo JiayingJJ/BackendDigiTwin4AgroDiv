@@ -123,6 +123,12 @@ type ProjectIdInUserTableParametersSwagger struct {
 	DataStatus string    `json:"data_status"`
 	UpdatedAt  time.Time `json:"updated_at"`
 }
+type UpdateProjectIdsInGeoDataParametersSwagger struct {
+	ProjectIds []byte    `json:"project_ids"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	DataStatus string    `json:"data_status"`
+	ID         uuid.UUID `json:"id"`
+}
 
 // api
 type SQLiteDatabasesSwagger struct {
