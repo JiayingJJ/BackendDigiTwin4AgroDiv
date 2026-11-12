@@ -350,7 +350,7 @@ func (cfg *ApiConfig) HandlerRemoveGeoIdsWithGeoDataId(w http.ResponseWriter, r 
 // @Tags         projects
 // @Success      200  {array}   ProjectsdbProjectsSwagger
 // @Failure      500
-// @Router      /projects/all/{user_id} [get]
+// @Router      /projects/user/all/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetOwnedAndSharedProjectsWithUserId(w http.ResponseWriter, r *http.Request) {
 	var projects_all []database.Project
 
