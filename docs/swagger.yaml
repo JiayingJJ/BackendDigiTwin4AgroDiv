@@ -783,21 +783,6 @@ paths:
       summary: Get projects with same creator
       tags:
       - projects
-  /projects/all/{user_id}:
-    get:
-      description: Get owned and shared projects with user id
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
-            type: array
-        "500":
-          description: Internal Server Error
-      summary: Get owned and shared projects with user id
-      tags:
-      - projects
   /projects/project:
     post:
       consumes:
@@ -1005,6 +990,21 @@ paths:
         "500":
           description: Internal Server Error
       summary: Get projects shared by the others
+      tags:
+      - projects
+  /projects/user/all/{user_id}:
+    get:
+      description: Get owned and shared projects with user id
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.ProjectsdbProjectsSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Get owned and shared projects with user id
       tags:
       - projects
   /report/{user_table_id}:
@@ -1420,22 +1420,6 @@ paths:
       summary: Update columns in user_table_id
       tags:
       - usertable_id
-  /usertable/user/all/{user_id}:
-    get:
-      description: Returns all user_tables with user id, include created user_tables
-        from this user and shared user_tables for this user
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
-            type: array
-        "500":
-          description: Internal Server Error
-      summary: Retrieve all user_tables with user id
-      tags:
-      - usertables
   /usertables:
     get:
       description: Returns all user_tables
@@ -1479,6 +1463,22 @@ paths:
         "500":
           description: Internal Server Error
       summary: Get user_tables with user id
+      tags:
+      - usertables
+  /usertables/user/all/{user_id}:
+    get:
+      description: Returns all user_tables with user id, include created user_tables
+        from this user and shared user_tables for this user
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.UserTablesdbUserTablesSwagger'
+            type: array
+        "500":
+          description: Internal Server Error
+      summary: Retrieve all user_tables with user id
       tags:
       - usertables
   /usertablesid/remove:

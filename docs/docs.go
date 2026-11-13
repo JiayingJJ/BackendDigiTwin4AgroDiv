@@ -508,29 +508,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/projects/all/{user_id}": {
-            "get": {
-                "description": "Get owned and shared projects with user id",
-                "tags": [
-                    "projects"
-                ],
-                "summary": "Get owned and shared projects with user id",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/handlers.ProjectsdbProjectsSwagger"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error"
-                    }
-                }
-            }
-        },
         "/projects/project": {
             "post": {
                 "description": "Create a new project",
@@ -836,6 +813,29 @@ const docTemplate = `{
                     "projects"
                 ],
                 "summary": "Get projects shared by the others",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/handlers.ProjectsdbProjectsSwagger"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
+        "/projects/user/all/{user_id}": {
+            "get": {
+                "description": "Get owned and shared projects with user id",
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Get owned and shared projects with user id",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1387,29 +1387,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/usertable/user/all/{user_id}": {
-            "get": {
-                "description": "Returns all user_tables with user id, include created user_tables from this user and shared user_tables for this user",
-                "tags": [
-                    "usertables"
-                ],
-                "summary": "Retrieve all user_tables with user id",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/handlers.UserTablesdbUserTablesSwagger"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error"
-                    }
-                }
-            }
-        },
         "/usertable/{table_id}": {
             "delete": {
                 "description": "Delete user_tables with id",
@@ -1565,6 +1542,29 @@ const docTemplate = `{
                     "usertables"
                 ],
                 "summary": "Retrieve all user_tables with project id",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/handlers.UserTablesdbUserTablesSwagger"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
+        "/usertables/user/all/{user_id}": {
+            "get": {
+                "description": "Returns all user_tables with user id, include created user_tables from this user and shared user_tables for this user",
+                "tags": [
+                    "usertables"
+                ],
+                "summary": "Retrieve all user_tables with user id",
                 "responses": {
                     "200": {
                         "description": "OK",
