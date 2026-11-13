@@ -364,6 +364,10 @@ func (cfg *ApiConfig) HandlerRemoveProjectIdInGeoData(w http.ResponseWriter, r *
 // @Failure      500
 // @Router       /geodata/user/all/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetOwnedAndSharedGeoDataWithUserId(w http.ResponseWriter, r *http.Request) {
+	var geo_data_all []database.GeoDatum
+	var ids []string
+	var newIDs []string
+	seen := make(map[string]struct{})
 	userId := chi.URLParam(r, "user_id")
 	if userId == "" {
 		respondWithError(w, http.StatusBadRequest, "userId is required")
@@ -374,16 +378,36 @@ func (cfg *ApiConfig) HandlerGetOwnedAndSharedGeoDataWithUserId(w http.ResponseW
 		return
 	}
 	geo_data_owned, err := cfg.DB.GetGeoDataWithUserId(r.Context(), parsed)
-	projects, err := cfg.DB.GetGeoDataInfoFromProjectsWithShared(r.Context(), userId)
-	var ids []string
-	var geo_data_all []database.GeoDatum
-	geo_data_all = append(geo_data_all, geo_data_owned...)
-	for _, project := range projects {
-		if err := json.Unmarshal(project.RawMessage, &ids); err != nil {
+	for _, geo := range geo_data_owned {
+		seen[geo.ID.String()] = struct{}{}
+		ids = append(ids, geo.ID.String())
+	}
+	geo_data_as_members, err := cfg.DB.GetGeoDataInfoFromProjectsWithShared(r.Context(), userId)
+	for _, geo := range geo_data_as_members {
+		if err := json.Unmarshal(geo.RawMessage, &newIDs); err != nil {
 			continue
 		}
+		for _, id := range newIDs {
+			if _, exists := seen[id]; exists {
+				continue
+			}
+			seen[id] = struct{}{}
+			ids = append(ids, id)
+		}
 	}
-
+	geo_data_shared_from_members, err := cfg.DB.GetGeoDataFromProjectsWithCreatorId(r.Context(), parsed)
+	for _, geo := range geo_data_shared_from_members {
+		if err := json.Unmarshal(geo.RawMessage, &newIDs); err != nil {
+			continue
+		}
+		for _, id := range newIDs {
+			if _, exists := seen[id]; exists {
+				continue
+			}
+			seen[id] = struct{}{}
+			ids = append(ids, id)
+		}
+	}
 	for _, id := range ids {
 		idUuid, err := uuid.Parse(id)
 		if err != nil {
