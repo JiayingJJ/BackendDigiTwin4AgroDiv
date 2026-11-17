@@ -274,6 +274,9 @@ func (cfg *ApiConfig) HandlerUpdateProjectInfo(w http.ResponseWriter, r *http.Re
 // @Failure      500
 // @Router       /projects/project/remove/member [put]
 func (cfg *ApiConfig) HandlerRemoveMemberWithUserId(w http.ResponseWriter, r *http.Request) {
+	var geoIdsFromUser []string
+	var geoIDs []string
+
 	decoder := json.NewDecoder(r.Body)
 	params := ParametersRemoveMember{}
 	err := decoder.Decode(&params)
@@ -281,12 +284,68 @@ func (cfg *ApiConfig) HandlerRemoveMemberWithUserId(w http.ResponseWriter, r *ht
 		respondWithError(w, http.StatusInternalServerError, "Couldn't decode parameters")
 		return
 	}
+	// remove user_id in projects.members
 	project, err := cfg.DB.RemoveMemeberWithUserId(r.Context(), database.RemoveMemeberWithUserIdParams{
 		Column3:   params.ProjectId,
 		UpdatedAt: params.UpdatedAt,
 		Column1:   params.MemberId,
 	})
 	log.Println("updated project remove member: ", project)
+	// remove geo_ids in projects.geo_ids with user_id as creator
+	uuidUserId, err := uuid.Parse(params.MemberId)
+	geo_data, err := cfg.DB.GetGeoDataWithUserId(r.Context(), uuidUserId)
+	for _, geo := range geo_data {
+		geoIdsFromUser = append(geoIdsFromUser, geo.ID.String())
+	}
+	project_geoIds, err := cfg.DB.GetGeoDataFromProjectsWithId(r.Context(), params.ProjectId)
+	if err != nil {
+		log.Println(err)
+		respondWithError(w, http.StatusInternalServerError, "Couldn't get project")
+		return
+	}
+	for _, p_geo := range project_geoIds {
+		if err := json.Unmarshal(p_geo.RawMessage, &geoIDs); err != nil {
+			break
+		}
+	}
+	for _, geoId := range geoIDs {
+		for _, idFromUser := range geoIdsFromUser {
+			if geoId == idFromUser {
+				project, err := cfg.DB.RemoveGeoDataWithGeoDataId(r.Context(), database.RemoveGeoDataWithGeoDataIdParams{
+					Column3:   params.ProjectId,
+					UpdatedAt: params.UpdatedAt,
+					Column1:   idFromUser,
+				})
+				log.Println("updated project remove geo_id: ", project)
+				log.Println("updated project remove geo_id err: ", err)
+				geoUuid, err := uuid.Parse(idFromUser)
+				// remove project_id in geo_data.project_ids
+				geo_data, err := cfg.DB.RemoveProjectIdInGeoData(r.Context(), database.RemoveProjectIdInGeoDataParams{
+					Column3:   geoUuid,
+					UpdatedAt: params.UpdatedAt,
+					Column1:   params.ProjectId.String(),
+				})
+				log.Println("updated geo_data remove project_id: ", geo_data)
+			}
+		}
+	}
+	// Remove user_tables.project_id
+	nullUUID := uuid.NullUUID{
+		UUID:  params.ProjectId,
+		Valid: true,
+	}
+	userTableId_with_projectId, err := cfg.DB.GetUserTablesWithProjectIdAndUserId(r.Context(), database.GetUserTablesWithProjectIdAndUserIdParams{
+		ProjectID: nullUUID,
+		UserID:    uuidUserId})
+	for _, utId := range userTableId_with_projectId {
+		user_table, err := cfg.DB.RemoveProjectFromUserTable(r.Context(), database.RemoveProjectFromUserTableParams{
+			DataStatus: "merged",
+			UpdatedAt:  params.UpdatedAt,
+			ID:         utId,
+		})
+		log.Println("updated user_table: ", user_table)
+		log.Println("updated user_table err: ", err)
+	}
 	respondWithJson(w, http.StatusOK, databaseProjectToProject(project))
 }
 
