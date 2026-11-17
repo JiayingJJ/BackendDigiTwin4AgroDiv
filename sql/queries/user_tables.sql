@@ -67,4 +67,10 @@ RETURNING *;
 -- name: GetAllSharedUserTablesWithProjectId :many
 SELECT *
 FROM user_tables
-WHERE project_id = $1 AND user_id <> $2;
+WHERE project_id = $1
+    AND user_id <> $2;
+-- name: GetUserTablesWithProjectIdAndUserId :many
+SELECT id
+FROM user_tables
+WHERE project_id = $1
+    AND user_id = $2;

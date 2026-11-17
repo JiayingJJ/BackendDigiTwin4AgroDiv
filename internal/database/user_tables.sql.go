@@ -283,6 +283,40 @@ func (q *Queries) GetUserTablesWithId(ctx context.Context, id uuid.UUID) (UserTa
 	return i, err
 }
 
+const getUserTablesWithProjectIdAndUserId = `-- name: GetUserTablesWithProjectIdAndUserId :many
+SELECT id
+FROM user_tables
+WHERE project_id = $1 AND user_id = $2
+`
+
+type GetUserTablesWithProjectIdAndUserIdParams struct {
+	ProjectID uuid.NullUUID
+	UserID    uuid.UUID
+}
+
+func (q *Queries) GetUserTablesWithProjectIdAndUserId(ctx context.Context, arg GetUserTablesWithProjectIdAndUserIdParams) ([]uuid.UUID, error) {
+	rows, err := q.db.QueryContext(ctx, getUserTablesWithProjectIdAndUserId, arg.ProjectID, arg.UserID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []uuid.UUID
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getUserTablesWithUserId = `-- name: GetUserTablesWithUserId :many
 SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 FROM user_tables

@@ -96,3 +96,11 @@ WHERE members @> jsonb_build_array($1::text);
 SELECT id
 FROM projects
 WHERE members @> jsonb_build_array($1::text);
+-- name: GetGeoDataFromProjectsWithCreatorId :many
+SELECT geo_ids
+FROM projects
+WHERE creator_id = $1;
+-- name: GetGeoDataFromProjectsWithId :many
+SELECT geo_ids
+FROM projects
+WHERE id = $1;

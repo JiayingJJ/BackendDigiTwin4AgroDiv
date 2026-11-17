@@ -185,6 +185,64 @@ func (q *Queries) GetAllProjectsWithSharedFromAUser(ctx context.Context, dollar_
 	return items, nil
 }
 
+const getGeoDataFromProjectsWithCreatorId = `-- name: GetGeoDataFromProjectsWithCreatorId :many
+SELECT geo_ids
+FROM projects
+WHERE creator_id = $1
+`
+
+func (q *Queries) GetGeoDataFromProjectsWithCreatorId(ctx context.Context, creatorID uuid.UUID) ([]pqtype.NullRawMessage, error) {
+	rows, err := q.db.QueryContext(ctx, getGeoDataFromProjectsWithCreatorId, creatorID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []pqtype.NullRawMessage
+	for rows.Next() {
+		var geo_ids pqtype.NullRawMessage
+		if err := rows.Scan(&geo_ids); err != nil {
+			return nil, err
+		}
+		items = append(items, geo_ids)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getGeoDataFromProjectsWithId = `-- name: GetGeoDataFromProjectsWithId :many
+SELECT geo_ids
+FROM projects
+WHERE id = $1
+`
+
+func (q *Queries) GetGeoDataFromProjectsWithId(ctx context.Context, id uuid.UUID) ([]pqtype.NullRawMessage, error) {
+	rows, err := q.db.QueryContext(ctx, getGeoDataFromProjectsWithId, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []pqtype.NullRawMessage
+	for rows.Next() {
+		var geo_ids pqtype.NullRawMessage
+		if err := rows.Scan(&geo_ids); err != nil {
+			return nil, err
+		}
+		items = append(items, geo_ids)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getGeoDataInfoFromProjectsWithShared = `-- name: GetGeoDataInfoFromProjectsWithShared :many
 SELECT geo_ids
 FROM projects
