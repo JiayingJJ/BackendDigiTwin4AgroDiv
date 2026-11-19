@@ -629,6 +629,8 @@ func (cfg *ApiConfig) HandlerRemoveProjectInUserTable(w http.ResponseWriter, r *
 // @Router       /usertables/user/all/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
 	var user_tables_all []database.UserTable
+	var ids []string
+	seen := make(map[string]struct{})
 	user_id := chi.URLParam(r, "user_id")
 	userIdUUID, err := uuid.Parse(user_id)
 	if user_id == "" {
@@ -637,26 +639,61 @@ func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.Respon
 		return
 	}
 
-	user_tables_data, err := cfg.DB.GetUserTablesWithUserId(r.Context(), userIdUUID)
+	user_tables_data_owned, err := cfg.DB.GetUserTablesWithUserId(r.Context(), userIdUUID)
+	for _, ut := range user_tables_data_owned {
+		seen[ut.ID.String()] = struct{}{}
+		ids = append(ids, ut.ID.String())
+	}
 	if err != nil {
 		log.Println(err)
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_tables_data")
 		return
 	}
-	user_tables_all = append(user_tables_all, user_tables_data...)
-	projects, err := cfg.DB.GetProjectIdsFromProjectsWithShared(r.Context(), user_id)
-	for _, project := range projects {
+	shared_projects, err := cfg.DB.GetProjectIdsFromProjectsWithShared(r.Context(), user_id)
+	for _, project := range shared_projects {
 		nullUUID := uuid.NullUUID{
 			UUID:  project,
 			Valid: true,
 		}
-		user_tables_data_shared, err := cfg.DB.GetAllSharedUserTablesWithProjectId(r.Context(), database.GetAllSharedUserTablesWithProjectIdParams{
+		user_tables_shared_as_members, err := cfg.DB.GetAllSharedUserTablesWithProjectId(r.Context(), database.GetAllSharedUserTablesWithProjectIdParams{
 			ProjectID: nullUUID,
 			UserID:    userIdUUID})
 		if err != nil {
 			return
 		}
-		user_tables_all = append(user_tables_all, user_tables_data_shared...)
+		for _, ut := range user_tables_shared_as_members {
+			if _, exists := seen[ut.ID.String()]; exists {
+				continue
+			}
+			seen[ut.ID.String()] = struct{}{}
+			ids = append(ids, ut.ID.String())
+		}
+	}
+	user_as_creator_projects, err := cfg.DB.GetProjectsWithUserId(r.Context(), userIdUUID)
+	for _, project := range user_as_creator_projects {
+		nullUUID := uuid.NullUUID{
+			UUID:  project.ID,
+			Valid: true,
+		}
+		user_tables_shared_from_members, err := cfg.DB.GetAllUserTablesWithProjectId(r.Context(), nullUUID)
+		if err != nil {
+			return
+		}
+		for _, ut := range user_tables_shared_from_members {
+			if _, exists := seen[ut.ID.String()]; exists {
+				continue
+			}
+			seen[ut.ID.String()] = struct{}{}
+			ids = append(ids, ut.ID.String())
+		}
+	}
+	for _, id := range ids {
+		idUuid, err := uuid.Parse(id)
+		if err != nil {
+			return
+		}
+		user_tables, err := cfg.DB.GetUserTablesWithId(r.Context(), idUuid)
+		user_tables_all = append(user_tables_all, user_tables)
 	}
 	respondWithJson(w, http.StatusOK, databaseUserTablesToUserTables(user_tables_all))
 }
