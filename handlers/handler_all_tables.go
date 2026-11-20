@@ -76,34 +76,38 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 	// GetAllProjectsWithUserId
 	projects_data, err := cfg.DB.GetProjectsWithUserId(r.Context(), userIdUUID)
 	for _, p := range projects_data {
-		projects = append(projects, ProjectsParams{
-			ID:          p.ID,
-			Name:        p.Name,
-			CreatorID:   p.CreatorID,
-			Members:     p.Members,
-			GeoIds:      p.GeoIds,
-			Description: p.Description,
-			CreatedAt:   p.CreatedAt,
-			UpdatedAt:   p.UpdatedAt,
-			DeletedAt:   p.DeletedAt,
-			DataStatus:  p.DataStatus,
-		})
+		if p.DeletedAt.Valid == false {
+			projects = append(projects, ProjectsParams{
+				ID:          p.ID,
+				Name:        p.Name,
+				CreatorID:   p.CreatorID,
+				Members:     p.Members,
+				GeoIds:      p.GeoIds,
+				Description: p.Description,
+				CreatedAt:   p.CreatedAt,
+				UpdatedAt:   p.UpdatedAt,
+				DeletedAt:   p.DeletedAt,
+				DataStatus:  p.DataStatus,
+			})
+		}
 	}
 	// GetAllProjectsWithSharedFromAUser
 	projects_data_shared, err := cfg.DB.GetAllProjectsWithSharedFromAUser(r.Context(), user_id)
 	for _, p := range projects_data_shared {
-		projects = append(projects, ProjectsParams{
-			ID:          p.ID,
-			Name:        p.Name,
-			CreatorID:   p.CreatorID,
-			Members:     p.Members,
-			GeoIds:      p.GeoIds,
-			Description: p.Description,
-			CreatedAt:   p.CreatedAt,
-			UpdatedAt:   p.UpdatedAt,
-			DeletedAt:   p.DeletedAt,
-			DataStatus:  p.DataStatus,
-		})
+		if p.DeletedAt.Valid == false {
+			projects = append(projects, ProjectsParams{
+				ID:          p.ID,
+				Name:        p.Name,
+				CreatorID:   p.CreatorID,
+				Members:     p.Members,
+				GeoIds:      p.GeoIds,
+				Description: p.Description,
+				CreatedAt:   p.CreatedAt,
+				UpdatedAt:   p.UpdatedAt,
+				DeletedAt:   p.DeletedAt,
+				DataStatus:  p.DataStatus,
+			})
+		}
 	}
 	// Get All Tables from a UserId
 	user_tables_data, err := cfg.DB.GetUserTablesWithUserId(r.Context(), userIdUUID)
