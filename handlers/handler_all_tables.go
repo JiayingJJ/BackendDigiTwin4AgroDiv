@@ -60,6 +60,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 		return
 	}
 	userIdUUID, err := uuid.Parse(user_id)
+	log.Println("err: ", err)
 
 	// User Info
 	user_data, err := cfg.DB.GetUserWithId(r.Context(), userIdUUID)
@@ -76,7 +77,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 	// GetAllProjectsWithUserId
 	projects_data, err := cfg.DB.GetProjectsWithUserId(r.Context(), userIdUUID)
 	for _, p := range projects_data {
-		if p.DeletedAt.Valid == false {
+		if !p.DeletedAt.Valid {
 			projects = append(projects, ProjectsParams{
 				ID:          p.ID,
 				Name:        p.Name,
@@ -94,7 +95,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 	// GetAllProjectsWithSharedFromAUser
 	projects_data_shared, err := cfg.DB.GetAllProjectsWithSharedFromAUser(r.Context(), user_id)
 	for _, p := range projects_data_shared {
-		if p.DeletedAt.Valid == false {
+		if !p.DeletedAt.Valid {
 			projects = append(projects, ProjectsParams{
 				ID:          p.ID,
 				Name:        p.Name,
@@ -110,58 +111,60 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 		}
 	}
 	// Get All Tables from a UserId
-	user_tables_data, err := cfg.DB.GetUserTablesWithUserId(r.Context(), userIdUUID)
-	if err != nil {
-		log.Println(err)
-		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_tables_data")
-		return
-	}
+	ids := cfg.fetchUserTables(user_id, w, r)
+	for _, id := range ids {
+		idUuid, err := uuid.Parse(id)
+		if err != nil {
+			return
+		}
+		user_tables, err := cfg.DB.GetUserTablesWithId(r.Context(), idUuid)
+		if !user_tables.DeletedAt.Valid {
+			userTables = append(userTables, UserTableParams{
+				ID:             user_tables.ID,
+				UserID:         user_tables.UserID,
+				ProjectID:      user_tables.ProjectID,
+				TableName:      user_tables.TableName,
+				ColumnsInTable: user_tables.ColumnsInTable,
+				CreatedAt:      user_tables.CreatedAt,
+				UpdatedAt:      user_tables.UpdatedAt,
+				DeletedAt:      user_tables.DeletedAt,
+				DataStatus:     user_tables.DataStatus,
+			})
+		}
 
-	for _, t := range user_tables_data {
-		userTables = append(userTables, UserTableParams{
-			ID:             t.ID,
-			UserID:         t.UserID,
-			ProjectID:      t.ProjectID,
-			TableName:      t.TableName,
-			ColumnsInTable: t.ColumnsInTable,
-			CreatedAt:      t.CreatedAt,
-			UpdatedAt:      t.UpdatedAt,
-			DeletedAt:      t.DeletedAt,
-			DataStatus:     t.DataStatus,
-		})
 		// Get all user_columns name from all tables
-		uuidClean := strings.ReplaceAll(t.ID.String(), "-", "")
+		uuidClean := strings.ReplaceAll(user_tables.ID.String(), "-", "")
 		tableName := "user_table_" + uuidClean
 		userColumnNames = append(userColumnNames, tableName)
-		// Get all geo_data from the Table with id
-		// nullUUID := uuid.NullUUID{
-		// 	UUID:  t.ID,
-		// 	Valid: true,
-		// }
-		// geo_data, err := cfg.DB.GetAllGeoDataWithTableId(r.Context(), nullUUID)
-		// log.Println("err: ", err)
-		// log.Println("geo_data: ", geo_data)
-		// var result []GeoDatadbGeoData
-
-		// for _, g := range geo_data {
-		// 	result = append(result, GeoDatadbGeoData{
-		// 		ID:           g.ID,
-		// 		UserID: g.UserID,
-		// 		Properties:   g.Properties,
-		// 		Color: g.Color,
-		// 		GeometryData: g.GeometryData,
-		// 		CreatedAt:    g.CreatedAt,
-		// 		UpdatedAt:    g.UpdatedAt,
-		// 		DeletedAt:    g.DeletedAt,
-		// 		DataStatus:   g.DataStatus,
-		// 	})
-
-		// }
-		// geoData = append(geoData, GeoDataWithTableId{
-		// 	TableId: t.ID.String(),
-		// 	DataGeo: result,
-		// })
 	}
+	// Get all geo_data from the Table with id
+	// nullUUID := uuid.NullUUID{
+	// 	UUID:  t.ID,
+	// 	Valid: true,
+	// }
+	// geo_data, err := cfg.DB.GetAllGeoDataWithTableId(r.Context(), nullUUID)
+	// log.Println("err: ", err)
+	// log.Println("geo_data: ", geo_data)
+	// var result []GeoDatadbGeoData
+
+	// for _, g := range geo_data {
+	// 	result = append(result, GeoDatadbGeoData{
+	// 		ID:           g.ID,
+	// 		UserID: g.UserID,
+	// 		Properties:   g.Properties,
+	// 		Color: g.Color,
+	// 		GeometryData: g.GeometryData,
+	// 		CreatedAt:    g.CreatedAt,
+	// 		UpdatedAt:    g.UpdatedAt,
+	// 		DeletedAt:    g.DeletedAt,
+	// 		DataStatus:   g.DataStatus,
+	// 	})
+
+	// }
+	// geoData = append(geoData, GeoDataWithTableId{
+	// 	TableId: t.ID.String(),
+	// 	DataGeo: result,
+	// })
 
 	// Get all user_columns with name (user_column_{table_id})
 	for _, ucName := range userColumnNames {
