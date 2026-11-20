@@ -184,44 +184,28 @@ func (q *Queries) GetAllGeoData(ctx context.Context) ([]GeoDatum, error) {
 	return items, nil
 }
 
-const getGeoDataWithId = `-- name: GetGeoDataWithId :many
+const getGeoDataWithId = `-- name: GetGeoDataWithId :one
 SELECT id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 FROM geo_data
 WHERE id = $1
 `
 
-func (q *Queries) GetGeoDataWithId(ctx context.Context, id uuid.UUID) ([]GeoDatum, error) {
-	rows, err := q.db.QueryContext(ctx, getGeoDataWithId, id)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []GeoDatum
-	for rows.Next() {
-		var i GeoDatum
-		if err := rows.Scan(
-			&i.ID,
-			&i.UserID,
-			&i.Properties,
-			&i.Color,
-			&i.ProjectIds,
-			&i.GeometryData,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.DeletedAt,
-			&i.DataStatus,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+func (q *Queries) GetGeoDataWithId(ctx context.Context, id uuid.UUID) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, getGeoDataWithId, id)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Properties,
+		&i.Color,
+		&i.ProjectIds,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
 }
 
 const getGeoDataWithUserId = `-- name: GetGeoDataWithUserId :many

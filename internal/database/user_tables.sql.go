@@ -142,7 +142,8 @@ func (q *Queries) GetAllDataWithStatusInfo(ctx context.Context, dataStatus strin
 const getAllSharedUserTablesWithProjectId = `-- name: GetAllSharedUserTablesWithProjectId :many
 SELECT id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
 FROM user_tables
-WHERE project_id = $1 AND user_id <> $2
+WHERE project_id = $1
+    AND user_id <> $2
 `
 
 type GetAllSharedUserTablesWithProjectIdParams struct {
@@ -286,7 +287,8 @@ func (q *Queries) GetUserTablesWithId(ctx context.Context, id uuid.UUID) (UserTa
 const getUserTablesWithProjectIdAndUserId = `-- name: GetUserTablesWithProjectIdAndUserId :many
 SELECT id
 FROM user_tables
-WHERE project_id = $1 AND user_id = $2
+WHERE project_id = $1
+    AND user_id = $2
 `
 
 type GetUserTablesWithProjectIdAndUserIdParams struct {

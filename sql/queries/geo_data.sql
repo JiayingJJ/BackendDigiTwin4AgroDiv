@@ -32,7 +32,7 @@ RETURNING *;
 SELECT *
 FROM geo_data
 WHERE user_id = $1;
--- name: GetGeoDataWithId :many
+-- name: GetGeoDataWithId :one
 SELECT *
 FROM geo_data
 WHERE id = $1;

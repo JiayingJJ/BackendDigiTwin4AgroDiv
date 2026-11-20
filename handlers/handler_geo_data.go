@@ -299,7 +299,7 @@ func (cfg *ApiConfig) HandlerGetGeoDataWithId(w http.ResponseWriter, r *http.Req
 		return
 	}
 	geo_data, err := cfg.DB.GetGeoDataWithId(r.Context(), parsed)
-	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data))
+	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 
 // HandlerUpdateProjectIdsInGeoData godoc
