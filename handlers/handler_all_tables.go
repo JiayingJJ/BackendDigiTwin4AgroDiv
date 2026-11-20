@@ -18,10 +18,6 @@ type UserColumn struct {
 	Result []map[string]interface{} `json:"result"`
 }
 
-type GeoDataWithTableId struct {
-	TableId string             `json:"table_id"`
-	DataGeo []GeoDatadbGeoData `json:"data_geo"`
-}
 
 func (cfg *ApiConfig) existsIdInDatabase(tableName string, id uuid.UUID) (bool, error) {
 	query := fmt.Sprintf(
@@ -50,9 +46,9 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 	var userTables []UserTableParams
 	var userColumnNames []string
 	var userCols []UserColumn
-	var geoData []GeoDataWithTableId
 	var projects []ProjectsParams
 	var query string
+	var geoData []GeoDataParams
 
 	user_id := chi.URLParam(r, "user_id")
 	if user_id == "" {
@@ -111,8 +107,8 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 		}
 	}
 	// Get All Tables from a UserId
-	ids := cfg.fetchUserTables(user_id, w, r)
-	for _, id := range ids {
+	userTablesids := cfg.fetchUserTables(user_id, w, r)
+	for _, id := range userTablesids {
 		idUuid, err := uuid.Parse(id)
 		if err != nil {
 			return
@@ -131,40 +127,31 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 				DataStatus:     user_tables.DataStatus,
 			})
 		}
-
 		// Get all user_columns name from all tables
 		uuidClean := strings.ReplaceAll(user_tables.ID.String(), "-", "")
 		tableName := "user_table_" + uuidClean
 		userColumnNames = append(userColumnNames, tableName)
 	}
-	// Get all geo_data from the Table with id
-	// nullUUID := uuid.NullUUID{
-	// 	UUID:  t.ID,
-	// 	Valid: true,
-	// }
-	// geo_data, err := cfg.DB.GetAllGeoDataWithTableId(r.Context(), nullUUID)
-	// log.Println("err: ", err)
-	// log.Println("geo_data: ", geo_data)
-	// var result []GeoDatadbGeoData
-
-	// for _, g := range geo_data {
-	// 	result = append(result, GeoDatadbGeoData{
-	// 		ID:           g.ID,
-	// 		UserID: g.UserID,
-	// 		Properties:   g.Properties,
-	// 		Color: g.Color,
-	// 		GeometryData: g.GeometryData,
-	// 		CreatedAt:    g.CreatedAt,
-	// 		UpdatedAt:    g.UpdatedAt,
-	// 		DeletedAt:    g.DeletedAt,
-	// 		DataStatus:   g.DataStatus,
-	// 	})
-
-	// }
-	// geoData = append(geoData, GeoDataWithTableId{
-	// 	TableId: t.ID.String(),
-	// 	DataGeo: result,
-	// })
+	// Get all geo_data
+	geoDataIds := cfg.fetchGeoData(user_id, w, r)
+	for _, id := range geoDataIds {
+		idUuid, err := uuid.Parse(id)
+		if err != nil {
+			return
+		}
+		geo_data_with_id, err := cfg.DB.GetGeoDataWithId(r.Context(), idUuid)
+		geoData = append(geoData, GeoDataParams{
+			ID:           geo_data_with_id.ID,
+			UserID:       geo_data_with_id.UserID,
+			Properties:   geo_data_with_id.Properties,
+			Color:        geo_data_with_id.Color,
+			GeometryData: geo_data_with_id.GeometryData,
+			CreatedAt:    geo_data_with_id.CreatedAt,
+			UpdatedAt:    geo_data_with_id.UpdatedAt,
+			DeletedAt:    geo_data_with_id.DeletedAt,
+			DataStatus:   geo_data_with_id.DataStatus,
+		})
+	}
 
 	// Get all user_columns with name (user_column_{table_id})
 	for _, ucName := range userColumnNames {

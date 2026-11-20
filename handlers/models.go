@@ -67,7 +67,18 @@ type ProjectsParams struct {
 	DeletedAt   sql.NullTime
 	DataStatus  string
 }
-
+type GeoDataParams struct {
+	ID           uuid.UUID            
+	UserID       uuid.UUID            
+	ProjectIds   pqtype.NullRawMessage
+	Properties   pqtype.NullRawMessage
+	Color        sql.NullString       
+	GeometryData pqtype.NullRawMessage
+	CreatedAt    time.Time            
+	UpdatedAt    time.Time            
+	DeletedAt    sql.NullTime         
+	DataStatus   string               
+}
 // user_tables get database name
 type UserTablesdbUserTables struct {
 	ID             uuid.UUID             `json:"id"`
@@ -380,7 +391,7 @@ type SQLiteDatabases struct {
 	UserTables  []UserTableParams    `json:"user_tables"`
 	Columns     []string             `json:"columns"`
 	UserColumns []UserColumn         `json:"user_columns"`
-	GeoData     []GeoDataWithTableId `json:"geo_data"`
+	GeoData     []GeoDataParams `json:"geo_data"`
 }
 type UpdateDataFromOPFSParameters struct {
 	OPFSInfo json.RawMessage `json:"opfs_info"`
