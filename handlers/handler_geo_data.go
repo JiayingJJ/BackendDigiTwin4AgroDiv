@@ -355,29 +355,14 @@ func (cfg *ApiConfig) HandlerRemoveProjectIdInGeoData(w http.ResponseWriter, r *
 	log.Println("updated geo_data remove project_id: ", geo_data)
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
-
-// HandlerGetOwnedAndSharedGeoDataWithUserId godoc
-// @Summary Get created and shared geo data with user id
-// @Description Get created and shared geo data with user id
-// @Tags geodata
-// @Success      200   {array}  GeoDatadbGeoDataSwagger
-// @Failure      500
-// @Router       /geodata/user/all/{user_id} [get]
-func (cfg *ApiConfig) HandlerGetOwnedAndSharedGeoDataWithUserId(w http.ResponseWriter, r *http.Request) {
-	var geo_data_all []database.GeoDatum
+func (cfg *ApiConfig) fetchGeoData(userId string, w http.ResponseWriter, r *http.Request) []string {
 	var ids []string
 	var newIDs []string
 	seen := make(map[string]struct{})
-	userId := chi.URLParam(r, "user_id")
-	if userId == "" {
-		respondWithError(w, http.StatusBadRequest, "userId is required")
-		return
-	}
-	parsed, err := uuid.Parse(userId)
+	userIdUUID, err := uuid.Parse(userId)
 	if err != nil {
-		return
 	}
-	geo_data_owned, err := cfg.DB.GetGeoDataWithUserId(r.Context(), parsed)
+	geo_data_owned, err := cfg.DB.GetGeoDataWithUserId(r.Context(), userIdUUID)
 	for _, geo := range geo_data_owned {
 		seen[geo.ID.String()] = struct{}{}
 		ids = append(ids, geo.ID.String())
@@ -395,7 +380,7 @@ func (cfg *ApiConfig) HandlerGetOwnedAndSharedGeoDataWithUserId(w http.ResponseW
 			ids = append(ids, id)
 		}
 	}
-	geo_data_shared_from_members, err := cfg.DB.GetGeoDataFromProjectsWithCreatorId(r.Context(), parsed)
+	geo_data_shared_from_members, err := cfg.DB.GetGeoDataFromProjectsWithCreatorId(r.Context(), userIdUUID)
 	for _, geo := range geo_data_shared_from_members {
 		if err := json.Unmarshal(geo.RawMessage, &newIDs); err != nil {
 			continue
@@ -408,13 +393,32 @@ func (cfg *ApiConfig) HandlerGetOwnedAndSharedGeoDataWithUserId(w http.ResponseW
 			ids = append(ids, id)
 		}
 	}
+	return ids
+}
+// HandlerGetOwnedAndSharedGeoDataWithUserId godoc
+// @Summary Get created and shared geo data with user id
+// @Description Get created and shared geo data with user id
+// @Tags geodata
+// @Success      200   {array}  GeoDatadbGeoDataSwagger
+// @Failure      500
+// @Router       /geodata/user/all/{user_id} [get]
+func (cfg *ApiConfig) HandlerGetOwnedAndSharedGeoDataWithUserId(w http.ResponseWriter, r *http.Request) {
+	var geo_data_all []database.GeoDatum
+	
+	userId := chi.URLParam(r, "user_id")
+	if userId == "" {
+		respondWithError(w, http.StatusBadRequest, "userId is required")
+		return
+	}
+
+	ids:=cfg.fetchGeoData(userId, w, r)
 	for _, id := range ids {
 		idUuid, err := uuid.Parse(id)
 		if err != nil {
 			return
 		}
 		geo_data, err := cfg.DB.GetGeoDataWithId(r.Context(), idUuid)
-		geo_data_all = append(geo_data_all, geo_data...)
+		geo_data_all = append(geo_data_all, geo_data)
 	}
 	respondWithJson(w, http.StatusOK, databaseGeoDataToGeoData(geo_data_all))
 }
