@@ -619,26 +619,10 @@ func (cfg *ApiConfig) HandlerRemoveProjectInUserTable(w http.ResponseWriter, r *
 	log.Println("updated user_table: ", user_table)
 	respondWithJson(w, http.StatusOK, databaseUserTableToUserTable(user_table))
 }
-
-// HandlerGetOwnedAndSharedUserTablesWithUserId godoc
-// @Summary      Retrieve all user_tables with user id
-// @Description  Returns all user_tables with user id, include created user_tables from this user and shared user_tables for this user
-// @Tags         usertables
-// @Success      200  {array}   UserTablesdbUserTablesSwagger
-// @Failure      500
-// @Router       /usertables/user/all/{user_id} [get]
-func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
-	var user_tables_all []database.UserTable
+func (cfg *ApiConfig) fetchUserTables(user_id string, w http.ResponseWriter, r *http.Request) []string {
+	userIdUUID, err := uuid.Parse(user_id)
 	var ids []string
 	seen := make(map[string]struct{})
-	user_id := chi.URLParam(r, "user_id")
-	userIdUUID, err := uuid.Parse(user_id)
-	if user_id == "" {
-		http.Error(w, "invalid user_id: not a valid UUID", http.StatusBadRequest)
-		respondWithError(w, http.StatusBadRequest, "invalid user_id: not a valid UUID")
-		return
-	}
-
 	user_tables_data_owned, err := cfg.DB.GetUserTablesWithUserId(r.Context(), userIdUUID)
 	for _, ut := range user_tables_data_owned {
 		seen[ut.ID.String()] = struct{}{}
@@ -647,7 +631,6 @@ func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.Respon
 	if err != nil {
 		log.Println(err)
 		respondWithError(w, http.StatusInternalServerError, "Couldn't get user_tables_data")
-		return
 	}
 	shared_projects, err := cfg.DB.GetProjectIdsFromProjectsWithShared(r.Context(), user_id)
 	for _, project := range shared_projects {
@@ -659,7 +642,6 @@ func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.Respon
 			ProjectID: nullUUID,
 			UserID:    userIdUUID})
 		if err != nil {
-			return
 		}
 		for _, ut := range user_tables_shared_as_members {
 			if _, exists := seen[ut.ID.String()]; exists {
@@ -677,7 +659,6 @@ func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.Respon
 		}
 		user_tables_shared_from_members, err := cfg.DB.GetAllUserTablesWithProjectId(r.Context(), nullUUID)
 		if err != nil {
-			return
 		}
 		for _, ut := range user_tables_shared_from_members {
 			if _, exists := seen[ut.ID.String()]; exists {
@@ -687,6 +668,25 @@ func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.Respon
 			ids = append(ids, ut.ID.String())
 		}
 	}
+	return ids
+}
+
+// HandlerGetOwnedAndSharedUserTablesWithUserId godoc
+// @Summary      Retrieve all user_tables with user id
+// @Description  Returns all user_tables with user id, include created user_tables from this user and shared user_tables for this user
+// @Tags         usertables
+// @Success      200  {array}   UserTablesdbUserTablesSwagger
+// @Failure      500
+// @Router       /usertables/user/all/{user_id} [get]
+func (cfg *ApiConfig) HandlerGetOwnedAndSharedUserTablesWithUserId(w http.ResponseWriter, r *http.Request) {
+	var user_tables_all []database.UserTable
+	user_id := chi.URLParam(r, "user_id")
+	if user_id == "" {
+		http.Error(w, "invalid user_id: not a valid UUID", http.StatusBadRequest)
+		respondWithError(w, http.StatusBadRequest, "invalid user_id: not a valid UUID")
+		return
+	}
+	ids := cfg.fetchUserTables(user_id, w, r)
 	for _, id := range ids {
 		idUuid, err := uuid.Parse(id)
 		if err != nil {
