@@ -563,6 +563,54 @@ func (q *Queries) UpdateProjecInfo(ctx context.Context, arg UpdateProjecInfoPara
 	return i, err
 }
 
+const updateProject = `-- name: UpdateProject :one
+UPDATE projects
+SET name = $1,
+    members = $2,
+    geo_ids = $3,
+    description = $4,
+    data_status = $5,
+    updated_at = $6
+WHERE id = $7
+RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateProjectParams struct {
+	Name        string
+	Members     pqtype.NullRawMessage
+	GeoIds      pqtype.NullRawMessage
+	Description sql.NullString
+	DataStatus  string
+	UpdatedAt   time.Time
+	ID          uuid.UUID
+}
+
+func (q *Queries) UpdateProject(ctx context.Context, arg UpdateProjectParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, updateProject,
+		arg.Name,
+		arg.Members,
+		arg.GeoIds,
+		arg.Description,
+		arg.DataStatus,
+		arg.UpdatedAt,
+		arg.ID,
+	)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.CreatorID,
+		&i.Members,
+		&i.GeoIds,
+		&i.Description,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const updateProjectStatus = `-- name: UpdateProjectStatus :one
 UPDATE projects
 SET data_status = $1,

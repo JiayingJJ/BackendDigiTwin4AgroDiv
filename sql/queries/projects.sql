@@ -104,3 +104,13 @@ WHERE creator_id = $1;
 SELECT geo_ids
 FROM projects
 WHERE id = $1;
+-- name: UpdateProject :one
+UPDATE projects
+SET name = $1,
+    members = $2,
+    geo_ids = $3,
+    description = $4,
+    data_status = $5,
+    updated_at = $6
+WHERE id = $7
+RETURNING *;
