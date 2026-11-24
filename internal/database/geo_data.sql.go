@@ -336,6 +336,54 @@ func (q *Queries) RemoveProjectIdInGeoData(ctx context.Context, arg RemoveProjec
 	return i, err
 }
 
+const updateGeoData = `-- name: UpdateGeoData :one
+UPDATE geo_data
+SET properties = $1,
+    color = $2,
+    project_ids = $3,
+    geometry_data = $4,
+    updated_at = $5,
+    data_status = $6
+WHERE id = $7
+RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateGeoDataParams struct {
+	Properties   pqtype.NullRawMessage
+	Color        sql.NullString
+	ProjectIds   pqtype.NullRawMessage
+	GeometryData pqtype.NullRawMessage
+	UpdatedAt    time.Time
+	DataStatus   string
+	ID           uuid.UUID
+}
+
+func (q *Queries) UpdateGeoData(ctx context.Context, arg UpdateGeoDataParams) (GeoDatum, error) {
+	row := q.db.QueryRowContext(ctx, updateGeoData,
+		arg.Properties,
+		arg.Color,
+		arg.ProjectIds,
+		arg.GeometryData,
+		arg.UpdatedAt,
+		arg.DataStatus,
+		arg.ID,
+	)
+	var i GeoDatum
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Properties,
+		&i.Color,
+		&i.ProjectIds,
+		&i.GeometryData,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
+
 const updateGeoDataColor = `-- name: UpdateGeoDataColor :one
 UPDATE geo_data
 SET color = $1,

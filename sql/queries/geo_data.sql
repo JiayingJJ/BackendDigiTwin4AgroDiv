@@ -99,3 +99,13 @@ SET project_ids = COALESCE(
     updated_at = $2
 WHERE id = $3::uuid
 RETURNING *;
+-- name: UpdateGeoData :one
+UPDATE geo_data
+SET properties = $1,
+    color = $2,
+    project_ids = $3,
+    geometry_data = $4,
+    updated_at = $5,
+    data_status = $6
+WHERE id = $7
+RETURNING *;
