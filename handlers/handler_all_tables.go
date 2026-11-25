@@ -1,23 +1,24 @@
 package handlers
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
-	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
-	"github.com/go-chi/chi"
-	"github.com/google/uuid"
-	"github.com/sqlc-dev/pqtype"
 	"log"
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
+	"github.com/go-chi/chi"
+	"github.com/google/uuid"
+	"github.com/sqlc-dev/pqtype"
 )
 
 type UserColumn struct {
 	Name   string                   `json:"name"`
 	Result []map[string]interface{} `json:"result"`
 }
-
 
 func (cfg *ApiConfig) existsIdInDatabase(tableName string, id uuid.UUID) (bool, error) {
 	query := fmt.Sprintf(
@@ -244,25 +245,38 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 		fmt.Println("null oder ungültig")
 		return
 	}
-
 	var info map[string]interface{}
-
 	errUnmarshal := json.Unmarshal(nullRawMsgUserTables.RawMessage, &info)
 	log.Println("errUnmarshal: ", errUnmarshal)
+	ut, ok_ut := info["user_tables"]
+	projects, ok_projects := info["projects"]
+	user_table_id, ok_user_table_id := info["user_table_id"]
+	geo_data, ok_geo_data := info["geo_data"]
 
-	ut, ok := info["user_tables"]
-	if !ok || ut == nil {
+	if !ok_ut || ut == nil {
 		log.Println("user_tables fehlt oder ist null")
 		return
 	}
+	if !ok_projects || projects == nil {
+		log.Println("projects fehlt oder ist null")
+		return
+	}
+	if !ok_user_table_id || user_table_id == nil {
+		log.Println("user_table_id fehlt oder ist null")
+		return
+	}
+	if !ok_geo_data || geo_data == nil {
+		log.Println("geo_data fehlt oder ist null")
+		return
+	}
+	arr_ut, ok_ut := ut.([]interface{})
+	arr_projects, ok_projects := projects.([]interface{})
+	arr_user_table_id, ok_user_table_id := user_table_id.([]interface{})
+	arr_geo_data, ok_geo_data := geo_data.([]interface{})
 
-	arr, ok := ut.([]interface{})
-	log.Println("data after ummarshal: ", info)
-	// log.Println("data after ummarshal: ", info["geo_data"])
-	for i, item := range arr {
+	// user_tables
+	for i, item := range arr_ut {
 		log.Println("data  i: ", i)
-		log.Println("data  item: ", item)
-
 		obj, ok := item.(map[string]interface{})
 		if !ok {
 			continue
@@ -273,7 +287,6 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 			fmt.Println("invalid uuid:", err)
 			return
 		}
-
 		userId, _ := obj["user_id"].(string)
 		userIdUUID, err := uuid.Parse(userId)
 		if err != nil {
@@ -288,9 +301,7 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 			status = "merged"
 		}
 		exists, errForExist := cfg.existsIdInDatabase("user_tables", idUUID)
-		// log.Println("data exist: ", exists)
 		log.Println("data errForExist: ", errForExist)
-		// log.Println("data ColumnsInTable: ", exists)
 
 		if !exists {
 			user_table, err := cfg.DB.CreateUserTable(r.Context(), database.CreateUserTableParams{
@@ -314,10 +325,7 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 				DeletedAt:      user_table.DeletedAt,
 				DataStatus:     user_table.DataStatus,
 			})
-			// log.Println("data user_table: ", user_table)
-
 		} else {
-
 			columnsRaw := pqtype.NullRawMessage{
 				RawMessage: json.RawMessage(obj["columns_in_table"].(string)),
 				Valid:      true,
@@ -342,6 +350,238 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 				DataStatus:     user_table.DataStatus,
 			})
 			log.Println("data user_table for updata: ", user_table)
+		}
+	}
+	// Projects
+	for i, item := range arr_projects {
+		log.Println("i UpdateProject: ", i)
+		obj, ok := item.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		id, _ := obj["id"].(string)
+		idUUID, err := uuid.Parse(id)
+		if err != nil {
+			fmt.Println("invalid uuid:", err)
+			return
+		}
+		nsDescription := sql.NullString{String: obj["description"].(string), Valid: true}
+
+		name, _ := obj["name"].(string)
+		creatorId, _ := obj["creator_id"].(string)
+		creatorIdUUID, err := uuid.Parse(creatorId)
+		if err != nil {
+			fmt.Println("invalid uuid:", err)
+			return
+		}
+		tCreated, err := time.Parse(time.RFC3339, obj["created_at"].(string))
+		tUpdated, err := time.Parse(time.RFC3339, obj["updated_at"].(string))
+		status := "pending"
+		if obj["data_status"].(string) == "pending" {
+			status = "merged"
+		}
+		exists, errForExist := cfg.existsIdInDatabase("projects", idUUID)
+		log.Println("data errForExist: ", errForExist)
+		membersRaw := pqtype.NullRawMessage{
+			RawMessage: json.RawMessage(obj["members"].(string)),
+			Valid:      true,
+		}
+		geoIdsRaw := pqtype.NullRawMessage{
+			RawMessage: json.RawMessage(obj["geo_ids"].(string)),
+			Valid:      true,
+		}
+		if !exists {
+			projectInsert, err := cfg.DB.CreateProject(r.Context(), database.CreateProjectParams{
+				ID:          idUUID,
+				Name:        name,
+				CreatorID:   creatorIdUUID,
+				Members:     membersRaw,
+				GeoIds:      geoIdsRaw,
+				Description: nsDescription,
+				CreatedAt:   tCreated,
+				UpdatedAt:   tUpdated,
+				DataStatus:  status,
+			})
+			log.Println("project InsertProject: ", projectInsert)
+			log.Println("err InsertProject: ", err)
+		} else {
+			project, err := cfg.DB.UpdateProject(r.Context(), database.UpdateProjectParams{
+				Name:        name,
+				Members:     membersRaw,
+				GeoIds:      geoIdsRaw,
+				Description: nsDescription,
+				DataStatus:  status,
+				UpdatedAt:   tUpdated,
+				ID:          idUUID,
+			})
+
+			log.Println("project UpdateProject: ", project)
+			log.Println("err UpdateProject: ", err)
+		}
+	}
+	// user_table_id
+	for i, item := range arr_user_table_id {
+		log.Println("i arr_user_table_id: ", i)
+		obj, ok := item.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		data, ok := obj["data"].([]any)
+		if !ok {
+			return
+		}
+
+		for key, value := range data {
+			log.Println("data key user_table_id: ", key)
+			m, ok := value.(map[string]any)
+			if !ok {
+				continue
+			}
+			var names []string
+			var columnValues []interface{}
+			var user_table_id string
+			for key, val := range m {
+				names = append(names, key)
+				columnValues = append(columnValues, val)
+				if key == "id" {
+					user_table_id = val.(string)
+				}
+			}
+			placeholders := make([]string, len(columnValues))
+			for i := range placeholders {
+				placeholders[i] = fmt.Sprintf("$%d", i+1)
+			}
+			idUUID, err := uuid.Parse(user_table_id)
+			log.Println("user_table_id err: ", err)
+			exists, errForExist := cfg.existsIdInDatabase(obj["name"].(string), idUUID)
+			log.Println("data errForExist: ", errForExist)
+			status := "pending"
+			if m["data_status"] == "pending" {
+				status = "merged"
+			}
+
+			if exists {
+				columnValues = append(columnValues, idUUID)
+				query := fmt.Sprintf(
+					"UPDATE %s SET (%s) = (%s) WHERE id = $%d ",
+					obj["name"],
+					strings.Join(names, ", "),
+					strings.Join(placeholders, ", "),
+					len(columnValues),
+				)
+				transaktion, tErr := cfg.RawDB.Begin()
+				if tErr != nil {
+					log.Fatal(tErr)
+				}
+				_, errCreate := transaktion.Exec(query, columnValues...)
+				errCommit := transaktion.Commit()
+				log.Println("errCreate: ", errCreate)
+				log.Println("errCommit: ", errCommit)
+			} else {
+				query := fmt.Sprintf(
+					"INSERT INTO %s (%s) VALUES (%s)",
+					obj["name"],
+					strings.Join(names, ", "),
+					strings.Join(placeholders, ", "),
+				)
+				transaktion, tErr := cfg.RawDB.Begin()
+				if tErr != nil {
+					log.Fatal(tErr)
+				}
+				_, errCreate := transaktion.Exec(query, columnValues...)
+
+				errCommit := transaktion.Commit()
+				log.Println("errCreate: ", errCreate)
+				log.Println("errCommit: ", errCommit)
+			}
+			statusQuery := fmt.Sprintf(
+				"UPDATE %s SET data_status = $1 WHERE id = $2",
+				obj["name"],
+			)
+			log.Println("statusQuery: ", statusQuery)
+			log.Println("status: ", status)
+			log.Println("idUUID: ", idUUID)
+
+			transaktion, tErr := cfg.RawDB.Begin()
+			if tErr != nil {
+				log.Fatal(tErr)
+			}
+			_, errCreate := transaktion.Exec(statusQuery, status, idUUID)
+
+			errCommit := transaktion.Commit()
+			log.Println("errCreate: ", errCreate)
+			log.Println("errCommit: ", errCommit)
+		}
+	}
+	// geo_data
+	for i, item := range arr_geo_data {
+		log.Println("data  i: ", i)
+		obj, ok := item.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		log.Println("geo_data obj: ", obj)
+		id, _ := obj["id"].(string)
+		idUUID, err := uuid.Parse(id)
+		if err != nil {
+			fmt.Println("invalid uuid:", err)
+			return
+		}
+		userId, _ := obj["user_id"].(string)
+		userIdUUID, err := uuid.Parse(userId)
+		if err != nil {
+			fmt.Println("invalid uuid:", err)
+			return
+		}
+
+		tCreated, err := time.Parse(time.RFC3339, obj["created_at"].(string))
+		tUpdated, err := time.Parse(time.RFC3339, obj["updated_at"].(string))
+		nsColor := sql.NullString{String: obj["color"].(string), Valid: true}
+		nullRawMsgProjectIds := pqtype.NullRawMessage{
+			RawMessage: json.RawMessage(obj["project_ids"].(string)),
+			Valid:      true,
+		}
+		nullRawMsgProperties := pqtype.NullRawMessage{
+			RawMessage: json.RawMessage(obj["properties"].(string)),
+			Valid:      true,
+		}
+		nullRawMsgGeometryData := pqtype.NullRawMessage{
+			RawMessage: json.RawMessage(obj["geometry_data"].(string)),
+			Valid:      true,
+		}
+		status := "pending"
+		if obj["data_status"].(string) == "pending" {
+			status = "merged"
+		}
+		exists, errForExist := cfg.existsIdInDatabase("geo_data", idUUID)
+		log.Println("data errForExist: ", errForExist)
+		if exists {
+			// update
+			geo_data_update, err := cfg.DB.UpdateGeoData(r.Context(), database.UpdateGeoDataParams{
+				Properties:   nullRawMsgProjectIds,
+				Color:        nsColor,
+				ProjectIds:   nullRawMsgProjectIds,
+				GeometryData: nullRawMsgGeometryData,
+				UpdatedAt:    tUpdated,
+				DataStatus:   status,
+				ID:           idUUID,
+			})
+			log.Println("data geo_data_update: ", geo_data_update)
+			log.Println("data err: ", err)
+		} else {
+			geo_data, err := cfg.DB.CreateGeoData(r.Context(), database.CreateGeoDataParams{
+				ID:           idUUID,
+				UserID:       userIdUUID,
+				ProjectIds:   nullRawMsgProjectIds,
+				Properties:   nullRawMsgProperties,
+				Color:        nsColor,
+				GeometryData: nullRawMsgGeometryData,
+				CreatedAt:    tCreated,
+				UpdatedAt:    tUpdated,
+				DataStatus:   status,
+			})
+			log.Println("data geo_data: ", geo_data)
+			log.Println("data err: ", err)
 		}
 	}
 	data := SQLiteDatabases{
