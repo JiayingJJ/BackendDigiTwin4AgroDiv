@@ -1,5 +1,5 @@
 ```mermaid
-    flowchart LR
+    flowchart TD
     subgraph Entfernung eines Nutzers von einem Projekt
     Fetch[PUT /projects/project/remove/member]
 
