@@ -1,18 +1,18 @@
 package handlers
 
 import (
+	"bytes"
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"log"
-	"net/http"
-	"strings"
-	"time"
-
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
 	"github.com/google/uuid"
 	"github.com/sqlc-dev/pqtype"
+	"log"
+	"net/http"
+	"strings"
+	"time"
 )
 
 type UserColumn struct {
@@ -365,8 +365,12 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 			fmt.Println("invalid uuid:", err)
 			return
 		}
-		nsDescription := sql.NullString{String: obj["description"].(string), Valid: true}
+		description := obj["description"].(string)
 
+		nsDescription := sql.NullString{
+			String: description,
+			Valid:  description != "",
+		}
 		name, _ := obj["name"].(string)
 		creatorId, _ := obj["creator_id"].(string)
 		creatorIdUUID, err := uuid.Parse(creatorId)
@@ -382,13 +386,31 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 		}
 		exists, errForExist := cfg.existsIdInDatabase("projects", idUUID)
 		log.Println("data errForExist: ", errForExist)
-		membersRaw := pqtype.NullRawMessage{
-			RawMessage: json.RawMessage(obj["members"].(string)),
-			Valid:      true,
+		membersJSON, err := json.Marshal(obj["members"])
+		if err != nil {
 		}
-		geoIdsRaw := pqtype.NullRawMessage{
-			RawMessage: json.RawMessage(obj["geo_ids"].(string)),
-			Valid:      true,
+		geoIDsJSON, err := json.Marshal(obj["geo_ids"])
+		if err != nil {
+		}
+		var membersRaw pqtype.NullRawMessage
+		var geoIdsRaw pqtype.NullRawMessage
+		trimmedMembers := bytes.TrimSpace(membersJSON)
+		if len(trimmedMembers) > 0 && !bytes.Equal(trimmedMembers, []byte("[]")) {
+			membersRaw = pqtype.NullRawMessage{
+				RawMessage: json.RawMessage(trimmedMembers),
+				Valid:      true}
+		} else {
+			membersRaw = pqtype.NullRawMessage{
+				Valid: false}
+		}
+		trimmedGeoIds := bytes.TrimSpace(geoIDsJSON)
+		if len(trimmedGeoIds) > 0 && !bytes.Equal(trimmedGeoIds, []byte("[]")) {
+			geoIdsRaw = pqtype.NullRawMessage{
+				RawMessage: json.RawMessage(trimmedGeoIds),
+				Valid:      true}
+		} else {
+			geoIdsRaw = pqtype.NullRawMessage{
+				Valid: false}
 		}
 		if !exists {
 			projectInsert, err := cfg.DB.CreateProject(r.Context(), database.CreateProjectParams{
