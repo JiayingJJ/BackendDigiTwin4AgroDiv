@@ -440,7 +440,6 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 					Valid: true,
 				}
 			}
-			if !ns.Valid {
 				project, err := cfg.DB.UpdateProject(r.Context(), database.UpdateProjectParams{
 					Name:        name,
 					Members:     membersRaw,
@@ -448,19 +447,11 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 					Description: nsDescription,
 					DataStatus:  status,
 					UpdatedAt:   tUpdated,
+					DeletedAt: ns,
 					ID:          idUUID,
 				})
 				log.Println("project UpdateProject: ", project)
 				log.Println("err UpdateProject: ", err)
-			} else {
-				project, err := cfg.DB.DeleteAProjectWithId(r.Context(), database.DeleteAProjectWithIdParams{
-					DeletedAt:  ns,
-					DataStatus: status,
-					ID:         idUUID,
-				})
-				log.Println("project UpdateProject: ", project)
-				log.Println("err UpdateProject: ", err)
-			}
 		}
 	}
 	// user_table_id

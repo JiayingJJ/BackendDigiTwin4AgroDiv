@@ -111,6 +111,7 @@ SET name = $1,
     geo_ids = $3,
     description = $4,
     data_status = $5,
-    updated_at = $6
-WHERE id = $7
+    updated_at = $6,
+    deleted_at = $7
+WHERE id = $8
 RETURNING *;

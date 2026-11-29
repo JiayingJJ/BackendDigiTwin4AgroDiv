@@ -570,8 +570,9 @@ SET name = $1,
     geo_ids = $3,
     description = $4,
     data_status = $5,
-    updated_at = $6
-WHERE id = $7
+    updated_at = $6,
+    deleted_at = $7
+WHERE id = $8
 RETURNING id, name, creator_id, members, geo_ids, description, created_at, updated_at, deleted_at, data_status
 `
 
@@ -582,6 +583,7 @@ type UpdateProjectParams struct {
 	Description sql.NullString
 	DataStatus  string
 	UpdatedAt   time.Time
+	DeletedAt   sql.NullTime
 	ID          uuid.UUID
 }
 
@@ -593,6 +595,7 @@ func (q *Queries) UpdateProject(ctx context.Context, arg UpdateProjectParams) (P
 		arg.Description,
 		arg.DataStatus,
 		arg.UpdatedAt,
+		arg.DeletedAt,
 		arg.ID,
 	)
 	var i Project
