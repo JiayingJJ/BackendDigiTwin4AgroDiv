@@ -74,38 +74,38 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 	// GetAllProjectsWithUserId
 	projects_data, err := cfg.DB.GetProjectsWithUserId(r.Context(), userIdUUID)
 	for _, p := range projects_data {
-		if !p.DeletedAt.Valid {
-			projects = append(projects, ProjectsParams{
-				ID:          p.ID,
-				Name:        p.Name,
-				CreatorID:   p.CreatorID,
-				Members:     p.Members,
-				GeoIds:      p.GeoIds,
-				Description: p.Description,
-				CreatedAt:   p.CreatedAt,
-				UpdatedAt:   p.UpdatedAt,
-				DeletedAt:   p.DeletedAt,
-				DataStatus:  p.DataStatus,
-			})
-		}
+		// if !p.DeletedAt.Valid {
+		projects = append(projects, ProjectsParams{
+			ID:          p.ID,
+			Name:        p.Name,
+			CreatorID:   p.CreatorID,
+			Members:     p.Members,
+			GeoIds:      p.GeoIds,
+			Description: p.Description,
+			CreatedAt:   p.CreatedAt,
+			UpdatedAt:   p.UpdatedAt,
+			DeletedAt:   p.DeletedAt,
+			DataStatus:  p.DataStatus,
+		})
+		// }
 	}
 	// GetAllProjectsWithSharedFromAUser
 	projects_data_shared, err := cfg.DB.GetAllProjectsWithSharedFromAUser(r.Context(), user_id)
 	for _, p := range projects_data_shared {
-		if !p.DeletedAt.Valid {
-			projects = append(projects, ProjectsParams{
-				ID:          p.ID,
-				Name:        p.Name,
-				CreatorID:   p.CreatorID,
-				Members:     p.Members,
-				GeoIds:      p.GeoIds,
-				Description: p.Description,
-				CreatedAt:   p.CreatedAt,
-				UpdatedAt:   p.UpdatedAt,
-				DeletedAt:   p.DeletedAt,
-				DataStatus:  p.DataStatus,
-			})
-		}
+		// if !p.DeletedAt.Valid {
+		projects = append(projects, ProjectsParams{
+			ID:          p.ID,
+			Name:        p.Name,
+			CreatorID:   p.CreatorID,
+			Members:     p.Members,
+			GeoIds:      p.GeoIds,
+			Description: p.Description,
+			CreatedAt:   p.CreatedAt,
+			UpdatedAt:   p.UpdatedAt,
+			DeletedAt:   p.DeletedAt,
+			DataStatus:  p.DataStatus,
+		})
+		// }
 	}
 	// Get All Tables from a UserId
 	userTablesids := cfg.fetchUserTables(user_id, w, r)
@@ -115,19 +115,19 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 			return
 		}
 		user_tables, err := cfg.DB.GetUserTablesWithId(r.Context(), idUuid)
-		if !user_tables.DeletedAt.Valid {
-			userTables = append(userTables, UserTableParams{
-				ID:             user_tables.ID,
-				UserID:         user_tables.UserID,
-				ProjectID:      user_tables.ProjectID,
-				TableName:      user_tables.TableName,
-				ColumnsInTable: user_tables.ColumnsInTable,
-				CreatedAt:      user_tables.CreatedAt,
-				UpdatedAt:      user_tables.UpdatedAt,
-				DeletedAt:      user_tables.DeletedAt,
-				DataStatus:     user_tables.DataStatus,
-			})
-		}
+		// if !user_tables.DeletedAt.Valid {
+		userTables = append(userTables, UserTableParams{
+			ID:             user_tables.ID,
+			UserID:         user_tables.UserID,
+			ProjectID:      user_tables.ProjectID,
+			TableName:      user_tables.TableName,
+			ColumnsInTable: user_tables.ColumnsInTable,
+			CreatedAt:      user_tables.CreatedAt,
+			UpdatedAt:      user_tables.UpdatedAt,
+			DeletedAt:      user_tables.DeletedAt,
+			DataStatus:     user_tables.DataStatus,
+		})
+		// }
 		// Get all user_columns name from all tables
 		uuidClean := strings.ReplaceAll(user_tables.ID.String(), "-", "")
 		tableName := "user_table_" + uuidClean
@@ -427,18 +427,40 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 			log.Println("project InsertProject: ", projectInsert)
 			log.Println("err InsertProject: ", err)
 		} else {
-			project, err := cfg.DB.UpdateProject(r.Context(), database.UpdateProjectParams{
-				Name:        name,
-				Members:     membersRaw,
-				GeoIds:      geoIdsRaw,
-				Description: nsDescription,
-				DataStatus:  status,
-				UpdatedAt:   tUpdated,
-				ID:          idUUID,
-			})
-
-			log.Println("project UpdateProject: ", project)
-			log.Println("err UpdateProject: ", err)
+			deleteTime, ok := obj["deleted_at"].(string)
+			if !ok {
+			}
+			ns := sql.NullTime{Valid: false}
+			if deleteTime != "0001-01-01T00:00:00Z" && deleteTime != "" {
+				t, err := time.Parse(time.RFC3339, deleteTime)
+				if err != nil {
+				}
+				ns = sql.NullTime{
+					Time:  t,
+					Valid: true,
+				}
+			}
+			if !ns.Valid {
+				project, err := cfg.DB.UpdateProject(r.Context(), database.UpdateProjectParams{
+					Name:        name,
+					Members:     membersRaw,
+					GeoIds:      geoIdsRaw,
+					Description: nsDescription,
+					DataStatus:  status,
+					UpdatedAt:   tUpdated,
+					ID:          idUUID,
+				})
+				log.Println("project UpdateProject: ", project)
+				log.Println("err UpdateProject: ", err)
+			} else {
+				project, err := cfg.DB.DeleteAProjectWithId(r.Context(), database.DeleteAProjectWithIdParams{
+					DeletedAt:  ns,
+					DataStatus: status,
+					ID:         idUUID,
+				})
+				log.Println("project UpdateProject: ", project)
+				log.Println("err UpdateProject: ", err)
+			}
 		}
 	}
 	// user_table_id
