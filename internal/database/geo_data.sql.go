@@ -343,8 +343,9 @@ SET properties = $1,
     project_ids = $3,
     geometry_data = $4,
     updated_at = $5,
-    data_status = $6
-WHERE id = $7
+    data_status = $6,
+    deleted_at = $7
+WHERE id = $8
 RETURNING id, user_id, properties, color, project_ids, geometry_data, created_at, updated_at, deleted_at, data_status
 `
 
@@ -355,6 +356,7 @@ type UpdateGeoDataParams struct {
 	GeometryData pqtype.NullRawMessage
 	UpdatedAt    time.Time
 	DataStatus   string
+	DeletedAt    sql.NullTime
 	ID           uuid.UUID
 }
 
@@ -366,6 +368,7 @@ func (q *Queries) UpdateGeoData(ctx context.Context, arg UpdateGeoDataParams) (G
 		arg.GeometryData,
 		arg.UpdatedAt,
 		arg.DataStatus,
+		arg.DeletedAt,
 		arg.ID,
 	)
 	var i GeoDatum

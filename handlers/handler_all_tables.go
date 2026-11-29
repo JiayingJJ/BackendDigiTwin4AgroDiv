@@ -440,18 +440,18 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 					Valid: true,
 				}
 			}
-				project, err := cfg.DB.UpdateProject(r.Context(), database.UpdateProjectParams{
-					Name:        name,
-					Members:     membersRaw,
-					GeoIds:      geoIdsRaw,
-					Description: nsDescription,
-					DataStatus:  status,
-					UpdatedAt:   tUpdated,
-					DeletedAt: ns,
-					ID:          idUUID,
-				})
-				log.Println("project UpdateProject: ", project)
-				log.Println("err UpdateProject: ", err)
+			project, err := cfg.DB.UpdateProject(r.Context(), database.UpdateProjectParams{
+				Name:        name,
+				Members:     membersRaw,
+				GeoIds:      geoIdsRaw,
+				Description: nsDescription,
+				DataStatus:  status,
+				UpdatedAt:   tUpdated,
+				DeletedAt:   ns,
+				ID:          idUUID,
+			})
+			log.Println("project UpdateProject: ", project)
+			log.Println("err UpdateProject: ", err)
 		}
 	}
 	// user_table_id
@@ -555,7 +555,6 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 		if !ok {
 			continue
 		}
-		log.Println("geo_data obj: ", obj)
 		id, _ := obj["id"].(string)
 		idUUID, err := uuid.Parse(id)
 		if err != nil {
@@ -571,19 +570,31 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 
 		tCreated, err := time.Parse(time.RFC3339, obj["created_at"].(string))
 		tUpdated, err := time.Parse(time.RFC3339, obj["updated_at"].(string))
-		nsColor := sql.NullString{String: obj["color"].(string), Valid: true}
-		nullRawMsgProjectIds := pqtype.NullRawMessage{
-			RawMessage: json.RawMessage(obj["project_ids"].(string)),
-			Valid:      true,
+		color := obj["color"].(string)
+
+		nsColor := sql.NullString{
+			String: color,
+			Valid:  color != "",
 		}
-		nullRawMsgProperties := pqtype.NullRawMessage{
-			RawMessage: json.RawMessage(obj["properties"].(string)),
-			Valid:      true,
+		nullRawMsgProjectIds := checkRawMessage(obj["project_ids"])
+		nullRawMsgGeometryData := checkRawMessage(obj["geometry_data"])
+		nullRawMsgProperties := checkRawMessage(obj["properties"])
+		var m map[string]any
+		if nullRawMsgProperties.Valid && len(nullRawMsgProperties.RawMessage) > 0 {
+			if err := json.Unmarshal(nullRawMsgProperties.RawMessage, &m); err != nil {
+			}
 		}
-		nullRawMsgGeometryData := pqtype.NullRawMessage{
-			RawMessage: json.RawMessage(obj["geometry_data"].(string)),
-			Valid:      true,
+		if m == nil {
+			m = make(map[string]any)
 		}
+		m["id"] = id
+		m["color"] = color
+		arr := []map[string]any{m}
+		b, err := json.Marshal(arr)
+		if err != nil {
+		}
+		nullRawMsgProperties.RawMessage = b
+		nullRawMsgProperties.Valid = true
 		status := "pending"
 		if obj["data_status"].(string) == "pending" {
 			status = "merged"
@@ -592,13 +603,27 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 		log.Println("data errForExist: ", errForExist)
 		if exists {
 			// update
+			deleteTime, ok := obj["deleted_at"].(string)
+			if !ok {
+			}
+			ns := sql.NullTime{Valid: false}
+			if deleteTime != "0001-01-01T00:00:00Z" && deleteTime != "" {
+				t, err := time.Parse(time.RFC3339, deleteTime)
+				if err != nil {
+				}
+				ns = sql.NullTime{
+					Time:  t,
+					Valid: true,
+				}
+			}
 			geo_data_update, err := cfg.DB.UpdateGeoData(r.Context(), database.UpdateGeoDataParams{
-				Properties:   nullRawMsgProjectIds,
+				Properties:   nullRawMsgProperties,
 				Color:        nsColor,
 				ProjectIds:   nullRawMsgProjectIds,
 				GeometryData: nullRawMsgGeometryData,
 				UpdatedAt:    tUpdated,
 				DataStatus:   status,
+				DeletedAt:    ns,
 				ID:           idUUID,
 			})
 			log.Println("data geo_data_update: ", geo_data_update)
@@ -640,4 +665,20 @@ func printNullRaw(m pqtype.NullRawMessage) {
 
 	// Letzter Fallback: rohe Bytes als String
 	fmt.Println(string(m.RawMessage))
+}
+func checkRawMessage(elem any) pqtype.NullRawMessage {
+	elemJSON, err := json.Marshal(elem)
+	if err != nil {
+	}
+	var elemRaw pqtype.NullRawMessage
+	trimmedMembers := bytes.TrimSpace(elemJSON)
+	if len(trimmedMembers) > 0 && !bytes.Equal(trimmedMembers, []byte("[]")) {
+		elemRaw = pqtype.NullRawMessage{
+			RawMessage: json.RawMessage(trimmedMembers),
+			Valid:      true}
+	} else {
+		elemRaw = pqtype.NullRawMessage{
+			Valid: false}
+	}
+	return elemRaw
 }
