@@ -293,9 +293,21 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 			fmt.Println("invalid uuid:", err)
 			return
 		}
-
+		tableName, _ := obj["table_name"].(string)
+		projectId, _ := obj["project_id"].(string)
+		projectUUID, err := uuid.Parse(projectId)
+		nsProjectId := uuid.NullUUID{Valid: false}
+		if err == nil && projectUUID != uuid.Nil {
+			nsProjectId = uuid.NullUUID{
+				UUID:  projectUUID,
+				Valid: true,
+			}
+		}
 		tCreated, err := time.Parse(time.RFC3339, obj["created_at"].(string))
 		tUpdated, err := time.Parse(time.RFC3339, obj["updated_at"].(string))
+		tDeleted, err := time.Parse(time.RFC3339, obj["deleted_at"].(string))
+		ns := sql.NullTime{Time: tDeleted, Valid: true}
+
 		status := "pending"
 		if obj["data_status"].(string) == "pending" {
 			status = "merged"
@@ -326,14 +338,14 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 				DataStatus:     user_table.DataStatus,
 			})
 		} else {
-			columnsRaw := pqtype.NullRawMessage{
-				RawMessage: json.RawMessage(obj["columns_in_table"].(string)),
-				Valid:      true,
-			}
-			user_table, err := cfg.DB.PutColumnsInfoWithTableId(r.Context(), database.PutColumnsInfoWithTableIdParams{
+			columnsRaw := checkRawMessage(obj["columns_in_table"])
+			user_table, err := cfg.DB.UpdateUserTablesWithId(r.Context(), database.UpdateUserTablesWithIdParams{
+				TableName:      tableName,
+				ProjectID:      nsProjectId,
 				ColumnsInTable: columnsRaw,
-				UpdatedAt:      tUpdated,
 				DataStatus:     status,
+				UpdatedAt:      tUpdated,
+				DeletedAt:      ns,
 				ID:             idUUID,
 			})
 			if err != nil {

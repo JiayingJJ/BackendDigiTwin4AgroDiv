@@ -74,3 +74,13 @@ SELECT id
 FROM user_tables
 WHERE project_id = $1
     AND user_id = $2;
+-- name: UpdateUserTablesWithId :one
+UPDATE user_tables
+SET table_name = $1,
+    project_id = $2,
+    columns_in_table = $3,
+    data_status = $4,
+    updated_at = $5,
+    deleted_at = $6
+WHERE id = $7
+RETURNING *;

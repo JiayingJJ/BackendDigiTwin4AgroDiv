@@ -496,3 +496,50 @@ func (q *Queries) UpdateUserTableStatus(ctx context.Context, arg UpdateUserTable
 	)
 	return i, err
 }
+
+const updateUserTablesWithId = `-- name: UpdateUserTablesWithId :one
+UPDATE user_tables
+SET table_name = $1,
+    project_id = $2,
+    columns_in_table = $3,
+    data_status = $4,
+    updated_at = $5,
+    deleted_at = $6
+WHERE id = $7
+RETURNING id, user_id, table_name, project_id, columns_in_table, created_at, updated_at, deleted_at, data_status
+`
+
+type UpdateUserTablesWithIdParams struct {
+	TableName      string
+	ProjectID      uuid.NullUUID
+	ColumnsInTable pqtype.NullRawMessage
+	DataStatus     string
+	UpdatedAt      time.Time
+	DeletedAt      sql.NullTime
+	ID             uuid.UUID
+}
+
+func (q *Queries) UpdateUserTablesWithId(ctx context.Context, arg UpdateUserTablesWithIdParams) (UserTable, error) {
+	row := q.db.QueryRowContext(ctx, updateUserTablesWithId,
+		arg.TableName,
+		arg.ProjectID,
+		arg.ColumnsInTable,
+		arg.DataStatus,
+		arg.UpdatedAt,
+		arg.DeletedAt,
+		arg.ID,
+	)
+	var i UserTable
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.TableName,
+		&i.ProjectID,
+		&i.ColumnsInTable,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.DataStatus,
+	)
+	return i, err
+}
