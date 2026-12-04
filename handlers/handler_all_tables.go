@@ -595,18 +595,19 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 		if nullRawMsgProperties.Valid && len(nullRawMsgProperties.RawMessage) > 0 {
 			if err := json.Unmarshal(nullRawMsgProperties.RawMessage, &m); err != nil {
 			}
+		} else {
+			if m == nil {
+				m = make(map[string]any)
+			}
+			m["id"] = id
+			m["color"] = color
+			arr := []map[string]any{m}
+			b, err := json.Marshal(arr)
+			if err != nil {
+			}
+			nullRawMsgProperties.RawMessage = b
+			nullRawMsgProperties.Valid = true
 		}
-		if m == nil {
-			m = make(map[string]any)
-		}
-		m["id"] = id
-		m["color"] = color
-		arr := []map[string]any{m}
-		b, err := json.Marshal(arr)
-		if err != nil {
-		}
-		nullRawMsgProperties.RawMessage = b
-		nullRawMsgProperties.Valid = true
 		status := "pending"
 		if obj["data_status"].(string) == "pending" {
 			status = "merged"
