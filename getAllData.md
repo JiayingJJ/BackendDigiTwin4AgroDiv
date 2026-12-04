@@ -1,7 +1,7 @@
 ```mermaid
     flowchart LR
     subgraph Fetch Data
-    Start[Anmeldung in der Webanwendung] --> Fetch[Abruf alle Daten für den Benutzer]
+    Start([Anmeldung in der Webanwendung]) --> Fetch[Abruf alle Daten für den Benutzer]
     subgraph Fetch user_tables
     usertables["GET /usertables/user/all/{<span style='color:red'>user_id</span>}"]
     usertables_own["GetUserTablesWithUserId"]

@@ -1,11 +1,11 @@
 ```mermaid
     flowchart TD
     subgraph Entfernung eines Nutzers von einem Projekt
-    Fetch[PUT /projects/project/remove/member]
+    Fetch([PUT /projects/project/remove/member])
 
     subgraph Aktualisierung in user_tables
-    Usertables --user_tables.project_id = <span style='color:blue'>project_id</span> AND user_tables.user_id = <span style='color:red'>member_id</span> return <span style='color:pink'>Array[user_tables.id]</span>--> Schritt6
-    Schritt6 --user_tables.project_id = NULL if user_tables.id = <span style='color:pink'>Array[user_tables.id]</span>--> Schritt7
+    Usertables --user_tables.project_id = <span style='color:blue'>project_id</span> AND user_tables.user_id = <span style='color:red'>member_id</span> return <span style='color:yellow'>Array[user_tables.id]</span>--> Schritt6
+    Schritt6 --user_tables.project_id = NULL if user_tables.id = <span style='color:yellow'>Array[user_tables.id]</span>--> Schritt7
     Schritt6[GetUserTablesWithProjectIdAndUserId]
     Schritt7[RemoveProjectFromUserTable]
     end
