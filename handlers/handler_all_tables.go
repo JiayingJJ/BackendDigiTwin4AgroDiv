@@ -144,6 +144,7 @@ func (cfg *ApiConfig) HandlerGetInfosWithUserId(w http.ResponseWriter, r *http.R
 		geoData = append(geoData, GeoDataParams{
 			ID:           geo_data_with_id.ID,
 			UserID:       geo_data_with_id.UserID,
+			ProjectIds:   geo_data_with_id.ProjectIds,
 			Properties:   geo_data_with_id.Properties,
 			Color:        geo_data_with_id.Color,
 			GeometryData: geo_data_with_id.GeometryData,
@@ -305,8 +306,7 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 		}
 		tCreated, err := time.Parse(time.RFC3339, obj["created_at"].(string))
 		tUpdated, err := time.Parse(time.RFC3339, obj["updated_at"].(string))
-		tDeleted, err := time.Parse(time.RFC3339, obj["deleted_at"].(string))
-		ns := sql.NullTime{Time: tDeleted, Valid: true}
+		ns := checkNullTime(obj["deleted_at"])
 
 		status := "pending"
 		if obj["data_status"].(string) == "pending" {
@@ -439,19 +439,7 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 			log.Println("project InsertProject: ", projectInsert)
 			log.Println("err InsertProject: ", err)
 		} else {
-			deleteTime, ok := obj["deleted_at"].(string)
-			if !ok {
-			}
-			ns := sql.NullTime{Valid: false}
-			if deleteTime != "0001-01-01T00:00:00Z" && deleteTime != "" {
-				t, err := time.Parse(time.RFC3339, deleteTime)
-				if err != nil {
-				}
-				ns = sql.NullTime{
-					Time:  t,
-					Valid: true,
-				}
-			}
+			ns := checkNullTime(obj["deleted_at"])
 			project, err := cfg.DB.UpdateProject(r.Context(), database.UpdateProjectParams{
 				Name:        name,
 				Members:     membersRaw,
@@ -616,19 +604,8 @@ func (cfg *ApiConfig) HandlerUpdateData(w http.ResponseWriter, r *http.Request) 
 		log.Println("data errForExist: ", errForExist)
 		if exists {
 			// update
-			deleteTime, ok := obj["deleted_at"].(string)
-			if !ok {
-			}
-			ns := sql.NullTime{Valid: false}
-			if deleteTime != "0001-01-01T00:00:00Z" && deleteTime != "" {
-				t, err := time.Parse(time.RFC3339, deleteTime)
-				if err != nil {
-				}
-				ns = sql.NullTime{
-					Time:  t,
-					Valid: true,
-				}
-			}
+			ns := checkNullTime(obj["deleted_at"])
+
 			geo_data_update, err := cfg.DB.UpdateGeoData(r.Context(), database.UpdateGeoDataParams{
 				Properties:   nullRawMsgProperties,
 				Color:        nsColor,
@@ -685,7 +662,7 @@ func checkRawMessage(elem any) pqtype.NullRawMessage {
 	}
 	var elemRaw pqtype.NullRawMessage
 	trimmedMembers := bytes.TrimSpace(elemJSON)
-	if len(trimmedMembers) > 0 && !bytes.Equal(trimmedMembers, []byte("[]")) {
+	if len(trimmedMembers) > 0 && !bytes.Equal(trimmedMembers, []byte("[]")) && !bytes.Equal(trimmedMembers, []byte("null")) {
 		elemRaw = pqtype.NullRawMessage{
 			RawMessage: json.RawMessage(trimmedMembers),
 			Valid:      true}
@@ -694,4 +671,20 @@ func checkRawMessage(elem any) pqtype.NullRawMessage {
 			Valid: false}
 	}
 	return elemRaw
+}
+func checkNullTime(obj any) sql.NullTime {
+	deleteTime, ok := obj.(string)
+	if !ok {
+	}
+	ns := sql.NullTime{Valid: false}
+	if deleteTime != "0001-01-01T00:00:00Z" && deleteTime != "" {
+		t, err := time.Parse(time.RFC3339, deleteTime)
+		if err != nil {
+		}
+		ns = sql.NullTime{
+			Time:  t,
+			Valid: true,
+		}
+	}
+	return ns
 }
