@@ -3,8 +3,10 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
+	"strings"
 
 	"github.com/JiayingJJ/BackendDigiTwin4AgroDiv/internal/database"
 	"github.com/go-chi/chi"
@@ -162,6 +164,45 @@ func (cfg *ApiConfig) HandlerDeleteGeoDataWithId(w http.ResponseWriter, r *http.
 		DataStatus: params.DataStatus,
 		ID:         idUUID,
 	})
+	propertiesFromGeoData, err := cfg.DB.GetGeoDataWithId(r.Context(), idUUID)
+	p := propertiesFromGeoData.Properties
+	if !p.Valid {
+		return
+	}
+	var props []map[string]any
+	if err := json.Unmarshal(p.RawMessage, &props); err != nil {
+		return
+	}
+
+	for i, item := range props {
+		if i == 0 {
+			continue
+		}
+		tableID, ok := item["table_id"].(string)
+		if !ok {
+			continue
+		}
+		columnID, ok := item["column_id"].(string)
+		if !ok {
+			continue
+		}
+		uuidClean := strings.ReplaceAll(tableID, "-", "")
+		tableName := "user_table_" + uuidClean
+		query := fmt.Sprintf(
+			"UPDATE %s SET geo_data_id = NULL WHERE id = $1",
+			tableName,
+		)
+
+		transaktion, tErr := cfg.RawDB.Begin()
+		if tErr != nil {
+			log.Fatal(tErr)
+		}
+		_, errCreate := transaktion.Exec(query, columnID)
+
+		errCommit := transaktion.Commit()
+		log.Println("errCreate in geo_data delete: ", errCreate)
+		log.Println("errCommit in geo_data delete: ", errCommit)
+	}
 	respondWithJson(w, http.StatusOK, databaseGeoDateToGeoDate(geo_data))
 }
 
@@ -395,6 +436,7 @@ func (cfg *ApiConfig) fetchGeoData(userId string, w http.ResponseWriter, r *http
 	}
 	return ids
 }
+
 // HandlerGetOwnedAndSharedGeoDataWithUserId godoc
 // @Summary Get created and shared geo data with user id
 // @Description Get created and shared geo data with user id
@@ -404,14 +446,14 @@ func (cfg *ApiConfig) fetchGeoData(userId string, w http.ResponseWriter, r *http
 // @Router       /geodata/user/all/{user_id} [get]
 func (cfg *ApiConfig) HandlerGetOwnedAndSharedGeoDataWithUserId(w http.ResponseWriter, r *http.Request) {
 	var geo_data_all []database.GeoDatum
-	
+
 	userId := chi.URLParam(r, "user_id")
 	if userId == "" {
 		respondWithError(w, http.StatusBadRequest, "userId is required")
 		return
 	}
 
-	ids:=cfg.fetchGeoData(userId, w, r)
+	ids := cfg.fetchGeoData(userId, w, r)
 	for _, id := range ids {
 		idUuid, err := uuid.Parse(id)
 		if err != nil {
